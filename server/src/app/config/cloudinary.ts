@@ -1,26 +1,11 @@
 import { v2 as cloudinary } from "cloudinary";
-import "./index.js";
 
-// Read Cloudinary environment variables
+import config from "./index.js";
 
-const cloudName = process.env.CLOUDINARY_CLOUD_NAME?.trim();
-const apiKey = process.env.CLOUDINARY_API_KEY?.trim();
-const apiSecret = process.env.CLOUDINARY_API_SECRET?.trim();
-
-// Validate required credentials
-
-if (!cloudName || !apiKey || !apiSecret) {
-  throw new Error(
-    "Missing required Cloudinary environment variables"
-  );
-}
-
-// Configure Cloudinary
+// Configure Cloudinary using centralized configuration
 
 cloudinary.config({
-  cloud_name: cloudName,
-  api_key: apiKey,
-  api_secret: apiSecret,
+  ...config.cloudinary,
   secure: true,
 });
 
