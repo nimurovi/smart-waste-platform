@@ -3,6 +3,8 @@ import cors from "cors";
 
 import config from "./app/config/index.js";
 import router from "./app/routes/index.js";
+import globalErrorHandler from "./app/middlewares/globalErrorHandler.js";
+import notFound from "./app/middlewares/notFound.js";
 
 const app: Application = express();
 
@@ -28,5 +30,11 @@ app.get("/", (req, res) => {
     message: "Smart Waste Collection & Recycling Platform API is running!",
   });
 });
+
+// Not-found middleware
+app.use(notFound);
+
+// Global error handling middleware
+app.use(globalErrorHandler);
 
 export default app;
