@@ -1,3 +1,4 @@
+import "@/components/catalog/catalog.css";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowRight, Recycle } from "lucide-react";
@@ -23,6 +24,7 @@ export default function Home() {
       <h1>A cleaner city<br />starts <em>at home.</em></h1>
       <p className="description">Keep track of waste pickups and recycling for your home or business, all in one place.</p>
       <Suspense fallback={<Waiting />}><HomeActions /></Suspense>
+      <Link className="catalog-link home-materials" href="/waste-categories">Browse waste categories <ArrowRight size={17}/></Link>
     </div>
   </Entrance>;
 }

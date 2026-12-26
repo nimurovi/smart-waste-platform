@@ -1,3 +1,4 @@
+import { registerCatalogRoutes } from "../catalog/catalog.route.js";
 import { Router } from "express";
 import { Types } from "mongoose";
 import { z } from "zod";
@@ -41,6 +42,7 @@ export function registerAccessRoutes(auth: Auth) {
     next();
   });
   protectedRoutes.use("/admin/operators", operatorRoutes);
+  registerCatalogRoutes(protectedRoutes);
 
   protectedRoutes.patch("/me", allowRoles("CUSTOMER"), async (req, res) => {
     const actor = principal(res);

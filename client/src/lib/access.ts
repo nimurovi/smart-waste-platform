@@ -58,7 +58,7 @@ export async function privateEnvelope<T>(
   changes?: object,
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" = changes ? "PATCH" : "GET",
 ): Promise<Envelope<T>> {
-  if (!path.startsWith("/") || path.includes("..")) throw new Error("Invalid API path.");
+  if (!path.startsWith("/") || path.split("?")[0].includes("..")) throw new Error("Invalid API path.");
   const res = await fetch(apiOrigin + "/api/v1" + path, {
     method,
     headers: {

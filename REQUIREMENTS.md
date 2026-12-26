@@ -33,9 +33,13 @@ The checklist preserves the original requirement IDs. A repeated workflow check 
 | [11 · UI design requirements](#req-11) | 24 |
 | **Total** | **508** |
 
+## Step 22 review · 26 December 2026
+
+The [Step 22 test record](./STEP_22.md) covers the Admin directories and public waste categories for this source package based on `49f19ce`. Verification used a temporary MongoDB replica set and local Chromium. Image operations used a simulated Cloudinary service. Windows installation and live uploads remain pending. Request submission and processing are still open.
+
 ## Step 21 review · 26 December 2026
 
-See the [Operator management implementation and test record](./STEP_21.md). The new checks use local API tests with a temporary MongoDB replica set and a Chromium browser. The Windows installation and live Operator photo check are pending. The package is based on commit `ed66a5b`. Recheck assignment rules when pickups can be assigned or reassigned.
+See the [Operator management implementation and test record](./STEP_21.md). The new checks use local API tests with a temporary MongoDB replica set and a Chromium browser. The owner confirmed Windows builds, 86 passing tests with two skips, Admin creation of an Operator, password replacement and Operator login. GitHub accepted commit `49f19ce`. A live Operator photo check is still unconfirmed. The package is based on commit `ed66a5b`. Recheck assignment rules when pickups can be assigned or reassigned.
 
 ## Step 20 review · 26 December 2026
 
@@ -61,7 +65,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - Keep the Next.js client and the modular Express server in one repository. Use TypeScript on both sides. The current server mounts business routes at `/api/v1`. Run the projects from their own directories.
 - Preserve exactly three roles. Keep collection, payment and per-category processing statuses separate.
 - Choose a single payment provider and a suitable AI provider before their respective integrations. Previous suggestions are provisional.
-- Decisions still open include accepted waste example storage, recycling center data, the collection-start boundary, zero actual weights and payment retry handling. A cancelled checkout must keep the collection request active and eligible for retry.
+- Step 22 stores accepted examples with each category and lets Admins maintain recycling centers. Decisions still open include the collection-start boundary, zero actual weights and payment retry handling. A cancelled checkout must keep the collection request active and eligible for retry.
 - For the next database design step, use the saved unit-price rules in Sections 5.1 and 5.2 and the transition rules in Section 6.
 
 ## Requirements
@@ -217,18 +221,18 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### 4.3 Waste Categories
 
-- [ ] `REQ-4.37` Implement /waste-categories.
-- [ ] `REQ-4.38` Fetch categories from the backend.
-- [ ] `REQ-4.39` Show all and only active categories available for collection.
-- [ ] `REQ-4.40` Display category name.
-- [ ] `REQ-4.41` Display image.
-- [ ] `REQ-4.42` Display description.
-- [ ] `REQ-4.43` Display examples of accepted waste.
-- [ ] `REQ-4.44` Display collection price per kilogram where available.
-- [ ] `REQ-4.45` Provide a category details section or modal.
+- [x] `REQ-4.37` Implement /waste-categories.
+- [x] `REQ-4.38` Fetch categories from the backend.
+- [x] `REQ-4.39` Show all and only active categories available for collection.
+- [x] `REQ-4.40` Display category name.
+- [x] `REQ-4.41` Display image.
+- [x] `REQ-4.42` Display description.
+- [x] `REQ-4.43` Display examples of accepted waste.
+- [x] `REQ-4.44` Display collection price per kilogram where available.
+- [x] `REQ-4.45` Provide a category details section or modal.
 - [ ] `REQ-4.46` Provide Request Pickup.
-- [ ] `REQ-4.47` Use the same MongoDB collection as Admin category management.
-- [ ] `REQ-4.48` Do not hardcode category information in the frontend.
+- [x] `REQ-4.47` Use the same MongoDB collection as Admin category management.
+- [x] `REQ-4.48` Do not hardcode category information in the frontend.
 
 <a id="req-5-1"></a>
 
@@ -395,7 +399,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [ ] `REQ-5.2.47` Record actual collected weight per category from the collection record.
 - [ ] `REQ-5.2.48` Record recyclable weight per category.
 - [ ] `REQ-5.2.49` Record non-recyclable weight per category.
-- [ ] `REQ-5.2.50` Allow an optional active recycling center per category where applicable.
+- [ ] `REQ-5.2.50` **In progress** · Allow an optional active recycling center per category where applicable.
 - [ ] `REQ-5.2.51` Record processing notes per category.
 - [ ] `REQ-5.2.52` Require recyclable kg + non-recyclable kg = actual collected kg for each category.
 - [ ] `REQ-5.2.53` Save validated recycling information.
@@ -434,21 +438,21 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### B. Manage Waste Categories
 
-- [ ] `REQ-5.3.16` Create categories at /admin/categories.
-- [ ] `REQ-5.3.17` Collect category name.
-- [ ] `REQ-5.3.18` Collect description.
-- [ ] `REQ-5.3.19` Collect a required category image.
-- [ ] `REQ-5.3.20` Collect price per kg.
-- [ ] `REQ-5.3.21` Collect active or inactive status.
-- [ ] `REQ-5.3.22` List all categories, active and inactive.
-- [ ] `REQ-5.3.23` Show individual category details.
-- [ ] `REQ-5.3.24` Edit category information including price.
-- [ ] `REQ-5.3.25` Update category images.
-- [ ] `REQ-5.3.26` Change active status.
-- [ ] `REQ-5.3.27` Delete unused categories.
-- [ ] `REQ-5.3.28` Deactivate categories already used in collection records instead of deleting them.
-- [ ] `REQ-5.3.29` Exclude inactive categories from new Customer requests.
-- [ ] `REQ-5.3.30` Preserve saved category information in existing requests after edits or deactivation.
+- [x] `REQ-5.3.16` Create categories at /admin/categories.
+- [x] `REQ-5.3.17` Collect category name.
+- [x] `REQ-5.3.18` Collect description.
+- [x] `REQ-5.3.19` Collect a required category image.
+- [x] `REQ-5.3.20` Collect price per kg.
+- [x] `REQ-5.3.21` Collect active or inactive status.
+- [x] `REQ-5.3.22` List all categories, active and inactive.
+- [x] `REQ-5.3.23` Show individual category details.
+- [x] `REQ-5.3.24` Edit category information including price.
+- [x] `REQ-5.3.25` Update category images.
+- [x] `REQ-5.3.26` Change active status.
+- [x] `REQ-5.3.27` Delete unused categories.
+- [x] `REQ-5.3.28` Deactivate categories already used in collection records instead of deleting them.
+- [ ] `REQ-5.3.29` **In progress** · Exclude inactive categories from new Customer requests.
+- [x] `REQ-5.3.30` Preserve saved category information in existing requests after edits or deactivation.
 
 ### C. Manage Operators
 
@@ -468,16 +472,16 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### D. Manage Collection Areas
 
-- [ ] `REQ-5.3.44` Create service areas at /admin/areas.
-- [ ] `REQ-5.3.45` View all areas.
-- [ ] `REQ-5.3.46` Update area information.
-- [ ] `REQ-5.3.47` Activate or deactivate areas.
-- [ ] `REQ-5.3.48` Delete unused areas.
-- [ ] `REQ-5.3.49` Record area name.
-- [ ] `REQ-5.3.50` Record city or district.
-- [ ] `REQ-5.3.51` Record short description.
-- [ ] `REQ-5.3.52` Record active or inactive status.
-- [ ] `REQ-5.3.53` Customers can request collection only in active service areas.
+- [x] `REQ-5.3.44` Create service areas at /admin/areas.
+- [x] `REQ-5.3.45` View all areas.
+- [x] `REQ-5.3.46` Update area information.
+- [x] `REQ-5.3.47` Activate or deactivate areas.
+- [x] `REQ-5.3.48` Delete unused areas.
+- [x] `REQ-5.3.49` Record area name.
+- [x] `REQ-5.3.50` Record city or district.
+- [x] `REQ-5.3.51` Record short description.
+- [x] `REQ-5.3.52` Record active or inactive status.
+- [ ] `REQ-5.3.53` **In progress** · Customers can request collection only in active service areas.
 
 ### E. Manage Collection Requests
 
@@ -646,8 +650,8 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### 8.4 Image upload
 
-- [ ] `REQ-8.16` Use Cloudinary for hosting as specified in Section 10.
-- [ ] `REQ-8.17` Require a waste category image.
+- [ ] `REQ-8.16` **In progress** · Use Cloudinary for hosting as specified in Section 10.
+- [x] `REQ-8.17` Require a waste category image.
 - [ ] `REQ-8.18` Support optional Customer profile image.
 - [ ] `REQ-8.19` **In progress** · Support optional Operator profile image.
 - [ ] `REQ-8.20` Support optional waste images.
@@ -660,8 +664,8 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [ ] `REQ-8.24` Validate registration.
 - [ ] `REQ-8.25` Validate login.
 - [ ] `REQ-8.26` Validate collection requests.
-- [ ] `REQ-8.27` Validate category creation.
-- [ ] `REQ-8.28` Validate pricing management.
+- [x] `REQ-8.27` Validate category creation.
+- [x] `REQ-8.28` Validate pricing management.
 - [x] `REQ-8.29` Validate Operator creation.
 - [ ] `REQ-8.30` Validate recycling records.
 - [ ] `REQ-8.31` Validate payment information.
@@ -737,7 +741,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [x] `REQ-10.11` Use Express.js.
 - [x] `REQ-10.12` Use TypeScript or JavaScript.
 - [x] `REQ-10.13` Use MongoDB.
-- [ ] `REQ-10.14` **In progress** · Use Mongoose for application data.
+- [x] `REQ-10.14` Use Mongoose for application data.
 
 ### Payment, AI and tools
 

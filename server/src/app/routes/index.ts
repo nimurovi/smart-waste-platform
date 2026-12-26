@@ -1,3 +1,4 @@
+import { publicCatalog } from "../modules/catalog/catalog.route.js";
 import { Router } from "express";
 
 const router = Router();
@@ -13,6 +14,7 @@ router.get("/health", (req, res) => {
 
 // Registered after the database and Better Auth are ready.
 export const privateRoutes = Router();
+router.use("/catalog", publicCatalog);
 router.use(privateRoutes);
 
 export default router;

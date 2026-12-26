@@ -1,4 +1,7 @@
 import "./operators/operators.css";
+import "./catalog/catalog.css";
+import { CatalogDirectory } from "./catalog/directory";
+import { catalogs, kinds, type Kind } from "./catalog/types";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -24,6 +27,7 @@ type Options = {
   role: Role;
   profile?: boolean;
   operators?: boolean;
+  catalog?: Kind;
   query: Promise<Record<string, string | string[] | undefined>>;
 };
 const labels = { ADMIN: "Admin", CUSTOMER: "Customer", OPERATOR: "Operator" };
@@ -74,23 +78,28 @@ async function Statistics({ role, token }: { role: Role; token: string }) {
   );
 }
 
-async function Protected({ role, profile, operators, query }: Options) {
+async function Protected({ role, profile, operators, catalog, query }: Options) {
   const { token, viewer } = await requireUser(role);
   const params = await query;
   const { welcome, saved } = params;
-  const title = operators
-    ? "Operators"
-    : profile
-      ? "My profile"
-      : viewer.mustChangePassword
-        ? "Set your password"
-        : "Collection overview";
+  const title = catalog
+    ? catalogs[catalog].title
+    : operators
+      ? "Operators"
+      : profile
+        ? "My profile"
+        : viewer.mustChangePassword
+          ? "Set your password"
+          : "Collection overview";
   return (
     <div className="workspace">
       <aside>
         <Brand />
         <nav aria-label="Account">
-          <Link aria-current={!profile && !operators ? "page" : undefined} href={dashboards[role]}>
+          <Link
+            aria-current={!profile && !operators && !catalog ? "page" : undefined}
+            href={dashboards[role]}
+          >
             <LayoutGrid size={18} />
             Overview
           </Link>
@@ -99,6 +108,20 @@ async function Protected({ role, profile, operators, query }: Options) {
               <UsersRound size={18} /> Operators
             </Link>
           )}
+          {role === "ADMIN" &&
+            kinds.map((key) => {
+              const { icon: Icon, title } = catalogs[key];
+              return (
+                <Link
+                  key={key}
+                  href={"/admin/" + key}
+                  aria-current={catalog === key ? "page" : undefined}
+                >
+                  <Icon size={18} />
+                  {key === "categories" ? "Categories" : title}
+                </Link>
+              );
+            })}
           {role === "CUSTOMER" && (
             <Link aria-current={profile ? "page" : undefined} href="/dashboard/profile">
               <UserRound size={18} /> Profile
@@ -130,7 +153,7 @@ async function Protected({ role, profile, operators, query }: Options) {
             Your profile was saved.
           </p>
         )}
-        {!operators && !profile && (welcome === "new" || welcome === "back") && (
+        {!operators && !profile && !catalog && (welcome === "new" || welcome === "back") && (
           <p role="status" className="notice">
             {welcome === "new" ? "Account created. Welcome, " : "Welcome back, "}
             {viewer.name}!
@@ -138,6 +161,8 @@ async function Protected({ role, profile, operators, query }: Options) {
         )}
         {viewer.mustChangePassword ? (
           <FirstPassword />
+        ) : catalog && role === "ADMIN" ? (
+          <CatalogDirectory token={token} kind={catalog} params={params} />
         ) : operators && role === "ADMIN" ? (
           <OperatorDirectory token={token} params={params} />
         ) : profile ? (
