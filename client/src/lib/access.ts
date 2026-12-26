@@ -20,6 +20,7 @@ export type Pickup = {
   requestStatus: string;
   createdAt: string;
   paymentStatus?: string;
+  customerSnapshot?: {name:string; phone:string};
   pickup?: { areaName?: string; address?: string; preferredDate?: string };
   items?: { categoryName?: string; estimatedGrams?: number; actualGrams?: number }[];
 };

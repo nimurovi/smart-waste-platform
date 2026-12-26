@@ -1,3 +1,6 @@
+import "./pickup/pickup.css";
+import { PickupPageBody, type PickupPage } from "./pickup/pages";
+import { ClipboardList, CirclePlus } from "lucide-react";
 import "./operators/operators.css";
 import "./catalog/catalog.css";
 import { CatalogDirectory } from "./catalog/directory";
@@ -26,6 +29,7 @@ import { RequestList } from "./request-list";
 type Options = {
   role: Role;
   profile?: boolean;
+  pickup?: PickupPage;
   operators?: boolean;
   catalog?: Kind;
   query: Promise<Record<string, string | string[] | undefined>>;
@@ -73,31 +77,37 @@ async function Statistics({ role, token }: { role: Role; token: string }) {
           <span>Manage Operators →</span>
         </Link>
       )}
-      <RequestList initial={recent} counts={counts} total={total} />
+      <RequestList customer={role === "CUSTOMER"} initial={recent} counts={counts} total={total} />
     </>
   );
 }
 
-async function Protected({ role, profile, operators, catalog, query }: Options) {
+async function Protected({ role, profile, operators, catalog, pickup, query }: Options) {
   const { token, viewer } = await requireUser(role);
   const params = await query;
   const { welcome, saved } = params;
-  const title = catalog
-    ? catalogs[catalog].title
-    : operators
-      ? "Operators"
-      : profile
-        ? "My profile"
-        : viewer.mustChangePassword
-          ? "Set your password"
-          : "Collection overview";
+  const title = pickup
+    ? pickup === "new"
+      ? "Request pickup"
+      : pickup === "history"
+        ? "My requests"
+        : "Request details"
+    : catalog
+      ? catalogs[catalog].title
+      : operators
+        ? "Operators"
+        : profile
+          ? "My profile"
+          : viewer.mustChangePassword
+            ? "Set your password"
+            : "Collection overview";
   return (
     <div className="workspace">
       <aside>
         <Brand />
         <nav aria-label="Account">
           <Link
-            aria-current={!profile && !operators && !catalog ? "page" : undefined}
+            aria-current={!profile && !operators && !catalog && !pickup ? "page" : undefined}
             href={dashboards[role]}
           >
             <LayoutGrid size={18} />
@@ -123,9 +133,25 @@ async function Protected({ role, profile, operators, catalog, query }: Options) 
               );
             })}
           {role === "CUSTOMER" && (
-            <Link aria-current={profile ? "page" : undefined} href="/dashboard/profile">
-              <UserRound size={18} /> Profile
-            </Link>
+            <>
+              <Link
+                href="/dashboard/request-pickup"
+                aria-current={pickup === "new" ? "page" : undefined}
+              >
+                <CirclePlus size={18} />
+                Request pickup
+              </Link>
+              <Link
+                href="/dashboard/requests"
+                aria-current={pickup && pickup !== "new" ? "page" : undefined}
+              >
+                <ClipboardList size={18} />
+                My requests
+              </Link>
+              <Link aria-current={profile ? "page" : undefined} href="/dashboard/profile">
+                <UserRound size={18} /> Profile
+              </Link>
+            </>
           )}
         </nav>
         <Logout />
@@ -153,18 +179,24 @@ async function Protected({ role, profile, operators, catalog, query }: Options) 
             Your profile was saved.
           </p>
         )}
-        {!operators && !profile && !catalog && (welcome === "new" || welcome === "back") && (
-          <p role="status" className="notice">
-            {welcome === "new" ? "Account created. Welcome, " : "Welcome back, "}
-            {viewer.name}!
-          </p>
-        )}
+        {!operators &&
+          !profile &&
+          !catalog &&
+          !pickup &&
+          (welcome === "new" || welcome === "back") && (
+            <p role="status" className="notice">
+              {welcome === "new" ? "Account created. Welcome, " : "Welcome back, "}
+              {viewer.name}!
+            </p>
+          )}
         {viewer.mustChangePassword ? (
           <FirstPassword />
         ) : catalog && role === "ADMIN" ? (
           <CatalogDirectory token={token} kind={catalog} params={params} />
         ) : operators && role === "ADMIN" ? (
           <OperatorDirectory token={token} params={params} />
+        ) : pickup && role === "CUSTOMER" ? (
+          <PickupPageBody page={pickup} token={token} viewer={viewer} />
         ) : profile ? (
           <Profile viewer={viewer} />
         ) : (

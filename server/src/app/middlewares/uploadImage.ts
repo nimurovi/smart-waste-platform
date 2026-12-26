@@ -43,7 +43,7 @@ const receiveImage = multer({
 
 // Validate image file signature
 
-function matchesHeader(
+export function matchesHeader(
   file: Express.Multer.File
 ): boolean {
   const bytes = file.buffer;

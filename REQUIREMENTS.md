@@ -33,6 +33,10 @@ The checklist preserves the original requirement IDs. A repeated workflow check 
 | [11 · UI design requirements](#req-11) | 24 |
 | **Total** | **508** |
 
+## Step 23 review · 26 December 2026
+
+The owner confirmed Step 22 at `fb99443`. See the [Customer pickup implementation and test record](./STEP_23.md) for API and browser evidence. The Step 23 package has yet to be applied on Windows or committed. Live photo hosting and later Operator, payment and recycling workflows remain open. The timeline has been checked for submission and Customer cancellation.
+
 ## Step 22 review · 26 December 2026
 
 The [Step 22 test record](./STEP_22.md) covers the Admin directories and public waste categories for this source package based on `49f19ce`. Verification used a temporary MongoDB replica set and local Chromium. Image operations used a simulated Cloudinary service. Windows installation and live uploads remain pending. Request submission and processing are still open.
@@ -65,7 +69,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - Keep the Next.js client and the modular Express server in one repository. Use TypeScript on both sides. The current server mounts business routes at `/api/v1`. Run the projects from their own directories.
 - Preserve exactly three roles. Keep collection, payment and per-category processing statuses separate.
 - Choose a single payment provider and a suitable AI provider before their respective integrations. Previous suggestions are provisional.
-- Step 22 stores accepted examples with each category and lets Admins maintain recycling centers. Decisions still open include the collection-start boundary, zero actual weights and payment retry handling. A cancelled checkout must keep the collection request active and eligible for retry.
+- Step 22 stores accepted examples with each category and lets Admins maintain recycling centers. Step 23 uses collectionStartedAt for the collection-start boundary. Zero actual weights and payment retry handling remain open. A cancelled checkout must keep the collection request active and eligible for retry.
 - For the next database design step, use the saved unit-price rules in Sections 5.1 and 5.2 and the transition rules in Section 6.
 
 ## Requirements
@@ -86,7 +90,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [ ] `REQ-1.10` Support exactly three roles. Households and businesses both use Customer.
 - [ ] `REQ-1.11` Admin manages the entire platform.
 - [ ] `REQ-1.12` Operator manages assigned collection requests.
-- [ ] `REQ-1.13` Customer requests waste collection services.
+- [x] `REQ-1.13` Customer requests waste collection services.
 
 <a id="req-2"></a>
 
@@ -187,9 +191,9 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [ ] `REQ-4.06` Write an engaging hero heading.
 - [ ] `REQ-4.07` Include a short hero description.
 - [ ] `REQ-4.08` Show a relevant waste management banner image.
-- [ ] `REQ-4.09` Provide a Request Waste Pickup button.
-- [ ] `REQ-4.10` Direct guests requesting pickup to Login or Register.
-- [ ] `REQ-4.11` Direct authenticated Customers to /dashboard/request-pickup.
+- [x] `REQ-4.09` Provide a Request Waste Pickup button.
+- [x] `REQ-4.10` Direct guests requesting pickup to Login or Register.
+- [x] `REQ-4.11` Direct authenticated Customers to /dashboard/request-pickup.
 - [ ] `REQ-4.12` Link Explore Services to /services.
 - [ ] `REQ-4.13` Load dynamic homepage categories from MongoDB through the backend.
 - [ ] `REQ-4.14` Display only active categories.
@@ -230,7 +234,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [x] `REQ-4.43` Display examples of accepted waste.
 - [x] `REQ-4.44` Display collection price per kilogram where available.
 - [x] `REQ-4.45` Provide a category details section or modal.
-- [ ] `REQ-4.46` Provide Request Pickup.
+- [x] `REQ-4.46` Provide Request Pickup.
 - [x] `REQ-4.47` Use the same MongoDB collection as Admin category management.
 - [x] `REQ-4.48` Do not hardcode category information in the frontend.
 
@@ -254,65 +258,65 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### B. Request Waste Collection
 
-- [ ] `REQ-5.1.11` Build a simple five-step form at /dashboard/request-pickup.
-- [ ] `REQ-5.1.12` Step 1. Display all active Admin-created categories.
-- [ ] `REQ-5.1.13` Allow multiple categories in one request.
-- [ ] `REQ-5.1.14` Step 2. Collect estimated weight in kg for each selected category.
-- [ ] `REQ-5.1.15` Offer an optional description for each category.
-- [ ] `REQ-5.1.16` Offer an optional waste image for each category.
-- [ ] `REQ-5.1.17` Use estimates only for initial pricing and planning.
-- [ ] `REQ-5.1.18` Keep estimated and actual weight separate. Operator records actual weight after collection.
-- [ ] `REQ-5.1.19` Step 3. Collect pickup address.
-- [ ] `REQ-5.1.20` Collect city or area.
-- [ ] `REQ-5.1.21` Require an active Admin-managed service area.
-- [ ] `REQ-5.1.22` Collect preferred pickup date.
-- [ ] `REQ-5.1.23` Collect preferred time slot.
-- [ ] `REQ-5.1.24` Offer optional additional instructions.
-- [ ] `REQ-5.1.25` Step 4. Review selected categories.
-- [ ] `REQ-5.1.26` Show each estimated quantity.
-- [ ] `REQ-5.1.27` Show each applicable unit price per kg.
-- [ ] `REQ-5.1.28` Show estimated collection fee.
-- [ ] `REQ-5.1.29` Show pickup address.
-- [ ] `REQ-5.1.30` Show preferred date and time.
-- [ ] `REQ-5.1.31` Use current Admin prices. Estimated fee = sum of estimated kg × current price per kg across categories.
-- [ ] `REQ-5.1.32` Step 5. Generate a unique request number on submission.
-- [ ] `REQ-5.1.33` Save authenticated Customer information.
-- [ ] `REQ-5.1.34` Save categories and estimated quantities.
-- [ ] `REQ-5.1.35` Save applicable unit prices at submission for historical pricing.
-- [ ] `REQ-5.1.36` Save pickup information.
-- [ ] `REQ-5.1.37` Initialize request status to REQUESTED.
-- [ ] `REQ-5.1.38` Initialize payment status to UNPAID.
-- [ ] `REQ-5.1.39` Display a confirmation message.
-- [ ] `REQ-5.1.40` Show the new request on the Admin Dashboard.
-- [ ] `REQ-5.1.41` Do not let Customers assign Operators.
-- [ ] `REQ-5.1.42` Do not let Customers approve their own requests.
+- [x] `REQ-5.1.11` Build a simple five-step form at /dashboard/request-pickup.
+- [x] `REQ-5.1.12` Step 1. Display all active Admin-created categories.
+- [x] `REQ-5.1.13` Allow multiple categories in one request.
+- [x] `REQ-5.1.14` Step 2. Collect estimated weight in kg for each selected category.
+- [x] `REQ-5.1.15` Offer an optional description for each category.
+- [x] `REQ-5.1.16` Offer an optional waste image for each category.
+- [x] `REQ-5.1.17` Use estimates only for initial pricing and planning.
+- [ ] `REQ-5.1.18` **In progress** · Keep estimated and actual weight separate. Operator records actual weight after collection.
+- [x] `REQ-5.1.19` Step 3. Collect pickup address.
+- [x] `REQ-5.1.20` Collect city or area.
+- [x] `REQ-5.1.21` Require an active Admin-managed service area.
+- [x] `REQ-5.1.22` Collect preferred pickup date.
+- [x] `REQ-5.1.23` Collect preferred time slot.
+- [x] `REQ-5.1.24` Offer optional additional instructions.
+- [x] `REQ-5.1.25` Step 4. Review selected categories.
+- [x] `REQ-5.1.26` Show each estimated quantity.
+- [x] `REQ-5.1.27` Show each applicable unit price per kg.
+- [x] `REQ-5.1.28` Show estimated collection fee.
+- [x] `REQ-5.1.29` Show pickup address.
+- [x] `REQ-5.1.30` Show preferred date and time.
+- [x] `REQ-5.1.31` Use current Admin prices. Estimated fee = sum of estimated kg × current price per kg across categories.
+- [x] `REQ-5.1.32` Step 5. Generate a unique request number on submission.
+- [x] `REQ-5.1.33` Save authenticated Customer information.
+- [x] `REQ-5.1.34` Save categories and estimated quantities.
+- [x] `REQ-5.1.35` Save applicable unit prices at submission for historical pricing.
+- [x] `REQ-5.1.36` Save pickup information.
+- [x] `REQ-5.1.37` Initialize request status to REQUESTED.
+- [x] `REQ-5.1.38` Initialize payment status to UNPAID.
+- [x] `REQ-5.1.39` Display a confirmation message.
+- [x] `REQ-5.1.40` Show the new request on the Admin Dashboard.
+- [x] `REQ-5.1.41` Do not let Customers assign Operators.
+- [x] `REQ-5.1.42` Do not let Customers approve their own requests.
 
 ### C. My Collection Requests
 
-- [ ] `REQ-5.1.43` List all own requests at /dashboard/requests.
-- [ ] `REQ-5.1.44` Search by request number.
-- [ ] `REQ-5.1.45` Filter by request status.
-- [ ] `REQ-5.1.46` Provide View Details.
-- [ ] `REQ-5.1.47` Sort by request date.
-- [ ] `REQ-5.1.48` Show appropriate status badges.
-- [ ] `REQ-5.1.49` Implement the dynamic route /dashboard/requests/[id].
-- [ ] `REQ-5.1.50` Show request number.
-- [ ] `REQ-5.1.51` Show categories.
-- [ ] `REQ-5.1.52` Show estimated weight.
-- [ ] `REQ-5.1.53` Show actual collected weight when recorded.
-- [ ] `REQ-5.1.54` Show pickup address.
-- [ ] `REQ-5.1.55` Show scheduled pickup date.
-- [ ] `REQ-5.1.56` Show assigned Operator information.
-- [ ] `REQ-5.1.57` Show estimated fee.
-- [ ] `REQ-5.1.58` Show final fee when available.
-- [ ] `REQ-5.1.59` Show payment status.
-- [ ] `REQ-5.1.60` Show collection status.
-- [ ] `REQ-5.1.61` Show collection notes.
-- [ ] `REQ-5.1.62` Show recycling summary.
-- [ ] `REQ-5.1.63` Show a simple status timeline.
+- [x] `REQ-5.1.43` List all own requests at /dashboard/requests.
+- [x] `REQ-5.1.44` Search by request number.
+- [x] `REQ-5.1.45` Filter by request status.
+- [x] `REQ-5.1.46` Provide View Details.
+- [x] `REQ-5.1.47` Sort by request date.
+- [x] `REQ-5.1.48` Show appropriate status badges.
+- [x] `REQ-5.1.49` Implement the dynamic route /dashboard/requests/[id].
+- [x] `REQ-5.1.50` Show request number.
+- [x] `REQ-5.1.51` Show categories.
+- [x] `REQ-5.1.52` Show estimated weight.
+- [ ] `REQ-5.1.53` **In progress** · Show actual collected weight when recorded.
+- [x] `REQ-5.1.54` Show pickup address.
+- [ ] `REQ-5.1.55` **In progress** · Show scheduled pickup date.
+- [ ] `REQ-5.1.56` **In progress** · Show assigned Operator information.
+- [x] `REQ-5.1.57` Show estimated fee.
+- [ ] `REQ-5.1.58` **In progress** · Show final fee when available.
+- [x] `REQ-5.1.59` Show payment status.
+- [x] `REQ-5.1.60` Show collection status.
+- [ ] `REQ-5.1.61` **In progress** · Show collection notes.
+- [ ] `REQ-5.1.62` **In progress** · Show recycling summary.
+- [x] `REQ-5.1.63` Show a simple status timeline.
 - [x] `REQ-5.1.64` Enforce ownership on request access.
-- [ ] `REQ-5.1.65` Allow cancellation only in REQUESTED, APPROVED or SCHEDULED and only before collection starts.
-- [ ] `REQ-5.1.66` Prevent direct Customer cancellation after collection starts.
+- [x] `REQ-5.1.65` Allow cancellation only in REQUESTED, APPROVED or SCHEDULED and only before collection starts.
+- [x] `REQ-5.1.66` Prevent direct Customer cancellation after collection starts.
 
 ### D. Payment history
 
@@ -451,7 +455,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [x] `REQ-5.3.26` Change active status.
 - [x] `REQ-5.3.27` Delete unused categories.
 - [x] `REQ-5.3.28` Deactivate categories already used in collection records instead of deleting them.
-- [ ] `REQ-5.3.29` **In progress** · Exclude inactive categories from new Customer requests.
+- [x] `REQ-5.3.29` Exclude inactive categories from new Customer requests.
 - [x] `REQ-5.3.30` Preserve saved category information in existing requests after edits or deactivation.
 
 ### C. Manage Operators
@@ -481,7 +485,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [x] `REQ-5.3.50` Record city or district.
 - [x] `REQ-5.3.51` Record short description.
 - [x] `REQ-5.3.52` Record active or inactive status.
-- [ ] `REQ-5.3.53` **In progress** · Customers can request collection only in active service areas.
+- [x] `REQ-5.3.53` Customers can request collection only in active service areas.
 
 ### E. Manage Collection Requests
 
@@ -514,12 +518,12 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### 6.1 End-to-end integration checks across the three dashboards
 
-- [ ] `REQ-6.01` Step 1. Customer selects categories and enters estimates.
-- [ ] `REQ-6.02` Customer enters pickup address and preferred date and submits.
-- [ ] `REQ-6.03` Generate unique request number and save Customer information.
-- [ ] `REQ-6.04` Save category details, estimates, current unit prices and calculated estimated fee.
-- [ ] `REQ-6.05` Initialize request REQUESTED and payment UNPAID.
-- [ ] `REQ-6.06` Step 2. Admin sees the new request and reviews Customer information.
+- [x] `REQ-6.01` Step 1. Customer selects categories and enters estimates.
+- [x] `REQ-6.02` Customer enters pickup address and preferred date and submits.
+- [x] `REQ-6.03` Generate unique request number and save Customer information.
+- [x] `REQ-6.04` Save category details, estimates, current unit prices and calculated estimated fee.
+- [x] `REQ-6.05` Initialize request REQUESTED and payment UNPAID.
+- [x] `REQ-6.06` Step 2. Admin sees the new request and reviews Customer information.
 - [ ] `REQ-6.07` On approval save assigned active Operator and set APPROVED.
 - [ ] `REQ-6.08` Notify Customer and Operator.
 - [ ] `REQ-6.09` Alternatively, save reason, mark REJECTED and notify Customer.
@@ -568,9 +572,9 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [ ] `REQ-6.46` Request statuses are exactly REQUESTED, APPROVED, REJECTED, SCHEDULED, COLLECTED, AWAITING_PAYMENT, PAID, COMPLETED and CANCELLED.
 - [ ] `REQ-6.47` Normal order: REQUESTED → APPROVED → SCHEDULED → COLLECTED → AWAITING_PAYMENT → PAID → COMPLETED.
 - [ ] `REQ-6.48` Admin rejection before collection sets REJECTED.
-- [ ] `REQ-6.49` Customer or Admin cancellation before collection sets CANCELLED. Apply the Customer limits in REQ-5.1.65.
+- [ ] `REQ-6.49` **In progress** · Customer or Admin cancellation before collection sets CANCELLED. Apply the Customer limits in REQ-5.1.65.
 - [ ] `REQ-6.50` Payment statuses are exactly UNPAID, PENDING, PAID and FAILED.
-- [ ] `REQ-6.51` Keep requestStatus and paymentStatus independent. Examples: AWAITING_PAYMENT / UNPAID, PAID / PAID, COMPLETED / PAID. Category processing status is separate again.
+- [ ] `REQ-6.51` **In progress** · Keep requestStatus and paymentStatus independent. Examples: AWAITING_PAYMENT / UNPAID, PAID / PAID, COMPLETED / PAID. Category processing status is separate again.
 
 <a id="req-7"></a>
 
@@ -627,7 +631,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [ ] `REQ-8.02` **In progress** · Show dashboard data loading.
 - [ ] `REQ-8.03` **In progress** · Show table data loading.
 - [ ] `REQ-8.04` **In progress** · Show form submission state.
-- [ ] `REQ-8.05` Show image upload progress or loading.
+- [ ] `REQ-8.05` **In progress** · Show image upload progress or loading.
 - [ ] `REQ-8.06` Show payment processing state.
 - [ ] `REQ-8.07` Show AI response loading.
 
@@ -654,16 +658,16 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [x] `REQ-8.17` Require a waste category image.
 - [ ] `REQ-8.18` Support optional Customer profile image.
 - [ ] `REQ-8.19` **In progress** · Support optional Operator profile image.
-- [ ] `REQ-8.20` Support optional waste images.
+- [ ] `REQ-8.20` **In progress** · Support optional waste images.
 - [ ] `REQ-8.21` Support optional collection proof images.
-- [ ] `REQ-8.22` Validate image file type.
-- [ ] `REQ-8.23` Validate image file size.
+- [ ] `REQ-8.22` **In progress** · Validate image file type.
+- [ ] `REQ-8.23` **In progress** · Validate image file size.
 
 ### 8.5 Form validation on BOTH frontend and backend
 
 - [ ] `REQ-8.24` Validate registration.
 - [ ] `REQ-8.25` Validate login.
-- [ ] `REQ-8.26` Validate collection requests.
+- [x] `REQ-8.26` Validate collection requests.
 - [x] `REQ-8.27` Validate category creation.
 - [x] `REQ-8.28` Validate pricing management.
 - [x] `REQ-8.29` Validate Operator creation.

@@ -1,52 +1,70 @@
-import { Schema, model, Types } from "mongoose";
+import { Types } from "mongoose";
 import { z } from "zod";
 import { authDatabase, type Principal } from "../access/access.service.js";
 import AppError from "../../errors/AppError.js";
 import { baseQuerySchema } from "../../validations/query.validation.js";
 
-// A projection for authorized reads. It never saves or rewrites pickup records.
-const requestView = model("RequestView", new Schema({
-  customerId: { type: String, required: true },
-  operatorId: String,
-  requestNumber: String,
-  requestStatus: String,
-  paymentStatus: String,
-  createdAt: Date,
-  pickup: { areaName: String, address: String, preferredDate: String },
-  customerSnapshot: { name: String },
-  items: [{ categoryName: String, estimatedGrams: Number, actualGrams: Number }],
-}, { autoIndex: false, autoCreate: false }), "collectionRequests");
+import { CollectionRequest as requestView } from "./request.model.js";
+import cloudinary from "../../config/cloudinary.js";
+import { cancellable } from "./request.service.js";
 
 export function requestScope(actor: Principal) {
   switch (actor.role) {
-    case "CUSTOMER": return { customerId: actor.id };
-    case "OPERATOR": return { operatorId: actor.id };
-    case "ADMIN": return {};
-    default: throw new AppError(403, "Request access denied.");
+    case "CUSTOMER":
+      return { customerId: actor.id };
+    case "OPERATOR":
+      return { operatorId: actor.id };
+    case "ADMIN":
+      return {};
+    default:
+      throw new AppError(403, "Request access denied.");
   }
 }
 
 const listFields = {
-  requestNumber: 1, requestStatus: 1, createdAt: 1, "pickup.areaName": 1,
+  requestNumber: 1,
+  requestStatus: 1,
+  createdAt: 1,
+  "pickup.areaName": 1,
+  estimatedFeeMinor: 1,
+  paymentStatus: 1,
 } as const;
 
-const querySchema = baseQuerySchema.pick({ page: true, limit: true, search: true, sortOrder: true })
+const querySchema = baseQuerySchema
+  .pick({ page: true, limit: true, search: true, sortOrder: true })
   .extend({
-    status: z.enum(["REQUESTED", "APPROVED", "REJECTED", "SCHEDULED", "COLLECTED",
-      "AWAITING_PAYMENT", "PAID", "COMPLETED", "CANCELLED"]).optional(),
+    status: z
+      .enum([
+        "REQUESTED",
+        "APPROVED",
+        "REJECTED",
+        "SCHEDULED",
+        "COLLECTED",
+        "AWAITING_PAYMENT",
+        "PAID",
+        "COMPLETED",
+        "CANCELLED",
+      ])
+      .optional(),
   });
 
 export async function listRequests(actor: Principal, input: unknown) {
   const { page, limit, search, sortOrder, status } = querySchema.parse(input);
   const filter = {
     ...requestScope(actor),
-    ...(search ? { requestNumber: new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") } : {}),
+    ...(search
+      ? { requestNumber: new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") }
+      : {}),
     ...(status ? { requestStatus: status } : {}),
   };
   const sort = sortOrder === "asc" ? 1 : -1;
   const [data, total] = await Promise.all([
-    requestView.find(filter, listFields).sort({ createdAt: sort, _id: sort })
-      .skip((page - 1) * limit).limit(limit).lean(),
+    requestView
+      .find(filter, listFields)
+      .sort({ createdAt: sort, _id: sort })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .lean(),
     requestView.countDocuments(filter),
   ]);
   return { data, meta: { page, limit, total, totalPages: Math.ceil(total / limit) } };
@@ -55,15 +73,75 @@ export async function listRequests(actor: Principal, input: unknown) {
 export async function requestDetails(actor: Principal, id: string) {
   const missing = () => new AppError(404, "Collection request not found.");
   if (!/^[a-f\d]{24}$/i.test(id)) throw missing();
-  const record = await requestView.findOne({
-    _id: new Types.ObjectId(id), ...requestScope(actor),
-  }, {
-    ...listFields, "pickup.address": 1, "pickup.preferredDate": 1, paymentStatus: 1,
-    "items.categoryName": 1, "items.estimatedGrams": 1, "items.actualGrams": 1,
-    ...(actor.role !== "CUSTOMER" ? { "customerSnapshot.name": 1 } : {}),
-  }).lean();
+  const record = await requestView
+    .findOne(
+      {
+        _id: new Types.ObjectId(id),
+        ...requestScope(actor),
+      },
+      {
+        ...listFields,
+        "pickup.address": 1,
+        "pickup.cityOrDistrict": 1,
+        "pickup.preferredDate": 1,
+        "pickup.preferredSlotLabel": 1,
+        "pickup.confirmedDate": 1,
+        "pickup.confirmedSlot": 1,
+        "pickup.instructions": 1,
+        "items.categoryName": 1,
+        "items.estimatedGrams": 1,
+        "items.actualGrams": 1,
+        "items.savedUnitPriceMinor": 1,
+        "items.estimatedLineMinor": 1,
+        "items.note": 1,
+        "items.wasteImage": 1,
+        "items.processingStatus": 1,
+        "items.processing.recyclableGrams": 1,
+        "items.processing.nonRecyclableGrams": 1,
+        "customerSnapshot.name": 1,
+        "customerSnapshot.phone": 1,
+        "history.event": 1,
+        "history.at": 1,
+        "history.to": 1,
+        collectionNotes: 1,
+        collectionStartedAt: 1,
+        collectedAt: 1,
+        operatorId: 1,
+        finalFeeMinor: 1,
+      },
+    )
+    .lean();
   if (!record) throw missing();
-  return record;
+  const { operatorId, items, ...rest } = record;
+  const operator =
+    operatorId && /^[a-f0-9]{24}$/i.test(operatorId)
+      ? await authDatabase()
+          .collection("user")
+          .findOne(
+            { _id: new Types.ObjectId(operatorId), role: "OPERATOR" },
+            { projection: { _id: 0, name: 1, phone: 1 } },
+          )
+      : null;
+  return {
+    ...rest,
+    operator,
+    canCancel:
+      actor.role === "CUSTOMER" &&
+      cancellable.includes(record.requestStatus) &&
+      !record.collectionStartedAt &&
+      !record.collectedAt,
+    items: items?.map(({ wasteImage, ...item }) => ({
+      ...item,
+      photoUrl:
+        wasteImage?.publicId && wasteImage.format
+          ? cloudinary.utils.private_download_url(wasteImage.publicId, wasteImage.format, {
+              type: "authenticated",
+              attachment: false,
+              expires_at: Math.floor(Date.now() / 1000) + 300,
+            })
+          : undefined,
+    })),
+  };
 }
 
 export async function dashboard(actor: Principal) {
@@ -74,11 +152,13 @@ export async function dashboard(actor: Principal) {
       { $group: { _id: "$requestStatus", count: { $sum: 1 } } },
     ]),
     requestView.find(scope, listFields).sort({ createdAt: -1, _id: -1 }).limit(5).lean(),
-    actor.role === "ADMIN" ? authDatabase().collection("user").countDocuments({ role: "OPERATOR" }) : undefined,
+    actor.role === "ADMIN"
+      ? authDatabase().collection("user").countDocuments({ role: "OPERATOR" })
+      : undefined,
   ]);
   return {
     total: counts.reduce((sum, row) => sum + row.count, 0),
-    counts: Object.fromEntries(counts.map(row => [row._id, row.count])),
+    counts: Object.fromEntries(counts.map((row) => [row._id, row.count])),
     recent,
     ...(operatorCount !== undefined ? { operatorCount } : {}),
   };

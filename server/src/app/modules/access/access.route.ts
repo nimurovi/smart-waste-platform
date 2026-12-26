@@ -1,3 +1,4 @@
+import { pickupRoutes } from "../requests/request.route.js";
 import { registerCatalogRoutes } from "../catalog/catalog.route.js";
 import { Router } from "express";
 import { Types } from "mongoose";
@@ -43,6 +44,7 @@ export function registerAccessRoutes(auth: Auth) {
   });
   protectedRoutes.use("/admin/operators", operatorRoutes);
   registerCatalogRoutes(protectedRoutes);
+  protectedRoutes.use("/requests", pickupRoutes);
 
   protectedRoutes.patch("/me", allowRoles("CUSTOMER"), async (req, res) => {
     const actor = principal(res);

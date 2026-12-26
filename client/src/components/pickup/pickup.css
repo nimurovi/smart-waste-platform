@@ -1,0 +1,322 @@
+.pickup,
+.pickup-detail {
+  font-size: 0.93rem;
+  overflow-wrap: anywhere;
+}
+.pickup h2 {
+  margin-bottom: 14px;
+  outline: none;
+}
+.pickup-progress {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-bottom: 28px;
+}
+.pickup-progress li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 650;
+  padding: 0 0 16px;
+  border-bottom: 3px solid var(--line);
+}
+.pickup-progress li[aria-current],
+.pickup-progress li[data-done="true"] {
+  color: var(--pine);
+  border-color: var(--leaf);
+}
+.pickup-progress span {
+  font-size: 0.85rem;
+}
+.pickup-progress span,
+.pickup-tick {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #f1f5ef;
+  flex-shrink: 0;
+}
+.pickup-progress li[aria-current] span,
+.pickup-choice[aria-pressed="true"] .pickup-tick {
+  background: var(--pine);
+  color: white;
+}
+.pickup-progress li[data-done="true"] span {
+  background: var(--lime);
+}
+.pickup-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  gap: 16px;
+}
+.pickup-choice {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  overflow: hidden;
+  gap: 5px;
+  border-radius: 16px;
+  padding-bottom: 15px;
+  border: 1px solid var(--line);
+  transition:
+    background 0.18s,
+    border-color 0.18s;
+}
+.pickup-choice:hover {
+  border-color: var(--leaf);
+}
+.pickup-choice[aria-pressed="true"] {
+  border-color: var(--leaf);
+  box-shadow: 0 0 0 1px var(--leaf);
+  background: #f1faec;
+}
+.pickup-choice img {
+  width: 100%;
+  height: 125px;
+  object-fit: cover;
+  margin-bottom: 9px;
+}
+.pickup-choice > :is(strong, small, .catalog-rate) {
+  padding: 0 16px;
+  max-width: 100%;
+  margin: 0;
+}
+.pickup-choice strong {
+  font-size: 1.08rem;
+}
+.pickup-tick {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: white;
+  box-shadow: 0 1px 7px #19361b44;
+  border: 1px solid var(--line);
+}
+.pickup-stack,
+.pickup-block,
+.pickup-detail,
+.pickup-success {
+  min-width: 0;
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+.pickup-block {
+  padding: 18px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  gap: 12px;
+}
+.pickup-block legend {
+  font-weight: 750;
+  padding: 0 8px;
+  color: var(--pine);
+}
+.pickup-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.pickup label {
+  display: block;
+  min-width: 0;
+  font-size: 0.88rem;
+  font-weight: 670;
+}
+.pickup input,
+.pickup select,
+.pickup textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  background: white;
+  margin-top: 7px;
+}
+.pickup :is(input, select, textarea):focus {
+  outline: 2px solid var(--leaf);
+}
+.pickup input[type="file"] {
+  padding: 0;
+  border: none;
+  font-size: 0.83rem;
+}
+.pickup input::file-selector-button {
+  border-radius: 9px;
+  background: #eaf5ea;
+  color: var(--pine);
+  padding: 9px 12px;
+  margin-right: 8px;
+  cursor: pointer;
+  font-weight: 680;
+}
+.pickup-file,
+.pickup-head,
+.pickup-actions,
+.pickup-total,
+.pickup-line,
+.pickup h3,
+.pickup-detail h3 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.pickup-file {
+  gap: 8px 16px;
+}
+.pickup small,
+.pickup-stack p,
+.pickup-detail p,
+.pickup-timeline time {
+  color: var(--muted);
+  line-height: 1.65;
+}
+.pickup-actions,
+.pickup-total,
+.pickup-line,
+.pickup-head {
+  justify-content: space-between;
+}
+.pickup-actions {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.pickup-actions button:last-child {
+  margin-left: auto;
+}
+.pickup-total {
+  padding: 15px 18px;
+  background: var(--pine);
+  border-radius: 12px;
+  color: white;
+  font-weight: 670;
+}
+.pickup-total strong {
+  font-size: 1.22rem;
+  color: var(--lime);
+}
+.pickup-line {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  align-items: start;
+}
+.pickup-line > div {
+  flex: 1;
+  min-width: min(100%, 180px);
+}
+.pickup-success {
+  justify-items: start;
+}
+.pickup-success svg,
+.pickup-detail h3 svg,
+.pickup h3 svg {
+  color: var(--leaf);
+}
+.pickup-success .btn svg {
+  color: inherit;
+}
+.pickup-head {
+  margin-bottom: 20px;
+}
+.pickup-badge {
+  display: inline-block;
+  justify-self: start;
+  font-weight: 700;
+  font-size: 0.8rem;
+  background: #eaf5ea;
+  color: var(--pine);
+  padding: 5px 11px;
+  border-radius: 9px;
+  text-transform: capitalize;
+}
+.pickup-row.record-button {
+  grid-template-columns: 1.5fr 1fr 1fr 1fr auto;
+}
+.pickup-row:hover strong {
+  text-decoration: underline;
+}
+.pickup-timeline {
+  margin: 20px 10px 10px;
+  border-left: 1px solid var(--line);
+}
+.pickup-timeline li {
+  position: relative;
+  padding: 0 0 18px 20px;
+}
+.pickup-timeline li::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 5px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--leaf);
+}
+.pickup-dialog {
+  margin: auto;
+  max-width: min(420px, 92vw);
+  color: var(--ink);
+}
+.pickup-dialog::backdrop {
+  background: #102d2466;
+}
+.pickup-dialog button:last-child {
+  background: #a43220;
+}
+.materials > .btn {
+  margin-bottom: 24px;
+}
+@media (max-width: 1060px) {
+  .pickup-progress li {
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 0.77rem;
+  }
+  .pickup-row.record-button {
+    grid-template-columns: 1fr 1fr auto;
+  }
+}
+@media (max-width: 680px) {
+  .pickup-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pickup-progress li {
+    font-size: 0;
+    gap: 0;
+    padding-bottom: 10px;
+    align-items: center;
+  }
+  .pickup-row.record-button {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pickup-row.record-button strong {
+    grid-column: 1/-1;
+  }
+  .pickup input,
+  .pickup textarea,
+  .pickup select {
+    font-size: 1rem;
+  }
+  .pickup-actions button {
+    font-size: 0.85rem;
+    padding: 0 12px;
+  }
+  .pickup-block {
+    padding: 12px;
+  }
+}

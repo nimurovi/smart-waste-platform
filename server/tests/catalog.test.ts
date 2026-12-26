@@ -301,6 +301,7 @@ test("Referenced categories are deactivated and historical prices, names and ima
   const path = root + "/" + item.id;
   const records = db().collection("collectionRequests");
   const { insertedId } = await records.insertOne({
+    requestNumber: "SW-CATALOG-CATEGORY",
     items: [
       {
         categoryId: oid(item.id),
@@ -350,7 +351,7 @@ test("Referenced service areas survive removal and retain request snapshots", as
   const item = await success(area, "POST", { ...areaInput, name: "Riverside" });
   const ref = { areaId: item.id, areaName: item.name };
   const records = db().collection("collectionRequests");
-  const { insertedId } = await records.insertOne({ pickup: ref });
+  const { insertedId } = await records.insertOne({ requestNumber: "SW-CATALOG-AREA", pickup: ref });
   const url = area + "/" + item.id;
   assert.equal((await success(url, "DELETE", { revision: 1 })).action, "deactivated");
   assert.equal((await success(url)).active, false);
@@ -381,7 +382,7 @@ test("Recycling references in processing history prevent permanent center deleti
   const item = await success(center, "POST", { name: "East depot", active: true });
   await db()
     .collection("collectionRequests")
-    .insertOne({ items: [{ processing: { centerId: oid(item.id) } }] });
+    .insertOne({ requestNumber: "SW-CATALOG-CENTER", items: [{ processing: { centerId: oid(item.id) } }] });
   assert.equal(
     (await success(center + "/" + item.id, "DELETE", { revision: 1 })).action,
     "deactivated",

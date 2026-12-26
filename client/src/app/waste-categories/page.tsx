@@ -73,6 +73,9 @@ export default function Page() {
       </p>
       <h1>Waste categories</h1>
       <p className="description">Check what we collect and the current price per kilogram.</p>
+      <Link className="btn primary" href="/dashboard/request-pickup">
+        Request Pickup
+      </Link>
       <Suspense fallback={<p role="status">Loading categories…</p>}>
         <Materials />
       </Suspense>
