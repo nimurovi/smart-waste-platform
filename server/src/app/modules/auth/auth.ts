@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { jwt } from "better-auth/plugins";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 
 import config from "../../config/index.js";
@@ -20,6 +21,33 @@ function createAuth() {
     trustedOrigins: [config.clientUrl],
 
     database: createAuthDatabase(),
+
+    // Keep the browser session cookie. Only the API token carries the session ID.
+    plugins: [
+      jwt({
+        disableSettingJwtHeader: true,
+        jwt: {
+          issuer: config.betterAuth.baseURL,
+          audience: config.betterAuth.baseURL + "/api/v1",
+          expirationTime: "5m",
+          definePayload: ({ session }) => ({ sid: session.id }),
+        },
+      }),
+    ],
+
+    // Reject disabled accounts at session creation as well as on the private API.
+    databaseHooks: {
+      session: {
+        create: {
+          before: async (session, ctx) => {
+            const user = await ctx?.context.internalAdapter.findUserById(session.userId);
+            if (!user || !("isActive" in user) || user.isActive !== true) {
+              throw new APIError("FORBIDDEN", { message: "Account access unavailable." });
+            }
+          },
+        },
+      },
+    },
 
     // Email and password authentication
     emailAndPassword: {

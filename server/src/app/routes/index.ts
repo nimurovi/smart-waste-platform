@@ -11,4 +11,8 @@ router.get("/health", (req, res) => {
   });
 });
 
+// Registered after the database and Better Auth are ready.
+export const privateRoutes = Router();
+router.use(privateRoutes);
+
 export default router;

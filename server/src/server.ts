@@ -1,4 +1,5 @@
 import app from "./app.js";
+import { registerAccessRoutes } from "./app/modules/access/access.route.js";
 
 import config from "./app/config/index.js";
 
@@ -27,6 +28,7 @@ const startServer = async (): Promise<void> => {
     // Step 4: Register authentication routes
 
     registerAuthRoutes(auth);
+    registerAccessRoutes(auth);
 
     // Step 5: Start Express server
 

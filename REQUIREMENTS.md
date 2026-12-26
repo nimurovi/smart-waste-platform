@@ -33,6 +33,10 @@ The checklist preserves the original requirement IDs. A repeated workflow check 
 | [11 · UI design requirements](#req-11) | 24 |
 | **Total** | **508** |
 
+## Step 20 review · 26 December 2026
+
+The [Step 20 test record](./STEP_20.md) covers the source package based on `f23a1aa`. The completed checks below apply to the pages and APIs present in this version. Broad checks for the entire platform stay open as new modules are added. Google sign-in needs a fresh live check with this client. Windows verification and a new Git commit are pending.
+
 ## Starting evidence · 25 December 2026
 
 The owner reported completing Step 14 and pushing the progress file. The first source commit is [6ef0444](https://github.com/nimurovi/smart-waste-platform/commit/6ef0444) on `main`. These initial checks use the owner's console output and local confirmations. No production build or complete acceptance run has been reported.
@@ -85,23 +89,23 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 - [ ] `REQ-2.01` Create a modern professional navbar.
 - [ ] `REQ-2.02` Make the navbar responsive.
-- [ ] `REQ-2.03` Show the website logo.
-- [ ] `REQ-2.04` Show the brand name.
-- [ ] `REQ-2.05` Link Home.
+- [ ] `REQ-2.03` **In progress** · Show the website logo.
+- [ ] `REQ-2.04` **In progress** · Show the brand name.
+- [ ] `REQ-2.05` **In progress** · Link Home.
 - [ ] `REQ-2.06` Link About Us.
 - [ ] `REQ-2.07` Link Services.
 - [ ] `REQ-2.08` Link Categories.
-- [ ] `REQ-2.09` Show Login when logged out.
-- [ ] `REQ-2.10` Show Register when logged out.
-- [ ] `REQ-2.11` Make public pages accessible to guests.
-- [ ] `REQ-2.12` Hide Login and Register after login.
-- [ ] `REQ-2.13` Show Dashboard after login.
-- [ ] `REQ-2.14` Show signed-in user profile information.
-- [ ] `REQ-2.15` Include Profile in the profile dropdown.
-- [ ] `REQ-2.16` Include a working Logout option in the dropdown.
-- [ ] `REQ-2.17` Direct Admin to /admin/dashboard.
-- [ ] `REQ-2.18` Direct Operator to /operator/dashboard.
-- [ ] `REQ-2.19` Direct Customer to /dashboard.
+- [ ] `REQ-2.09` **In progress** · Show Login when logged out.
+- [ ] `REQ-2.10` **In progress** · Show Register when logged out.
+- [ ] `REQ-2.11` **In progress** · Make public pages accessible to guests.
+- [ ] `REQ-2.12` **In progress** · Hide Login and Register after login.
+- [ ] `REQ-2.13` **In progress** · Show Dashboard after login.
+- [ ] `REQ-2.14` **In progress** · Show signed-in user profile information.
+- [ ] `REQ-2.15` **In progress** · Include Profile in the profile dropdown.
+- [ ] `REQ-2.16` **In progress** · Include a working Logout option in the dropdown.
+- [ ] `REQ-2.17` **In progress** · Direct Admin to /admin/dashboard.
+- [ ] `REQ-2.18` **In progress** · Direct Operator to /operator/dashboard.
+- [ ] `REQ-2.19` **In progress** · Direct Customer to /dashboard.
 
 ### 2.2 Footer
 
@@ -115,7 +119,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [ ] `REQ-2.27` Include social media links.
 - [ ] `REQ-2.28` Link Privacy Policy.
 - [ ] `REQ-2.29` Link Terms and Conditions.
-- [ ] `REQ-2.30` Display copyright information.
+- [ ] `REQ-2.30` **In progress** · Display copyright information.
 
 <a id="req-3"></a>
 
@@ -124,41 +128,41 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### 3.1 Registration and login
 
-- [ ] `REQ-3.01` Use Better Auth.
-- [ ] `REQ-3.02` Store user information in MongoDB.
-- [ ] `REQ-3.03` Collect full name during Customer registration.
-- [ ] `REQ-3.04` Collect email.
-- [ ] `REQ-3.05` Collect password.
-- [ ] `REQ-3.06` Collect phone number.
-- [ ] `REQ-3.07` Validate every required field.
-- [ ] `REQ-3.08` Enforce unique email addresses.
-- [ ] `REQ-3.09` Store passwords securely as password hashes.
-- [ ] `REQ-3.10` Support email and password login.
-- [ ] `REQ-3.11` Support Google login.
-- [ ] `REQ-3.12` Show appropriate success messages.
-- [ ] `REQ-3.13` Show appropriate error messages.
-- [ ] `REQ-3.14` Create only Customer accounts through public registration, including new public Google sign-ups.
-- [ ] `REQ-3.15` Do not allow public selection of Admin or Operator.
-- [ ] `REQ-3.16` Create Admin accounts through a secure initial setup.
+- [x] `REQ-3.01` Use Better Auth.
+- [x] `REQ-3.02` Store user information in MongoDB.
+- [x] `REQ-3.03` Collect full name during Customer registration.
+- [x] `REQ-3.04` Collect email.
+- [x] `REQ-3.05` Collect password.
+- [x] `REQ-3.06` Collect phone number.
+- [x] `REQ-3.07` Validate every required field.
+- [x] `REQ-3.08` Enforce unique email addresses.
+- [x] `REQ-3.09` Store passwords securely as password hashes.
+- [x] `REQ-3.10` Support email and password login.
+- [ ] `REQ-3.11` **In progress** · Support Google login.
+- [ ] `REQ-3.12` **In progress** · Show appropriate success messages.
+- [ ] `REQ-3.13` **In progress** · Show appropriate error messages.
+- [ ] `REQ-3.14` **In progress** · Create only Customer accounts through public registration, including new public Google sign-ups.
+- [x] `REQ-3.15` Do not allow public selection of Admin or Operator.
+- [x] `REQ-3.16` Create Admin accounts through a secure initial setup.
 - [ ] `REQ-3.17` Only Admin can create Operator accounts.
-- [ ] `REQ-3.18` No user can change their own role.
+- [x] `REQ-3.18` No user can change their own role.
 
 ### 3.2 Authentication and role-based access control
 
-- [ ] `REQ-3.19` Implement role-based authorization for all three roles.
-- [ ] `REQ-3.20` Protect every dashboard page.
-- [ ] `REQ-3.21` Protect every private backend API endpoint.
-- [ ] `REQ-3.22` Block Customer access to Admin dashboards.
-- [ ] `REQ-3.23` Block Customer access to Operator dashboards.
-- [ ] `REQ-3.24` Block Operator access to Admin dashboards.
-- [ ] `REQ-3.25` Allow Admin to access administrative pages.
-- [ ] `REQ-3.26` Redirect unauthenticated protected-page visitors to Login.
-- [ ] `REQ-3.27` Redirect authenticated Customer to /dashboard.
-- [ ] `REQ-3.28` Redirect authenticated Operator to /operator/dashboard.
-- [ ] `REQ-3.29` Redirect authenticated Admin to /admin/dashboard.
-- [ ] `REQ-3.30` Use a JWT integration compatible with Better Auth.
-- [ ] `REQ-3.31` Send the token from frontend to Express in the header Authorization: Bearer <token>
-- [ ] `REQ-3.32` Express verifies the token before processing any protected request. Reject missing or invalid tokens.
+- [x] `REQ-3.19` Implement role-based authorization for all three roles.
+- [ ] `REQ-3.20` **In progress** · Protect every dashboard page.
+- [ ] `REQ-3.21` **In progress** · Protect every private backend API endpoint.
+- [x] `REQ-3.22` Block Customer access to Admin dashboards.
+- [x] `REQ-3.23` Block Customer access to Operator dashboards.
+- [x] `REQ-3.24` Block Operator access to Admin dashboards.
+- [x] `REQ-3.25` Allow Admin to access administrative pages.
+- [x] `REQ-3.26` Redirect unauthenticated protected-page visitors to Login.
+- [x] `REQ-3.27` Redirect authenticated Customer to /dashboard.
+- [x] `REQ-3.28` Redirect authenticated Operator to /operator/dashboard.
+- [x] `REQ-3.29` Redirect authenticated Admin to /admin/dashboard.
+- [x] `REQ-3.30` Use a JWT integration compatible with Better Auth.
+- [x] `REQ-3.31` Send the token from frontend to Express in the header Authorization: Bearer <token>
+- [x] `REQ-3.32` Express verifies the token before processing any protected request. Reject missing or invalid tokens.
 
 <a id="req-4"></a>
 
@@ -229,15 +233,15 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### A. Overview
 
-- [ ] `REQ-5.1.01` Implement protected /dashboard for Customers.
-- [ ] `REQ-5.1.02` Show Total Requests.
-- [ ] `REQ-5.1.03` Show Pending Requests.
-- [ ] `REQ-5.1.04` Show Scheduled Pickups.
-- [ ] `REQ-5.1.05` Show Completed Collections.
+- [x] `REQ-5.1.01` Implement protected /dashboard for Customers.
+- [x] `REQ-5.1.02` Show Total Requests.
+- [x] `REQ-5.1.03` Show Pending Requests.
+- [x] `REQ-5.1.04` Show Scheduled Pickups.
+- [x] `REQ-5.1.05` Show Completed Collections.
 - [ ] `REQ-5.1.06` Show Total Waste Collected in kg.
 - [ ] `REQ-5.1.07` Show Total Amount Paid.
-- [ ] `REQ-5.1.08` Show recent collection requests.
-- [ ] `REQ-5.1.09` Display a request status overview.
+- [x] `REQ-5.1.08` Show recent collection requests.
+- [ ] `REQ-5.1.09` **In progress** · Display a request status overview.
 - [ ] `REQ-5.1.10` Calculate all statistics exclusively from the logged-in Customer's own records.
 
 ### B. Request Waste Collection
@@ -298,7 +302,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [ ] `REQ-5.1.61` Show collection notes.
 - [ ] `REQ-5.1.62` Show recycling summary.
 - [ ] `REQ-5.1.63` Show a simple status timeline.
-- [ ] `REQ-5.1.64` Enforce ownership on request access.
+- [x] `REQ-5.1.64` Enforce ownership on request access.
 - [ ] `REQ-5.1.65` Allow cancellation only in REQUESTED, APPROVED or SCHEDULED and only before collection starts.
 - [ ] `REQ-5.1.66` Prevent direct Customer cancellation after collection starts.
 
@@ -316,8 +320,8 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### E. Profile
 
-- [ ] `REQ-5.1.76` Show profile information at /dashboard/profile.
-- [ ] `REQ-5.1.77` Allow profile updates. Email changes are not required.
+- [x] `REQ-5.1.76` Show profile information at /dashboard/profile.
+- [x] `REQ-5.1.77` Allow profile updates. Email changes are not required.
 
 <a id="req-5-2"></a>
 
@@ -326,12 +330,12 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### A. Overview
 
-- [ ] `REQ-5.2.01` Implement protected /operator/dashboard.
-- [ ] `REQ-5.2.02` Show Total Assigned Requests.
-- [ ] `REQ-5.2.03` Show New Assigned Requests.
-- [ ] `REQ-5.2.04` Show Scheduled Pickups.
+- [x] `REQ-5.2.01` Implement protected /operator/dashboard.
+- [x] `REQ-5.2.02` Show Total Assigned Requests.
+- [ ] `REQ-5.2.03` **In progress** · Show New Assigned Requests.
+- [x] `REQ-5.2.04` Show Scheduled Pickups.
 - [ ] `REQ-5.2.05` Show Collected Requests.
-- [ ] `REQ-5.2.06` Show Completed Requests.
+- [x] `REQ-5.2.06` Show Completed Requests.
 - [ ] `REQ-5.2.07` Chart collection statistics.
 - [ ] `REQ-5.2.08` Chart waste category distribution.
 - [ ] `REQ-5.2.09` Chart total collected waste weight.
@@ -351,7 +355,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 ### C. Pickup scheduling and collection
 
 - [ ] `REQ-5.2.19` Manage an assigned request at /operator/requests/[id].
-- [ ] `REQ-5.2.20` Block access and changes to requests assigned to other Operators.
+- [ ] `REQ-5.2.20` **In progress** · Block access and changes to requests assigned to other Operators.
 - [ ] `REQ-5.2.21` Step 1. Display Customer information.
 - [ ] `REQ-5.2.22` Display pickup address.
 - [ ] `REQ-5.2.23` Display selected waste categories.
@@ -408,13 +412,13 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### A. Overview
 
-- [ ] `REQ-5.3.01` Implement protected /admin/dashboard.
+- [x] `REQ-5.3.01` Implement protected /admin/dashboard.
 - [ ] `REQ-5.3.02` Show Total Customers.
 - [ ] `REQ-5.3.03` Show Total Operators.
-- [ ] `REQ-5.3.04` Show Total Collection Requests.
-- [ ] `REQ-5.3.05` Show Pending Requests.
-- [ ] `REQ-5.3.06` Show Scheduled Pickups.
-- [ ] `REQ-5.3.07` Show Completed Requests.
+- [x] `REQ-5.3.04` Show Total Collection Requests.
+- [x] `REQ-5.3.05` Show Pending Requests.
+- [x] `REQ-5.3.06` Show Scheduled Pickups.
+- [x] `REQ-5.3.07` Show Completed Requests.
 - [ ] `REQ-5.3.08` Show Total Waste Collected.
 - [ ] `REQ-5.3.09` Show Total Recycled Waste.
 - [ ] `REQ-5.3.10` Show Total Revenue.
@@ -491,7 +495,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [ ] `REQ-5.3.69` Save the reason.
 - [ ] `REQ-5.3.70` Set status to REJECTED.
 - [ ] `REQ-5.3.71` Notify Customer of rejection.
-- [ ] `REQ-5.3.72` Allow reassignment to an active Operator before collection starts. Transfer access to the new assignee.
+- [ ] `REQ-5.3.72` **In progress** · Allow reassignment to an active Operator before collection starts. Transfer access to the new assignee.
 - [ ] `REQ-5.3.73` Never delete a request containing collection records.
 - [ ] `REQ-5.3.74` Never delete a request containing payment records.
 
@@ -611,21 +615,21 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### 8.1 Use skeleton loaders or suitable loading animations
 
-- [ ] `REQ-8.01` Show initial application loading.
-- [ ] `REQ-8.02` Show dashboard data loading.
-- [ ] `REQ-8.03` Show table data loading.
-- [ ] `REQ-8.04` Show form submission state.
+- [ ] `REQ-8.01` **In progress** · Show initial application loading.
+- [ ] `REQ-8.02` **In progress** · Show dashboard data loading.
+- [ ] `REQ-8.03` **In progress** · Show table data loading.
+- [ ] `REQ-8.04` **In progress** · Show form submission state.
 - [ ] `REQ-8.05` Show image upload progress or loading.
 - [ ] `REQ-8.06` Show payment processing state.
 - [ ] `REQ-8.07` Show AI response loading.
 
 ### 8.2 Error pages
 
-- [ ] `REQ-8.08` Create a custom 404 page.
-- [ ] `REQ-8.09` Create a custom 500 page.
-- [ ] `REQ-8.10` Create an Unauthorized Access page. Preserve the guest login redirect.
-- [ ] `REQ-8.11` Create an Access Denied page.
-- [ ] `REQ-8.12` Use clear, user-friendly error messages.
+- [x] `REQ-8.08` Create a custom 404 page.
+- [ ] `REQ-8.09` **In progress** · Create a custom 500 page.
+- [x] `REQ-8.10` Create an Unauthorized Access page. Preserve the guest login redirect.
+- [x] `REQ-8.11` Create an Access Denied page.
+- [ ] `REQ-8.12` **In progress** · Use clear, user-friendly error messages.
 
 ### 8.3 In-app notifications
 
@@ -673,17 +677,17 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### Challenge 1. Relevant Admin and Operator pages
 
-- [ ] `REQ-9.01` Implement advanced search.
-- [ ] `REQ-9.02` Implement sorting.
-- [ ] `REQ-9.03` Implement filtering.
-- [ ] `REQ-9.04` Implement pagination.
+- [ ] `REQ-9.01` **In progress** · Implement advanced search.
+- [ ] `REQ-9.02` **In progress** · Implement sorting.
+- [ ] `REQ-9.03` **In progress** · Implement filtering.
+- [ ] `REQ-9.04` **In progress** · Implement pagination.
 
 ### Challenge 2. JWT verification and resource ownership
 
-- [ ] `REQ-9.05` Implement secure JWT verification in Express.
-- [ ] `REQ-9.06` Implement role-based Express middleware.
-- [ ] `REQ-9.07` Enforce Customer ownership of personal resources.
-- [ ] `REQ-9.08` Enforce Operator assignment on access to requests and related operations.
+- [x] `REQ-9.05` Implement secure JWT verification in Express.
+- [x] `REQ-9.06` Implement role-based Express middleware.
+- [ ] `REQ-9.07` **In progress** · Enforce Customer ownership of personal resources.
+- [ ] `REQ-9.08` **In progress** · Enforce Operator assignment on access to requests and related operations.
 
 ### Challenge 3. Advanced MongoDB dashboard aggregation pipelines
 
@@ -693,8 +697,8 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [ ] `REQ-9.12` Calculate monthly revenue from verified payments.
 - [ ] `REQ-9.13` Generate area-wise collection statistics.
 - [ ] `REQ-9.14` Generate recycling center performance statistics.
-- [ ] `REQ-9.15` Generate request status distribution.
-- [ ] `REQ-9.16` Use actual database records for every statistic. Respect dashboard scope.
+- [ ] `REQ-9.15` **In progress** · Generate request status distribution.
+- [ ] `REQ-9.16` **In progress** · Use actual database records for every statistic. Respect dashboard scope.
 
 ### Challenge 4. Payment and processing validation
 
@@ -712,16 +716,16 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 - [x] `REQ-10.01` Use Next.js App Router.
 - [x] `REQ-10.02` Use TypeScript or JavaScript.
-- [ ] `REQ-10.03` Use ShadCN UI, DaisyUI or HeroUI.
-- [ ] `REQ-10.04` **In progress** · Use Tailwind CSS.
-- [ ] `REQ-10.05` Use Framer Motion or Motion.
+- [x] `REQ-10.03` Use ShadCN UI, DaisyUI or HeroUI.
+- [x] `REQ-10.04` Use Tailwind CSS.
+- [ ] `REQ-10.05` **In progress** · Use Framer Motion or Motion.
 
 ### Authentication and authorization
 
-- [ ] `REQ-10.06` Use Better Auth.
-- [ ] `REQ-10.07` Use its MongoDB Adapter.
-- [ ] `REQ-10.08` Implement compatible JWT integration.
-- [ ] `REQ-10.09` Implement role-based access control.
+- [x] `REQ-10.06` Use Better Auth.
+- [x] `REQ-10.07` Use its MongoDB Adapter.
+- [x] `REQ-10.08` Implement compatible JWT integration.
+- [x] `REQ-10.09` Implement role-based access control.
 
 ### Backend
 
@@ -735,7 +739,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 - [ ] `REQ-10.15` Choose one payment gateway, SSLCommerz or Stripe.
 - [ ] `REQ-10.16` Use Google Gemini API or another suitable AI API.
-- [ ] `REQ-10.17` Use Cloudinary for image uploads.
+- [ ] `REQ-10.17` **In progress** · Use Cloudinary for image uploads.
 - [ ] `REQ-10.18` Use Recharts for charts.
 - [x] `REQ-10.19` Use Git for source control.
 - [x] `REQ-10.20` Use GitHub for repository management.
@@ -764,22 +768,22 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### Dashboard UI
 
-- [ ] `REQ-11.12` Provide a responsive sidebar.
-- [ ] `REQ-11.13` Maintain a consistent color theme.
-- [ ] `REQ-11.14` Use the full available dashboard content width.
-- [ ] `REQ-11.15` Show summary cards.
+- [ ] `REQ-11.12` **In progress** · Provide a responsive sidebar.
+- [ ] `REQ-11.13` **In progress** · Maintain a consistent color theme.
+- [ ] `REQ-11.14` **In progress** · Use the full available dashboard content width.
+- [ ] `REQ-11.15` **In progress** · Show summary cards.
 - [ ] `REQ-11.16` Show charts and graphs.
-- [ ] `REQ-11.17` Include paginated tables.
-- [ ] `REQ-11.18` Provide search and filter controls.
-- [ ] `REQ-11.19` Include a user profile section.
+- [ ] `REQ-11.17` **In progress** · Include paginated tables.
+- [ ] `REQ-11.18` **In progress** · Provide search and filter controls.
+- [ ] `REQ-11.19` **In progress** · Include a user profile section.
 - [ ] `REQ-11.20` Provide the notification interface.
 - [ ] `REQ-11.21` Show confirmation dialogs for destructive actions.
 
 ### Entire application
 
-- [ ] `REQ-11.22` Verify on mobile devices.
+- [ ] `REQ-11.22` **In progress** · Verify on mobile devices.
 - [ ] `REQ-11.23` Verify on tablets.
-- [ ] `REQ-11.24` Verify on desktop screens.
+- [ ] `REQ-11.24` **In progress** · Verify on desktop screens.
 
 ## Verification scenarios
 
