@@ -33,9 +33,13 @@ The checklist preserves the original requirement IDs. A repeated workflow check 
 | [11 · UI design requirements](#req-11) | 24 |
 | **Total** | **508** |
 
+## Step 21 review · 26 December 2026
+
+See the [Operator management implementation and test record](./STEP_21.md). The new checks use local API tests with a temporary MongoDB replica set and a Chromium browser. The Windows installation and live Operator photo check are pending. The package is based on commit `ed66a5b`. Recheck assignment rules when pickups can be assigned or reassigned.
+
 ## Step 20 review · 26 December 2026
 
-The [Step 20 test record](./STEP_20.md) covers the source package based on `f23a1aa`. The completed checks below apply to the pages and APIs present in this version. Broad checks for the entire platform stay open as new modules are added. Google sign-in needs a fresh live check with this client. Windows verification and a new Git commit are pending.
+The [Step 20 test record](./STEP_20.md) covers the source package based on `f23a1aa`. The completed checks below apply to the pages and APIs present in this version. Broad checks for the entire platform stay open as new modules are added. The owner subsequently confirmed the Windows builds, 74 passing tests and two skipped Cloudinary checks. The owner also confirmed Google login for an existing Customer, email login, profile persistence, guest redirects and Customer access denials. GitHub accepted commit `ed66a5b`.
 
 ## Starting evidence · 25 December 2026
 
@@ -138,13 +142,13 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [x] `REQ-3.08` Enforce unique email addresses.
 - [x] `REQ-3.09` Store passwords securely as password hashes.
 - [x] `REQ-3.10` Support email and password login.
-- [ ] `REQ-3.11` **In progress** · Support Google login.
+- [x] `REQ-3.11` Support Google login.
 - [ ] `REQ-3.12` **In progress** · Show appropriate success messages.
 - [ ] `REQ-3.13` **In progress** · Show appropriate error messages.
 - [ ] `REQ-3.14` **In progress** · Create only Customer accounts through public registration, including new public Google sign-ups.
 - [x] `REQ-3.15` Do not allow public selection of Admin or Operator.
 - [x] `REQ-3.16` Create Admin accounts through a secure initial setup.
-- [ ] `REQ-3.17` Only Admin can create Operator accounts.
+- [x] `REQ-3.17` Only Admin can create Operator accounts.
 - [x] `REQ-3.18` No user can change their own role.
 
 ### 3.2 Authentication and role-based access control
@@ -414,7 +418,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 - [x] `REQ-5.3.01` Implement protected /admin/dashboard.
 - [ ] `REQ-5.3.02` Show Total Customers.
-- [ ] `REQ-5.3.03` Show Total Operators.
+- [x] `REQ-5.3.03` Show Total Operators.
 - [x] `REQ-5.3.04` Show Total Collection Requests.
 - [x] `REQ-5.3.05` Show Pending Requests.
 - [x] `REQ-5.3.06` Show Scheduled Pickups.
@@ -448,19 +452,19 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### C. Manage Operators
 
-- [ ] `REQ-5.3.31` Implement /admin/operators. Only Admin can create Operators.
-- [ ] `REQ-5.3.32` Collect full name.
-- [ ] `REQ-5.3.33` Collect email.
-- [ ] `REQ-5.3.34` Collect phone number.
-- [ ] `REQ-5.3.35` Set temporary password.
-- [ ] `REQ-5.3.36` View all Operators.
-- [ ] `REQ-5.3.37` View individual Operator details.
-- [ ] `REQ-5.3.38` View each Operator's assigned collection requests.
-- [ ] `REQ-5.3.39` View each Operator's collection statistics.
-- [ ] `REQ-5.3.40` Update Operator information.
-- [ ] `REQ-5.3.41` Activate or deactivate Operator accounts.
-- [ ] `REQ-5.3.42` Delete unused Operator accounts.
-- [ ] `REQ-5.3.43` Deactivate Operators with existing collection records instead of deleting them.
+- [x] `REQ-5.3.31` Implement /admin/operators. Only Admin can create Operators.
+- [x] `REQ-5.3.32` Collect full name.
+- [x] `REQ-5.3.33` Collect email.
+- [x] `REQ-5.3.34` Collect phone number.
+- [x] `REQ-5.3.35` Set temporary password.
+- [x] `REQ-5.3.36` View all Operators.
+- [x] `REQ-5.3.37` View individual Operator details.
+- [x] `REQ-5.3.38` View each Operator's assigned collection requests.
+- [x] `REQ-5.3.39` View each Operator's collection statistics.
+- [x] `REQ-5.3.40` Update Operator information.
+- [x] `REQ-5.3.41` Activate or deactivate Operator accounts.
+- [x] `REQ-5.3.42` Delete unused Operator accounts.
+- [x] `REQ-5.3.43` Deactivate Operators with existing collection records instead of deleting them.
 
 ### D. Manage Collection Areas
 
@@ -645,7 +649,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [ ] `REQ-8.16` Use Cloudinary for hosting as specified in Section 10.
 - [ ] `REQ-8.17` Require a waste category image.
 - [ ] `REQ-8.18` Support optional Customer profile image.
-- [ ] `REQ-8.19` Support optional Operator profile image.
+- [ ] `REQ-8.19` **In progress** · Support optional Operator profile image.
 - [ ] `REQ-8.20` Support optional waste images.
 - [ ] `REQ-8.21` Support optional collection proof images.
 - [ ] `REQ-8.22` Validate image file type.
@@ -658,7 +662,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [ ] `REQ-8.26` Validate collection requests.
 - [ ] `REQ-8.27` Validate category creation.
 - [ ] `REQ-8.28` Validate pricing management.
-- [ ] `REQ-8.29` Validate Operator creation.
+- [x] `REQ-8.29` Validate Operator creation.
 - [ ] `REQ-8.30` Validate recycling records.
 - [ ] `REQ-8.31` Validate payment information.
 
@@ -777,7 +781,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [ ] `REQ-11.18` **In progress** · Provide search and filter controls.
 - [ ] `REQ-11.19` **In progress** · Include a user profile section.
 - [ ] `REQ-11.20` Provide the notification interface.
-- [ ] `REQ-11.21` Show confirmation dialogs for destructive actions.
+- [ ] `REQ-11.21` **In progress** · Show confirmation dialogs for destructive actions.
 
 ### Entire application
 

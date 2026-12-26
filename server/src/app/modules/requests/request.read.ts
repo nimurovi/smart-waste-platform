@@ -1,6 +1,6 @@
 import { Schema, model, Types } from "mongoose";
 import { z } from "zod";
-import type { Principal } from "../access/access.service.js";
+import { authDatabase, type Principal } from "../access/access.service.js";
 import AppError from "../../errors/AppError.js";
 import { baseQuerySchema } from "../../validations/query.validation.js";
 
@@ -68,16 +68,18 @@ export async function requestDetails(actor: Principal, id: string) {
 
 export async function dashboard(actor: Principal) {
   const scope = requestScope(actor);
-  const [counts, recent] = await Promise.all([
+  const [counts, recent, operatorCount] = await Promise.all([
     requestView.aggregate<{ _id: string; count: number }>([
       { $match: scope },
       { $group: { _id: "$requestStatus", count: { $sum: 1 } } },
     ]),
     requestView.find(scope, listFields).sort({ createdAt: -1, _id: -1 }).limit(5).lean(),
+    actor.role === "ADMIN" ? authDatabase().collection("user").countDocuments({ role: "OPERATOR" }) : undefined,
   ]);
   return {
     total: counts.reduce((sum, row) => sum + row.count, 0),
     counts: Object.fromEntries(counts.map(row => [row._id, row.count])),
     recent,
+    ...(operatorCount !== undefined ? { operatorCount } : {}),
   };
 }

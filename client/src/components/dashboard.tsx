@@ -1,17 +1,29 @@
+import "./operators/operators.css";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CalendarDays, CircleCheckBig, LayoutGrid, Leaf, ListChecks, UserRound } from "lucide-react";
+import {
+  CalendarDays,
+  CircleCheckBig,
+  LayoutGrid,
+  Leaf,
+  ListChecks,
+  UserRound,
+  UsersRound,
+} from "lucide-react";
 import { AccessError, privateApi, dashboards, type Overview, type Role } from "@/lib/access";
 import { requireUser } from "@/lib/current-user";
 import { Brand, Waiting } from "./brand";
 import { Logout } from "./account-actions";
+import { OperatorDirectory } from "./operators/directory";
+import { FirstPassword } from "./operators/first-password";
 import { Profile } from "./profile";
 import { RequestList } from "./request-list";
 
 type Options = {
   role: Role;
   profile?: boolean;
+  operators?: boolean;
   query: Promise<Record<string, string | string[] | undefined>>;
 };
 const labels = { ADMIN: "Admin", CUSTOMER: "Customer", OPERATOR: "Operator" };
@@ -27,57 +39,121 @@ async function Statistics({ role, token }: { role: Role; token: string }) {
   }
   const { total, recent, counts } = data;
   const metrics = [
-    { label: role === "OPERATOR" ? "Total assigned" : "Total requests", value: total, Icon: ListChecks },
-    { label: role === "OPERATOR" ? "Awaiting schedule" : "Pending review",
-      value: counts[role === "OPERATOR" ? "APPROVED" : "REQUESTED"] ?? 0, Icon: Leaf },
+    {
+      label: role === "OPERATOR" ? "Total assigned" : "Total requests",
+      value: total,
+      Icon: ListChecks,
+    },
+    {
+      label: role === "OPERATOR" ? "Awaiting schedule" : "Pending review",
+      value: counts[role === "OPERATOR" ? "APPROVED" : "REQUESTED"] ?? 0,
+      Icon: Leaf,
+    },
     { label: "Scheduled", value: counts.SCHEDULED ?? 0, Icon: CalendarDays },
     { label: "Completed", value: counts.COMPLETED ?? 0, Icon: CircleCheckBig },
   ];
-  return <>
-    <div className="metrics">
-      {metrics.map(({ label, value, Icon }) => <div key={label} className="metric">
-        <Icon aria-hidden="true" size={21}/><p>{label}</p><strong>{value}</strong>
-      </div>)}
-    </div>
-    <RequestList initial={recent} counts={counts} total={total} />
-  </>;
+  return (
+    <>
+      <div className="metrics">
+        {metrics.map(({ label, value, Icon }) => (
+          <div key={label} className="metric">
+            <Icon aria-hidden="true" size={21} />
+            <p>{label}</p>
+            <strong>{value}</strong>
+          </div>
+        ))}
+      </div>
+      {role === "ADMIN" && (
+        <Link className="team-shortcut" href="/admin/operators">
+          <UsersRound size={21} /> Total Operators <strong>{data.operatorCount}</strong>
+          <span>Manage Operators →</span>
+        </Link>
+      )}
+      <RequestList initial={recent} counts={counts} total={total} />
+    </>
+  );
 }
 
-async function Protected({ role, profile, query }: Options) {
+async function Protected({ role, profile, operators, query }: Options) {
   const { token, viewer } = await requireUser(role);
-  const { welcome, saved } = await query;
-  return <div className="workspace">
-    <aside>
-      <Brand />
-      <nav aria-label="Account">
-        <Link aria-current={!profile ? "page" : undefined} href={dashboards[role]}><LayoutGrid size={18}/>Overview</Link>
-        {role === "CUSTOMER" && <Link aria-current={profile ? "page" : undefined} href="/dashboard/profile">
-          <UserRound size={18}/> Profile</Link>}
-      </nav>
-      <Logout />
-    </aside>
-    <main className="workspace-body">
-      <header className="account-heading">
-        <div><p className="kicker">{labels[role]} dashboard</p>
-          <h1>{profile ? "My profile" : "Collection overview"}</h1>
-        </div>
-        <details className="account-menu">
-          <summary aria-label="Account menu">{viewer.name.trim()[0]?.toUpperCase() || "U"}</summary>
-          <div><strong>{viewer.name}</strong><p>{viewer.email}</p>
-            {role === "CUSTOMER" && <Link href="/dashboard/profile">Profile</Link>}
-            <Logout />
+  const params = await query;
+  const { welcome, saved } = params;
+  const title = operators
+    ? "Operators"
+    : profile
+      ? "My profile"
+      : viewer.mustChangePassword
+        ? "Set your password"
+        : "Collection overview";
+  return (
+    <div className="workspace">
+      <aside>
+        <Brand />
+        <nav aria-label="Account">
+          <Link aria-current={!profile && !operators ? "page" : undefined} href={dashboards[role]}>
+            <LayoutGrid size={18} />
+            Overview
+          </Link>
+          {role === "ADMIN" && (
+            <Link aria-current={operators ? "page" : undefined} href="/admin/operators">
+              <UsersRound size={18} /> Operators
+            </Link>
+          )}
+          {role === "CUSTOMER" && (
+            <Link aria-current={profile ? "page" : undefined} href="/dashboard/profile">
+              <UserRound size={18} /> Profile
+            </Link>
+          )}
+        </nav>
+        <Logout />
+      </aside>
+      <main className="workspace-body">
+        <header className="account-heading">
+          <div>
+            <p className="kicker">{labels[role]} dashboard</p>
+            <h1>{title}</h1>
           </div>
-        </details>
-      </header>
-      {profile && saved === "1" && <p role="status" className="notice">Your profile was saved.</p>}
-      {!profile && (welcome === "new" || welcome === "back") && <p role="status" className="notice">
-        {welcome === "new" ? "Account created. Welcome, " : "Welcome back, "}{viewer.name}!
-      </p>}
-      {profile ? <Profile viewer={viewer}/> : <Statistics token={token} role={role}/>}
-    </main>
-  </div>;
+          <details className="account-menu">
+            <summary aria-label="Account menu">
+              {viewer.name.trim()[0]?.toUpperCase() || "U"}
+            </summary>
+            <div>
+              <strong>{viewer.name}</strong>
+              <p>{viewer.email}</p>
+              {role === "CUSTOMER" && <Link href="/dashboard/profile">Profile</Link>}
+              <Logout />
+            </div>
+          </details>
+        </header>
+        {profile && saved === "1" && (
+          <p role="status" className="notice">
+            Your profile was saved.
+          </p>
+        )}
+        {!operators && !profile && (welcome === "new" || welcome === "back") && (
+          <p role="status" className="notice">
+            {welcome === "new" ? "Account created. Welcome, " : "Welcome back, "}
+            {viewer.name}!
+          </p>
+        )}
+        {viewer.mustChangePassword ? (
+          <FirstPassword />
+        ) : operators && role === "ADMIN" ? (
+          <OperatorDirectory token={token} params={params} />
+        ) : profile ? (
+          <Profile viewer={viewer} />
+        ) : (
+          <Statistics token={token} role={role} />
+        )}
+      </main>
+    </div>
+  );
 }
 
 export function Dashboard(props: Options) {
-  return <Suspense fallback={<Waiting />}><Protected {...props}/></Suspense>;
+  return (
+    <Suspense fallback={<Waiting />}>
+      <Protected {...props} />
+    </Suspense>
+  );
 }

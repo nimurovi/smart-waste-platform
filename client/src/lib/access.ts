@@ -12,6 +12,7 @@ export type Viewer = {
   email: string;
   phone: string;
   role: Role;
+  mustChangePassword?: boolean;
 };
 export type Pickup = {
   _id: string;
@@ -22,7 +23,12 @@ export type Pickup = {
   pickup?: { areaName?: string; address?: string; preferredDate?: string };
   items?: { categoryName?: string; estimatedGrams?: number; actualGrams?: number }[];
 };
-export type Overview = { total: number; recent: Pickup[]; counts: Record<string, number> };
+export type Overview = {
+  total: number;
+  operatorCount?: number;
+  recent: Pickup[];
+  counts: Record<string, number>;
+};
 
 export class AccessError extends Error {
   constructor(public status: number) {
@@ -34,7 +40,9 @@ export class AccessError extends Error {
 export async function accessToken(cookie?: string) {
   const res = await fetch(apiOrigin + "/api/auth/token", {
     headers: cookie ? { cookie } : {},
-    credentials: "include", cache: "no-store", redirect: "error",
+    credentials: "include",
+    cache: "no-store",
+    redirect: "error",
   });
   if (!res.ok) throw new AccessError(res.status);
   const data = await res.json();
@@ -42,18 +50,25 @@ export async function accessToken(cookie?: string) {
   return data.token as string;
 }
 
-type Envelope<T> = { data: T; meta?: { totalPages: number; total: number } };
+export type Envelope<T> = { data: T; meta?: { totalPages: number; total: number } };
 
-export async function privateEnvelope<T>(path: string, token: string, changes?: object): Promise<Envelope<T>> {
+export async function privateEnvelope<T>(
+  path: string,
+  token: string,
+  changes?: object,
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" = changes ? "PATCH" : "GET",
+): Promise<Envelope<T>> {
   if (!path.startsWith("/") || path.includes("..")) throw new Error("Invalid API path.");
   const res = await fetch(apiOrigin + "/api/v1" + path, {
-    method: changes ? "PATCH" : "GET",
+    method,
     headers: {
       Authorization: "Bearer " + token,
-      ...(changes ? { "Content-Type": "application/json" } : {}),
+      ...(changes && !(changes instanceof FormData) ? { "Content-Type": "application/json" } : {}),
     },
-    ...(changes ? { body: JSON.stringify(changes) } : {}),
-    cache: "no-store", credentials: "omit", redirect: "error",
+    ...(changes ? { body: changes instanceof FormData ? changes : JSON.stringify(changes) } : {}),
+    cache: "no-store",
+    credentials: "omit",
+    redirect: "error",
   });
   if (!res.ok) throw new AccessError(res.status);
   return (await res.json()) as Envelope<T>;

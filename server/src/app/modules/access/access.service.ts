@@ -47,7 +47,7 @@ export async function identify(auth: Auth, token: string) {
 
   const user = await db.collection("user").findOne(
     { _id: userId },
-    { projection: { role: 1, isActive: 1, name: 1, email: 1, phone: 1 } }
+    { projection: { role: 1, isActive: 1, name: 1, email: 1, phone: 1, mustChangePassword: 1 } }
   );
   if (!user) throw unauthenticated();
   const role = z.enum(userRoles).safeParse(user.role);
@@ -57,6 +57,7 @@ export async function identify(auth: Auth, token: string) {
   return {
     id: userId.toHexString(),
     role: role.data,
+    ...(role.data === "OPERATOR" && user.mustChangePassword === true ? { mustChangePassword: true } : {}),
     name: String(user.name),
     email: String(user.email),
     phone: typeof user.phone === "string" ? user.phone : "",

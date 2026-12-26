@@ -9,6 +9,11 @@ import { phoneSchema } from "../auth/auth.validation.js";
 import { dashboard, listRequests, requestDetails } from "../requests/request.read.js";
 import { authDatabase, unauthenticated } from "./access.service.js";
 
+import { operatorRoutes } from "../operators/operator.route.js";
+import { changePassword } from "../operators/operator.validation.js";
+import { replaceTemporaryPassword } from "../auth/operator-credentials.js";
+import AppError from "../../errors/AppError.js";
+
 const profile = z.strictObject({
   name: z.string().trim().min(1).max(100),
   phone: phoneSchema,
@@ -22,35 +27,64 @@ export function registerAccessRoutes(auth: Auth) {
     sendResponse(res, { statusCode: 200, message: "Your account", data: principal(res) });
   });
 
+  protectedRoutes.post("/me/first-password", allowRoles("OPERATOR"), async (req, res) => {
+    const actor = principal(res);
+    if (!actor.mustChangePassword) throw new AppError(409, "Setup is already complete.");
+    await replaceTemporaryPassword(actor.id, changePassword.parse(req.body));
+    sendResponse(res, { statusCode: 200, message: "Sign in with your new password.", data: null });
+  });
+
+  protectedRoutes.use((_req, res, next) => {
+    if (principal(res).mustChangePassword) {
+      throw new AppError(403, "Replace the temporary password before opening this page.");
+    }
+    next();
+  });
+  protectedRoutes.use("/admin/operators", operatorRoutes);
+
   protectedRoutes.patch("/me", allowRoles("CUSTOMER"), async (req, res) => {
     const actor = principal(res);
     const changes = profile.parse(req.body);
-    const result = await authDatabase().collection("user").updateOne(
-      { _id: new Types.ObjectId(actor.id), isActive: true, role: actor.role },
-      { $set: { ...changes, updatedAt: new Date() } }
-    );
+    const result = await authDatabase()
+      .collection("user")
+      .updateOne(
+        { _id: new Types.ObjectId(actor.id), isActive: true, role: actor.role },
+        { $set: { ...changes, updatedAt: new Date() } },
+      );
     if (!result.matchedCount) throw unauthenticated();
-    sendResponse(res, { statusCode: 200, message: "Profile saved", data: { ...actor, ...changes } });
+    sendResponse(res, {
+      statusCode: 200,
+      message: "Profile saved",
+      data: { ...actor, ...changes },
+    });
   });
 
   for (const role of userRoles) {
-    protectedRoutes.get("/dashboards/" + role.toLowerCase(), allowRoles(role), async (_req, res) => {
-      sendResponse(res, {
-        statusCode: 200, message: "Collection overview", data: await dashboard(principal(res)),
-      });
-    });
+    protectedRoutes.get(
+      "/dashboards/" + role.toLowerCase(),
+      allowRoles(role),
+      async (_req, res) => {
+        sendResponse(res, {
+          statusCode: 200,
+          message: "Collection overview",
+          data: await dashboard(principal(res)),
+        });
+      },
+    );
   }
 
   protectedRoutes.get("/requests", async (req, res) => {
     sendResponse(res, {
-      statusCode: 200, message: "Collection requests",
-      ...await listRequests(principal(res), req.query),
+      statusCode: 200,
+      message: "Collection requests",
+      ...(await listRequests(principal(res), req.query)),
     });
   });
 
   protectedRoutes.get("/requests/:id", async (req, res) => {
     sendResponse(res, {
-      statusCode: 200, message: "Collection details",
+      statusCode: 200,
+      message: "Collection details",
       data: await requestDetails(principal(res), req.params.id),
     });
   });
