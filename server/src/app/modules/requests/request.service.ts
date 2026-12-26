@@ -1,3 +1,4 @@
+import { Notification, notify, notifyAdmins } from "../notifications/notification.service.js";
 import { createHash, randomBytes } from "node:crypto";
 import mongoose, { Types, type ClientSession } from "mongoose";
 import AppError from "../../errors/AppError.js";
@@ -110,7 +111,7 @@ export async function submit(
       return file ? createHash("sha256").update(file.buffer).digest("hex") : null;
     }),
   ]);
-  await CollectionRequest.init();
+  await Promise.all([CollectionRequest.init(), Notification.init()]);
   const existing = () => CollectionRequest.findOne(key).lean();
   const replay = (row: Receipt & { submissionDigest?: string | null }) => {
     if (row.submissionDigest !== submissionDigest)
@@ -167,6 +168,7 @@ export async function submit(
         history: [{ event: "Submitted", actorId: actor.id, at: new Date(), to: "REQUESTED" }],
       });
       await record.save({ session });
+      await notifyAdmins(session, record, "submitted", "A new pickup is ready for review.");
       return receipt(record);
     });
   } catch (error) {
@@ -183,32 +185,43 @@ export async function cancel(actor: Principal, id: string) {
   const missing = () => new AppError(404, "Collection request not found.");
   if (!/^[a-f\d]{24}$/i.test(id)) throw missing();
   const filter = { _id: id, customerId: actor.id };
-  const row = await CollectionRequest.findOne(filter, { requestStatus: 1 }).lean();
-  if (!row) throw missing();
-  const at = new Date();
-  const result =
-    cancellable.includes(row.requestStatus) &&
-    (await CollectionRequest.updateOne(
-      {
-        ...filter,
-        requestStatus: row.requestStatus,
-        collectionStartedAt: null,
-        collectedAt: null,
-      },
-      {
-        $set: { requestStatus: "CANCELLED", cancelledAt: at },
-        $push: {
-          history: {
-            actorId: actor.id,
-            at,
-            event: "Cancelled",
-            from: row.requestStatus,
-            to: "CANCELLED",
-          },
+  await Notification.init();
+  return mongoose.connection.transaction(async (session) => {
+    const row = await CollectionRequest.findOne(filter).session(session).lean();
+    if (!row) throw missing();
+    const at = new Date();
+    const result =
+      cancellable.includes(row.requestStatus) &&
+      (await CollectionRequest.updateOne(
+        {
+          ...filter,
+          requestStatus: row.requestStatus,
+          collectionStartedAt: null,
+          collectedAt: null,
         },
-      },
-    ));
-  if (!result || !result.modifiedCount)
-    throw new AppError(409, "The collection changed or has started. Refresh the request.");
-  return { requestStatus: "CANCELLED" };
+        {
+          $set: { requestStatus: "CANCELLED", cancelledAt: at },
+          $inc: { decisionVersion: 1 },
+          $push: {
+            history: {
+              actorId: actor.id,
+              at,
+              event: "Cancelled",
+              from: row.requestStatus,
+              to: "CANCELLED",
+              previousOperatorId: row.operatorId,
+            },
+          },
+          $unset: { operatorId: 1 },
+        },
+        { session },
+      ));
+    if (!result || !result.modifiedCount)
+      throw new AppError(409, "The collection changed or has started. Refresh the request.");
+    const message = "The Customer cancelled this pickup.";
+    if (row.operatorId)
+      await notify(session, row, "cancelled", [{ userId: row.operatorId, message }]);
+    await notifyAdmins(session, row, "cancelled", message);
+    return { requestStatus: "CANCELLED" };
+  });
 }

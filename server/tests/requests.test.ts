@@ -465,3 +465,262 @@ test("Assigned Operator contact and recorded quantities appear only in authorize
     assert.equal(view.canCancel, false);
   }
 });
+
+// Step 24 uses the same isolated server, real login sessions and submitted pickups.
+const queue = "/admin/requests";
+const getAs = (path: string, token = admin) => api(path, "GET", undefined, token);
+const reviewAs = (id: string, body: object, token = admin) =>
+  api(queue + "/" + id + "/decision", "PATCH", body, token);
+const approve = (operatorId: string) => ({ action: "approve", operatorId, version: 0 });
+const reassign = (operatorId: string, version = 1) => ({ action: "reassign", operatorId, version });
+const reject = { action: "reject", reason: "  Outside service zone  ", version: 0 };
+const stop = { action: "cancel", version: 0 };
+const firstOperator = async () => String((await ok(getAs("/me", staff))).id);
+async function newOperator(active = true) {
+  const data = draft();
+  const created = await auth("sign-up/email", data);
+  assert.equal(created.status, 200);
+  const id = String((await created.json()).user.id);
+  await db()
+    .collection("user")
+    .updateOne({ _id: oid(id) }, { $set: { role: "OPERATOR", isActive: active } });
+  return { id, token: active ? await login(data) : "" };
+}
+const inbox = (token: string) => ok(getAs("/notifications?limit=100", token));
+const notifications = () => db().collection("notifications");
+test("Only Admins can list, inspect, select Operators or decide", async () => {
+  const { id } = await make();
+  for (const token of ["", customer, staff]) {
+    for (const url of [queue, queue + "/" + id, queue + "/operators"])
+      assert.equal((await getAs(url, token)).status, token ? 403 : 401);
+    assert.equal((await reviewAs(id, reject, token)).status, token ? 403 : 401);
+  }
+  assert.equal((await reviewAs(newId(), stop)).status, 404);
+  assert.equal((await reviewAs("bad", stop)).status, 404);
+  assert.equal((await getAs(queue + "/" + id)).status, 200);
+});
+test("Admin number and literal Customer search, payment, status, ordering and pagination", async () => {
+  const { id, requestNumber } = await make();
+  await records().updateOne(
+    { _id: oid(id) },
+    { $set: { "customerSnapshot.name": "A. Test [Home]", paymentStatus: "FAILED" } },
+  );
+  for (const search of [requestNumber.toLowerCase(), "test [home]"]) {
+    const results = await ok(
+      getAs(queue + "?search=" + encodeURIComponent(search) + "&payment=FAILED&status=REQUESTED"),
+    );
+    assert.equal(results.length, 1);
+    assert.equal(results[0]._id, id);
+    assert.equal(results[0].customerSnapshot.name, "A. Test [Home]");
+  }
+  for (const filter of ["status=APPROVED", "payment=PAID"])
+    assert.equal((await ok(getAs(queue + "?search=" + requestNumber + "&" + filter))).length, 0);
+  for (const filter of ["status=UNKNOWN", "payment=CANCELLED", "limit=0"])
+    assert.equal((await getAs(queue + "?" + filter)).status, 400);
+  const page = await (await getAs(queue + "?limit=1&sortOrder=desc")).json();
+  assert.equal(page.data[0]._id, id);
+  assert.ok(page.meta.totalPages > 1);
+  for (const filter of ["page=2", "sortOrder=asc"])
+    assert.notEqual((await ok(getAs(queue + "?limit=1&" + filter)))[0]._id, id);
+  assert.equal((await ok(api(root + "?search=Home"))).length, 0);
+});
+test("New request notification is durable and retries do not produce duplicates", async () => {
+  const input = await payload();
+  const { id } = await ok(create(input));
+  await ok(create(input));
+  const adminId = (await ok(getAs("/me"))).id;
+  assert.equal(await notifications().countDocuments({ requestId: oid(id), userId: adminId }), 1);
+  assert.equal((await inbox(admin)).items[0].requestId, id);
+});
+test("Inactive, missing and non-Operator accounts are unavailable for approval", async () => {
+  const { id } = await make();
+  const inactive = await newOperator(false);
+  const options = await ok(getAs(queue + "/operators"));
+  assert.ok(options.some((o: { id: string }) => o.id === undefined) === false);
+  const first = await firstOperator();
+  assert.equal(options.find((o: { id: string }) => o.id === first).id, first);
+  for (const invalid of [inactive.id, newId(), (await ok(api("/me"))).id]) {
+    assert.ok(!options.some((o: { id: string }) => o.id === invalid));
+    assert.equal((await reviewAs(id, approve(invalid))).status, 422);
+  }
+  assert.equal((await reviewAs(id, { ...approve(first), requestStatus: "APPROVED" })).status, 400);
+  assert.equal((await reviewAs(id, { action: "approve", version: 0 })).status, 400);
+  assert.equal((await reviewAs(id, reassign(first, 0))).status, 409);
+  assert.equal((await ok(api(root + "/" + id))).requestStatus, "REQUESTED");
+});
+test("Step 23 record approval saves active assignment, audit and two recipient notifications", async () => {
+  const { id } = await make();
+  const op = await firstOperator();
+  await records().updateOne({ _id: oid(id) }, { $unset: { decisionVersion: 1 } });
+  const initial = await ok(getAs(queue + "/" + id));
+  assert.equal(initial.decisionVersion, 0);
+  assert.equal(initial.customerSnapshot.email, record.email);
+  assert.deepEqual(await ok(reviewAs(id, approve(op))), { requestStatus: "APPROVED", version: 1 });
+  const row = await records().findOne({ _id: oid(id) });
+  assert.equal(row?.operatorId, op);
+  assert.equal(row?.approvedBy, (await ok(getAs("/me"))).id);
+  assert.equal(row?.paymentStatus, "UNPAID");
+  assert.ok(row?.approvedAt);
+  assert.ok(row?.assignedAt);
+  assert.equal(row?.history.at(-1).newOperatorId, op);
+  for (const token of [staff, customer]) {
+    const view = await ok(getAs(root + "/" + id, token));
+    assert.equal(view.requestStatus, "APPROVED");
+    assert.equal(view.operator.phone, record.phone);
+    assert.equal(view.operatorId, undefined);
+    assert.equal(view.decisionVersion, undefined);
+    assert.equal(view.history.at(-1).newOperatorId, undefined);
+    assert.equal((await inbox(token)).items[0].requestId, id);
+  }
+  assert.equal((await reviewAs(id, { ...approve(op), version: 1 })).status, 409);
+});
+test("Notification listing and read acknowledgements are recipient-scoped", async () => {
+  const { id } = await make();
+  await ok(reviewAs(id, reject));
+  const before = await inbox(customer);
+  const item = before.items[0];
+  const path = "/notifications/" + item._id + "/read";
+  assert.equal((await getAs("/notifications", "")).status, 401);
+  assert.equal((await getAs("/notifications?userId=" + newId(), stranger)).status, 400);
+  assert.equal((await inbox(stranger)).items.length, 0);
+  assert.equal((await api(path, "PATCH", {}, stranger)).status, 404);
+  for (let i = 0; i < 2; i++) await ok(api(path, "PATCH", {}));
+  const after = await inbox(customer);
+  assert.equal(after.unread, before.unread - 1);
+  assert.ok(after.items[0].readAt);
+  assert.equal(after.items[0].userId, undefined);
+});
+test("Reason required, trimmed, saved and displayed to the Customer on rejection", async () => {
+  const { id } = await make();
+  for (const reason of [" ", "x".repeat(601), undefined])
+    assert.equal((await reviewAs(id, { ...reject, reason })).status, 400);
+  await ok(reviewAs(id, reject));
+  const view = await ok(api(root + "/" + id));
+  assert.equal(view.rejectionReason, reject.reason.trim());
+  assert.equal(view.requestStatus, "REJECTED");
+  assert.equal(view.history.at(-1).to, "REJECTED");
+  assert.match((await inbox(customer)).items[0].message, /Outside service zone/);
+  assert.equal((await reviewAs(id, { ...stop, version: 1 })).status, 409);
+});
+for (const state of ["APPROVED", "SCHEDULED"])
+  test("Reassignment transfers access and preserves history in " + state, async () => {
+    const { id, requestNumber } = await make();
+    const first = await firstOperator();
+    const next = await newOperator();
+    await ok(reviewAs(id, approve(first)));
+    if (state === "SCHEDULED")
+      await records().updateOne(
+        { _id: oid(id) },
+        { $set: { requestStatus: state, "pickup.confirmedSlot": "Morning" } },
+      );
+    assert.equal((await reviewAs(id, reassign(first))).status, 422);
+    assert.equal((await reviewAs(id, reassign((await newOperator(false)).id))).status, 422);
+    assert.equal((await reviewAs(id, reassign(next.id, 0))).status, 409);
+    await ok(reviewAs(id, reassign(next.id)));
+    assert.equal((await getAs(root + "/" + id, staff)).status, 404);
+    assert.equal((await ok(getAs(root + "?search=" + requestNumber, staff))).length, 0);
+    const view = await ok(getAs(root + "/" + id, next.token));
+    assert.equal(view.requestStatus, state);
+    if (state === "SCHEDULED") assert.equal(view.pickup.confirmedSlot, "Morning");
+    assert.equal((await inbox(next.token)).items[0].requestId, id);
+    assert.match((await inbox(staff)).items[0].message, /reassigned/);
+    const row = await records().findOne({ _id: oid(id) });
+    assert.equal(row?.history.at(-1).previousOperatorId, first);
+    assert.equal(row?.history.at(-1).newOperatorId, next.id);
+    assert.equal((await reviewAs(id, { ...stop, version: 1 })).status, 409);
+  });
+for (const decision of [stop, reject])
+  test(
+    "Admin " + decision.action + " before collection closes scheduled work and alerts both users",
+    async () => {
+      const { id } = await make();
+      await ok(reviewAs(id, approve(await firstOperator())));
+      await records().updateOne({ _id: oid(id) }, { $set: { requestStatus: "SCHEDULED" } });
+      await ok(reviewAs(id, { ...decision, version: 1 }));
+      const view = await ok(api(root + "/" + id));
+      assert.equal(view.requestStatus, decision.action === "cancel" ? "CANCELLED" : "REJECTED");
+      assert.equal(view.paymentStatus, "UNPAID");
+      assert.equal(view.canCancel, false);
+      assert.equal((await getAs(root + "/" + id, staff)).status, 404);
+      for (const user of [customer, staff])
+        assert.equal((await inbox(user)).items[0].requestId, id);
+    },
+  );
+test("Customer cancellation after approval removes live assignment and alerts Admin and Operator", async () => {
+  const { id } = await make();
+  await ok(reviewAs(id, approve(await firstOperator())));
+  await ok(api(root + "/" + id + "/cancel", "PATCH", {}));
+  assert.equal((await getAs(root + "/" + id, staff)).status, 404);
+  for (const token of [staff, admin])
+    assert.match((await inbox(token)).items[0].message, /Customer cancelled/);
+});
+test("Collection start, later states and payment activity prevent all review mutations", async () => {
+  const { id } = await make();
+  const first = await firstOperator();
+  for (const fields of [
+    { collectionStartedAt: new Date() },
+    { collectedAt: new Date() },
+    { requestStatus: "COLLECTED" },
+    { requestStatus: "COMPLETED" },
+    { paymentStatus: "PAID" },
+  ]) {
+    await records().updateOne(
+      { _id: oid(id) },
+      {
+        $set: {
+          requestStatus: "SCHEDULED",
+          operatorId: first,
+          collectionStartedAt: null,
+          collectedAt: null,
+          paymentStatus: "UNPAID",
+          ...fields,
+        },
+      },
+    );
+    assert.equal((await ok(getAs(queue + "/" + id))).canReview, false);
+    for (const decision of [stop, reject, reassign(newId(), 0), approve(first)])
+      assert.equal((await reviewAs(id, decision)).status, 409);
+  }
+});
+test("No request deletion route exists, including for collected or paid pickups", async () => {
+  for (const fields of [{ collectedAt: new Date() }, { paymentStatus: "PAID" }]) {
+    const { id } = await make();
+    await records().updateOne({ _id: oid(id) }, { $set: fields });
+    for (const url of [root, queue])
+      assert.equal((await api(url + "/" + id, "DELETE", undefined, admin)).status, 404);
+    assert.ok(await records().findOne({ _id: oid(id) }));
+  }
+});
+test("Conflicting reviews commit just one history entry and matching notices", async () => {
+  const { id } = await make();
+  const first = await firstOperator();
+  const results = await Promise.all([reviewAs(id, approve(first)), reviewAs(id, reject)]);
+  assert.deepEqual(results.map((r) => r.status).sort(), [200, 409]);
+  const row = await records().findOne({ _id: oid(id) });
+  assert.equal(row?.history.length, 2);
+  assert.equal(row?.decisionVersion, 1);
+  assert.equal(
+    await notifications().countDocuments({ requestId: oid(id) }),
+    row?.requestStatus === "APPROVED" ? 3 : 2,
+  );
+});
+test("A notification write failure rolls back approval and the Operator change", async () => {
+  const { id } = await make();
+  const first = await firstOperator();
+  const { Notification } = await import("../src/app/modules/notifications/notification.service.js");
+  const fail = mock.method(Notification, "insertMany", async () => {
+    throw new Error("Test notification failure");
+  });
+  const user = () =>
+    db()
+      .collection("user")
+      .findOne({ _id: oid(first) });
+  const previous = (await user())?.assignmentRevision;
+  try {
+    assert.equal((await reviewAs(id, approve(first))).status, 500);
+  } finally {
+    fail.mock.restore();
+  }
+  assert.equal((await ok(api(root + "/" + id))).requestStatus, "REQUESTED");
+  assert.equal((await user())?.assignmentRevision, previous);
+});

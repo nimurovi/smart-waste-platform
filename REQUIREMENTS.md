@@ -33,6 +33,10 @@ The checklist preserves the original requirement IDs. A repeated workflow check 
 | [11 · UI design requirements](#req-11) | 24 |
 | **Total** | **508** |
 
+## Step 24 review · 26 December 2026
+
+The [Admin request review and test record](./STEP_24.md) covers approval, reassignment, rejection, cancellation and recipient-specific notifications. Local API and Chromium checks passed on the Step 24 package. Windows verification and the Step 24 Git commit are pending. The owner reported completing Step 23 on Windows and pushing it. The exact commit ID was not supplied. This package checks Step 23 files directly.
+
 ## Step 23 review · 26 December 2026
 
 The owner confirmed Step 22 at `fb99443`. See the [Customer pickup implementation and test record](./STEP_23.md) for API and browser evidence. The Step 23 package has yet to be applied on Windows or committed. Live photo hosting and later Operator, payment and recycling workflows remain open. The timeline has been checked for submission and Customer cancellation.
@@ -306,7 +310,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [ ] `REQ-5.1.53` **In progress** · Show actual collected weight when recorded.
 - [x] `REQ-5.1.54` Show pickup address.
 - [ ] `REQ-5.1.55` **In progress** · Show scheduled pickup date.
-- [ ] `REQ-5.1.56` **In progress** · Show assigned Operator information.
+- [x] `REQ-5.1.56` Show assigned Operator information.
 - [x] `REQ-5.1.57` Show estimated fee.
 - [ ] `REQ-5.1.58` **In progress** · Show final fee when available.
 - [x] `REQ-5.1.59` Show payment status.
@@ -489,27 +493,27 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### E. Manage Collection Requests
 
-- [ ] `REQ-5.3.54` List all requests at /admin/requests.
-- [ ] `REQ-5.3.55` Search by request number.
-- [ ] `REQ-5.3.56` Search by Customer name.
-- [ ] `REQ-5.3.57` Filter by request status.
-- [ ] `REQ-5.3.58` Filter by payment status.
-- [ ] `REQ-5.3.59` View request details.
-- [ ] `REQ-5.3.60` Review Customer requests.
-- [ ] `REQ-5.3.61` Select only an active Operator.
-- [ ] `REQ-5.3.62` Assign the selected Operator.
-- [ ] `REQ-5.3.63` Approve the request.
-- [ ] `REQ-5.3.64` Set status to APPROVED upon approval and assignment.
-- [ ] `REQ-5.3.65` Notify Customer of approval.
-- [ ] `REQ-5.3.66` Notify the assigned Operator.
-- [ ] `REQ-5.3.67` Allow Admin rejection only before collection starts.
-- [ ] `REQ-5.3.68` Require a rejection reason.
-- [ ] `REQ-5.3.69` Save the reason.
-- [ ] `REQ-5.3.70` Set status to REJECTED.
-- [ ] `REQ-5.3.71` Notify Customer of rejection.
-- [ ] `REQ-5.3.72` **In progress** · Allow reassignment to an active Operator before collection starts. Transfer access to the new assignee.
-- [ ] `REQ-5.3.73` Never delete a request containing collection records.
-- [ ] `REQ-5.3.74` Never delete a request containing payment records.
+- [x] `REQ-5.3.54` List all requests at /admin/requests.
+- [x] `REQ-5.3.55` Search by request number.
+- [x] `REQ-5.3.56` Search by Customer name.
+- [x] `REQ-5.3.57` Filter by request status.
+- [x] `REQ-5.3.58` Filter by payment status.
+- [x] `REQ-5.3.59` View request details.
+- [x] `REQ-5.3.60` Review Customer requests.
+- [x] `REQ-5.3.61` Select only an active Operator.
+- [x] `REQ-5.3.62` Assign the selected Operator.
+- [x] `REQ-5.3.63` Approve the request.
+- [x] `REQ-5.3.64` Set status to APPROVED upon approval and assignment.
+- [x] `REQ-5.3.65` Notify Customer of approval.
+- [x] `REQ-5.3.66` Notify the assigned Operator.
+- [x] `REQ-5.3.67` Allow Admin rejection only before collection starts.
+- [x] `REQ-5.3.68` Require a rejection reason.
+- [x] `REQ-5.3.69` Save the reason.
+- [x] `REQ-5.3.70` Set status to REJECTED.
+- [x] `REQ-5.3.71` Notify Customer of rejection.
+- [x] `REQ-5.3.72` Allow reassignment to an active Operator before collection starts. Transfer access to the new assignee.
+- [x] `REQ-5.3.73` Never delete a request containing collection records.
+- [x] `REQ-5.3.74` Never delete a request containing payment records.
 
 <a id="req-6"></a>
 
@@ -524,9 +528,9 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [x] `REQ-6.04` Save category details, estimates, current unit prices and calculated estimated fee.
 - [x] `REQ-6.05` Initialize request REQUESTED and payment UNPAID.
 - [x] `REQ-6.06` Step 2. Admin sees the new request and reviews Customer information.
-- [ ] `REQ-6.07` On approval save assigned active Operator and set APPROVED.
-- [ ] `REQ-6.08` Notify Customer and Operator.
-- [ ] `REQ-6.09` Alternatively, save reason, mark REJECTED and notify Customer.
+- [x] `REQ-6.07` On approval save assigned active Operator and set APPROVED.
+- [x] `REQ-6.08` Notify Customer and Operator.
+- [x] `REQ-6.09` Alternatively, save reason, mark REJECTED and notify Customer.
 - [ ] `REQ-6.10` Step 3. Assigned Operator sees request and confirms date and time.
 - [ ] `REQ-6.11` Save confirmed schedule and set SCHEDULED.
 - [ ] `REQ-6.12` Notify Customer of pickup schedule.
@@ -571,8 +575,8 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 - [ ] `REQ-6.46` Request statuses are exactly REQUESTED, APPROVED, REJECTED, SCHEDULED, COLLECTED, AWAITING_PAYMENT, PAID, COMPLETED and CANCELLED.
 - [ ] `REQ-6.47` Normal order: REQUESTED → APPROVED → SCHEDULED → COLLECTED → AWAITING_PAYMENT → PAID → COMPLETED.
-- [ ] `REQ-6.48` Admin rejection before collection sets REJECTED.
-- [ ] `REQ-6.49` **In progress** · Customer or Admin cancellation before collection sets CANCELLED. Apply the Customer limits in REQ-5.1.65.
+- [x] `REQ-6.48` Admin rejection before collection sets REJECTED.
+- [x] `REQ-6.49` Customer or Admin cancellation before collection sets CANCELLED. Apply the Customer limits in REQ-5.1.65.
 - [ ] `REQ-6.50` Payment statuses are exactly UNPAID, PENDING, PAID and FAILED.
 - [ ] `REQ-6.51` **In progress** · Keep requestStatus and paymentStatus independent. Examples: AWAITING_PAYMENT / UNPAID, PAID / PAID, COMPLETED / PAID. Category processing status is separate again.
 
@@ -645,9 +649,9 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### 8.3 In-app notifications
 
-- [ ] `REQ-8.13` Provide basic in-app notifications. Normal API fetching suffices. WebSockets are unnecessary.
-- [ ] `REQ-8.14` Store notifications in MongoDB.
-- [ ] `REQ-8.15` Associate each notification with the correct user and scope access accordingly.
+- [x] `REQ-8.13` Provide basic in-app notifications. Normal API fetching suffices. WebSockets are unnecessary.
+- [x] `REQ-8.14` Store notifications in MongoDB.
+- [x] `REQ-8.15` Associate each notification with the correct user and scope access accordingly.
 
 > Examples include new request, approval, rejection, scheduled pickup, waste collected, payment completed and recycling completed. Include all notifications specified in Section 6.
 
@@ -788,7 +792,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [ ] `REQ-11.17` **In progress** · Include paginated tables.
 - [ ] `REQ-11.18` **In progress** · Provide search and filter controls.
 - [ ] `REQ-11.19` **In progress** · Include a user profile section.
-- [ ] `REQ-11.20` Provide the notification interface.
+- [x] `REQ-11.20` Provide the notification interface.
 - [ ] `REQ-11.21` **In progress** · Show confirmation dialogs for destructive actions.
 
 ### Entire application

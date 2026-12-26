@@ -1,3 +1,6 @@
+import "./review/review.css";
+import { ReviewDirectory } from "./review/directory";
+import { Inbox } from "./review/inbox";
 import "./pickup/pickup.css";
 import { PickupPageBody, type PickupPage } from "./pickup/pages";
 import { ClipboardList, CirclePlus } from "lucide-react";
@@ -31,6 +34,7 @@ type Options = {
   profile?: boolean;
   pickup?: PickupPage;
   operators?: boolean;
+  requests?: boolean;
   catalog?: Kind;
   query: Promise<Record<string, string | string[] | undefined>>;
 };
@@ -77,42 +81,59 @@ async function Statistics({ role, token }: { role: Role; token: string }) {
           <span>Manage Operators →</span>
         </Link>
       )}
+      {role === "ADMIN" && (
+        <Link className="catalog-link review-shortcut" href="/admin/requests?status=REQUESTED">
+          Review pending requests →
+        </Link>
+      )}
       <RequestList customer={role === "CUSTOMER"} initial={recent} counts={counts} total={total} />
     </>
   );
 }
 
-async function Protected({ role, profile, operators, catalog, pickup, query }: Options) {
+async function Protected({ role, profile, operators, requests, catalog, pickup, query }: Options) {
   const { token, viewer } = await requireUser(role);
   const params = await query;
   const { welcome, saved } = params;
-  const title = pickup
-    ? pickup === "new"
-      ? "Request pickup"
-      : pickup === "history"
-        ? "My requests"
-        : "Request details"
-    : catalog
-      ? catalogs[catalog].title
-      : operators
-        ? "Operators"
-        : profile
-          ? "My profile"
-          : viewer.mustChangePassword
-            ? "Set your password"
-            : "Collection overview";
+  const title = requests
+    ? params.review
+      ? "Review pickup"
+      : "Collection requests"
+    : pickup
+      ? pickup === "new"
+        ? "Request pickup"
+        : pickup === "history"
+          ? "My requests"
+          : "Request details"
+      : catalog
+        ? catalogs[catalog].title
+        : operators
+          ? "Operators"
+          : profile
+            ? "My profile"
+            : viewer.mustChangePassword
+              ? "Set your password"
+              : "Collection overview";
   return (
     <div className="workspace">
       <aside>
         <Brand />
         <nav aria-label="Account">
           <Link
-            aria-current={!profile && !operators && !catalog && !pickup ? "page" : undefined}
+            aria-current={
+              !profile && !operators && !requests && !catalog && !pickup ? "page" : undefined
+            }
             href={dashboards[role]}
           >
             <LayoutGrid size={18} />
             Overview
           </Link>
+          {role === "ADMIN" && (
+            <Link href="/admin/requests" aria-current={requests ? "page" : undefined}>
+              <ClipboardList size={18} />
+              Requests
+            </Link>
+          )}
           {role === "ADMIN" && (
             <Link aria-current={operators ? "page" : undefined} href="/admin/operators">
               <UsersRound size={18} /> Operators
@@ -162,24 +183,28 @@ async function Protected({ role, profile, operators, catalog, pickup, query }: O
             <p className="kicker">{labels[role]} dashboard</p>
             <h1>{title}</h1>
           </div>
-          <details className="account-menu">
-            <summary aria-label="Account menu">
-              {viewer.name.trim()[0]?.toUpperCase() || "U"}
-            </summary>
-            <div>
-              <strong>{viewer.name}</strong>
-              <p>{viewer.email}</p>
-              {role === "CUSTOMER" && <Link href="/dashboard/profile">Profile</Link>}
-              <Logout />
-            </div>
-          </details>
+          <div className="account-tools">
+            {!viewer.mustChangePassword && <Inbox role={role} key={viewer.id} />}
+            <details className="account-menu">
+              <summary aria-label="Account menu">
+                {viewer.name.trim()[0]?.toUpperCase() || "U"}
+              </summary>
+              <div>
+                <strong>{viewer.name}</strong>
+                <p>{viewer.email}</p>
+                {role === "CUSTOMER" && <Link href="/dashboard/profile">Profile</Link>}
+                <Logout />
+              </div>
+            </details>
+          </div>
         </header>
         {profile && saved === "1" && (
           <p role="status" className="notice">
             Your profile was saved.
           </p>
         )}
-        {!operators &&
+        {!requests &&
+          !operators &&
           !profile &&
           !catalog &&
           !pickup &&
@@ -191,6 +216,8 @@ async function Protected({ role, profile, operators, catalog, pickup, query }: O
           )}
         {viewer.mustChangePassword ? (
           <FirstPassword />
+        ) : requests && role === "ADMIN" ? (
+          <ReviewDirectory token={token} params={params} />
         ) : catalog && role === "ADMIN" ? (
           <CatalogDirectory token={token} kind={catalog} params={params} />
         ) : operators && role === "ADMIN" ? (

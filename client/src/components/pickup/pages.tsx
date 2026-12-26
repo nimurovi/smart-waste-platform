@@ -8,7 +8,8 @@ import { CancelPickup } from "./cancel";
 import { PickupForm } from "./form";
 import type { Estimate, Options } from "./types";
 
-type Details = {
+export type Details = {
+  rejectionReason?: string;
   _id: string;
   requestNumber: string;
   requestStatus: string;
@@ -79,19 +80,32 @@ export async function PickupPageBody({
   const { id } = await page;
   if (!/^[a-f0-9]{24}$/i.test(id)) notFound();
   const data = await get<Details>("/requests/" + id, token);
+  return <RequestDetails data={data} />;
+}
+
+export function RequestDetails({ data, admin }: { data: Details; admin?: boolean }) {
   const { pickup, operator } = data;
   const closed = ["CANCELLED", "REJECTED"].includes(data.requestStatus);
   return (
     <div className="pickup-detail">
-      <Link className="catalog-link" href="/dashboard/requests">
-        <ArrowLeft size={16} />
-        My requests
-      </Link>
+      {!admin && (
+        <Link className="catalog-link" href="/dashboard/requests">
+          <ArrowLeft size={16} />
+          My requests
+        </Link>
+      )}
       <section className="panel">
         <div className="pickup-head">
           <h2>{data.requestNumber}</h2>
           <span className="pickup-badge">{status(data.requestStatus)}</span>
         </div>
+        {data.rejectionReason && (
+          <p className="notice bad">
+            <strong>Reason for rejection</strong>
+            <br />
+            {data.rejectionReason}
+          </p>
+        )}
         {data.requestStatus === "CANCELLED" && (
           <p className="notice" role="status">
             This pickup has been cancelled.

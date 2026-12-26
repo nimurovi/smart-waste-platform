@@ -47,6 +47,12 @@ const request = new Schema(
     estimatedFeeMinor: { type: Number, required: true, min: 0 },
     finalFeeMinor: Number,
     operatorId: String,
+    decisionVersion: { type: Number, default: 0 },
+    approvedBy: String,
+    approvedAt: Date,
+    assignedAt: Date,
+    rejectedAt: Date,
+    rejectionReason: String,
     collectionStartedAt: Date,
     collectedAt: Date,
     collectionNotes: String,
@@ -71,7 +77,18 @@ const request = new Schema(
       enum: ["UNPAID", "PENDING", "PAID", "FAILED"],
       default: "UNPAID",
     },
-    history: [{ _id: false, event: String, actorId: String, at: Date, from: String, to: String }],
+    history: [
+      {
+        _id: false,
+        event: String,
+        actorId: String,
+        previousOperatorId: String,
+        newOperatorId: String,
+        at: Date,
+        from: String,
+        to: String,
+      },
+    ],
   },
   { timestamps: true, strict: "throw", versionKey: false },
 );
@@ -80,6 +97,8 @@ request.index(
   { unique: true, partialFilterExpression: { submissionId: { $type: "string" } } },
 );
 request.index({ customerId: 1, createdAt: -1, _id: -1 });
+request.index({ operatorId: 1, requestStatus: 1, createdAt: -1 });
+request.index({ createdAt: -1, _id: -1 });
 request.index({ "items.categoryId": 1 });
 request.index({ "pickup.areaId": 1 });
 export const CollectionRequest = model("CollectionRequest", request, "collectionRequests");

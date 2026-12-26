@@ -33,6 +33,7 @@ const listFields = {
 const querySchema = baseQuerySchema
   .pick({ page: true, limit: true, search: true, sortOrder: true })
   .extend({
+    payment: z.enum(["UNPAID", "PENDING", "PAID", "FAILED"]).optional(),
     status: z
       .enum([
         "REQUESTED",
@@ -49,18 +50,30 @@ const querySchema = baseQuerySchema
   });
 
 export async function listRequests(actor: Principal, input: unknown) {
-  const { page, limit, search, sortOrder, status } = querySchema.parse(input);
+  const { page, limit, search, sortOrder, status, payment } = querySchema.parse(input);
+  const admin = actor.role === "ADMIN";
+  if (payment && !admin)
+    throw new AppError(400, "Payment filtering is available on the Admin directory.");
+  const keyword = search
+    ? new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i")
+    : undefined;
   const filter = {
     ...requestScope(actor),
-    ...(search
-      ? { requestNumber: new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") }
+    ...(keyword
+      ? {
+          $or: [
+            { requestNumber: keyword },
+            ...(admin ? [{ "customerSnapshot.name": keyword }] : []),
+          ],
+        }
       : {}),
+    ...(payment ? { paymentStatus: payment } : {}),
     ...(status ? { requestStatus: status } : {}),
   };
   const sort = sortOrder === "asc" ? 1 : -1;
   const [data, total] = await Promise.all([
     requestView
-      .find(filter, listFields)
+      .find(filter, admin ? { ...listFields, "customerSnapshot.name": 1 } : listFields)
       .sort({ createdAt: sort, _id: sort })
       .skip((page - 1) * limit)
       .limit(limit)
@@ -81,6 +94,8 @@ export async function requestDetails(actor: Principal, id: string) {
       },
       {
         ...listFields,
+        ...(actor.role === "ADMIN" ? { decisionVersion: 1, "customerSnapshot.email": 1 } : {}),
+        rejectionReason: 1,
         "pickup.address": 1,
         "pickup.cityOrDistrict": 1,
         "pickup.preferredDate": 1,
@@ -112,7 +127,7 @@ export async function requestDetails(actor: Principal, id: string) {
     )
     .lean();
   if (!record) throw missing();
-  const { operatorId, items, ...rest } = record;
+  const { operatorId, items, decisionVersion, ...rest } = record;
   const operator =
     operatorId && /^[a-f0-9]{24}$/i.test(operatorId)
       ? await authDatabase()
@@ -125,6 +140,17 @@ export async function requestDetails(actor: Principal, id: string) {
   return {
     ...rest,
     operator,
+    ...(actor.role === "ADMIN"
+      ? {
+          operatorId,
+          decisionVersion: decisionVersion ?? 0,
+          canReview:
+            cancellable.includes(record.requestStatus) &&
+            !record.collectionStartedAt &&
+            !record.collectedAt &&
+            record.paymentStatus === "UNPAID",
+        }
+      : {}),
     canCancel:
       actor.role === "CUSTOMER" &&
       cancellable.includes(record.requestStatus) &&

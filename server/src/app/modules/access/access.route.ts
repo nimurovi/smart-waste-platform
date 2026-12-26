@@ -1,3 +1,5 @@
+import { adminRequestRoutes } from "../requests/admin.route.js";
+import { notificationRoutes } from "../notifications/notification.route.js";
 import { pickupRoutes } from "../requests/request.route.js";
 import { registerCatalogRoutes } from "../catalog/catalog.route.js";
 import { Router } from "express";
@@ -42,6 +44,8 @@ export function registerAccessRoutes(auth: Auth) {
     }
     next();
   });
+  protectedRoutes.use("/admin/requests", adminRequestRoutes);
+  protectedRoutes.use("/notifications", notificationRoutes);
   protectedRoutes.use("/admin/operators", operatorRoutes);
   registerCatalogRoutes(protectedRoutes);
   protectedRoutes.use("/requests", pickupRoutes);
