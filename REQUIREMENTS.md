@@ -33,6 +33,12 @@ The checklist preserves the original requirement IDs. A repeated workflow check 
 | [11 · UI design requirements](#req-11) | 24 |
 | **Total** | **508** |
 
+## Step 25 review · 26 December 2026
+
+See [Operator assignments and scheduling](./STEP_25.md) for the local server, browser and build results. The update verifies 26 additional checkpoints. Collection entry, fee confirmation and reporting charts remain open. Step 25 still needs installation and verification on Windows and a Git commit.
+
+The owner confirmed Step 24 on both local main and origin/main at `dfd52394c258e19a72865dbf1e1fe5ce1e5f94f2`. The Windows server suite reported 137 passed and two skipped, and client lint and build passed. Manual Step 24 checks on Windows were deferred. Step 23 was pushed as `b3aed5f`. Earlier entries reflect their original dates.
+
 ## Step 24 review · 26 December 2026
 
 The [Admin request review and test record](./STEP_24.md) covers approval, reassignment, rejection, cancellation and recipient-specific notifications. Local API and Chromium checks passed on the Step 24 package. Windows verification and the Step 24 Git commit are pending. The owner reported completing Step 23 on Windows and pushing it. The exact commit ID was not supplied. This package checks Step 23 files directly.
@@ -93,7 +99,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [ ] `REQ-1.09` Help reduce improper waste disposal.
 - [ ] `REQ-1.10` Support exactly three roles. Households and businesses both use Customer.
 - [ ] `REQ-1.11` Admin manages the entire platform.
-- [ ] `REQ-1.12` Operator manages assigned collection requests.
+- [ ] `REQ-1.12` **In progress** · Operator manages assigned collection requests.
 - [x] `REQ-1.13` Customer requests waste collection services.
 
 <a id="req-2"></a>
@@ -309,7 +315,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [x] `REQ-5.1.52` Show estimated weight.
 - [ ] `REQ-5.1.53` **In progress** · Show actual collected weight when recorded.
 - [x] `REQ-5.1.54` Show pickup address.
-- [ ] `REQ-5.1.55` **In progress** · Show scheduled pickup date.
+- [x] `REQ-5.1.55` Show scheduled pickup date.
 - [x] `REQ-5.1.56` Show assigned Operator information.
 - [x] `REQ-5.1.57` Show estimated fee.
 - [ ] `REQ-5.1.58` **In progress** · Show final fee when available.
@@ -348,40 +354,40 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 - [x] `REQ-5.2.01` Implement protected /operator/dashboard.
 - [x] `REQ-5.2.02` Show Total Assigned Requests.
-- [ ] `REQ-5.2.03` **In progress** · Show New Assigned Requests.
+- [x] `REQ-5.2.03` Show New Assigned Requests.
 - [x] `REQ-5.2.04` Show Scheduled Pickups.
-- [ ] `REQ-5.2.05` Show Collected Requests.
+- [x] `REQ-5.2.05` Show Collected Requests.
 - [x] `REQ-5.2.06` Show Completed Requests.
 - [ ] `REQ-5.2.07` Chart collection statistics.
 - [ ] `REQ-5.2.08` Chart waste category distribution.
 - [ ] `REQ-5.2.09` Chart total collected waste weight.
-- [ ] `REQ-5.2.10` Scope all Operator charts and statistics to their own assignments.
+- [ ] `REQ-5.2.10` **In progress** · Scope all Operator charts and statistics to their own assignments.
 
 ### B. My Assigned Requests
 
-- [ ] `REQ-5.2.11` List only the signed-in Operator's assigned requests at /operator/requests.
-- [ ] `REQ-5.2.12` Show request number.
-- [ ] `REQ-5.2.13` Show Customer name.
-- [ ] `REQ-5.2.14` Show pickup address.
-- [ ] `REQ-5.2.15` Show preferred pickup date.
-- [ ] `REQ-5.2.16` Show waste categories.
-- [ ] `REQ-5.2.17` Show estimated weight.
-- [ ] `REQ-5.2.18` Show current status.
+- [x] `REQ-5.2.11` List only the signed-in Operator's assigned requests at /operator/requests.
+- [x] `REQ-5.2.12` Show request number.
+- [x] `REQ-5.2.13` Show Customer name.
+- [x] `REQ-5.2.14` Show pickup address.
+- [x] `REQ-5.2.15` Show preferred pickup date.
+- [x] `REQ-5.2.16` Show waste categories.
+- [x] `REQ-5.2.17` Show estimated weight.
+- [x] `REQ-5.2.18` Show current status.
 
 ### C. Pickup scheduling and collection
 
-- [ ] `REQ-5.2.19` Manage an assigned request at /operator/requests/[id].
-- [ ] `REQ-5.2.20` **In progress** · Block access and changes to requests assigned to other Operators.
-- [ ] `REQ-5.2.21` Step 1. Display Customer information.
-- [ ] `REQ-5.2.22` Display pickup address.
-- [ ] `REQ-5.2.23` Display selected waste categories.
-- [ ] `REQ-5.2.24` Display estimated quantities.
-- [ ] `REQ-5.2.25` Display Customer instructions.
-- [ ] `REQ-5.2.26` Display preferred pickup date.
-- [ ] `REQ-5.2.27` Step 2. Select a confirmed pickup date.
-- [ ] `REQ-5.2.28` Select a confirmed pickup time slot.
-- [ ] `REQ-5.2.29` Save confirmed schedule separately from Customer preference.
-- [ ] `REQ-5.2.30` Set request status to SCHEDULED on confirmation.
+- [x] `REQ-5.2.19` Manage an assigned request at /operator/requests/[id].
+- [x] `REQ-5.2.20` Block access and changes to requests assigned to other Operators.
+- [x] `REQ-5.2.21` Step 1. Display Customer information.
+- [x] `REQ-5.2.22` Display pickup address.
+- [x] `REQ-5.2.23` Display selected waste categories.
+- [x] `REQ-5.2.24` Display estimated quantities.
+- [x] `REQ-5.2.25` Display Customer instructions.
+- [x] `REQ-5.2.26` Display preferred pickup date.
+- [x] `REQ-5.2.27` Step 2. Select a confirmed pickup date.
+- [x] `REQ-5.2.28` Select a confirmed pickup time slot.
+- [x] `REQ-5.2.29` Save confirmed schedule separately from Customer preference.
+- [x] `REQ-5.2.30` Set request status to SCHEDULED on confirmation.
 - [ ] `REQ-5.2.31` Step 3. After collection record actual kg for every selected category.
 - [ ] `REQ-5.2.32` Allow an optional collection proof image.
 - [ ] `REQ-5.2.33` Allow optional collection notes.
@@ -531,9 +537,9 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [x] `REQ-6.07` On approval save assigned active Operator and set APPROVED.
 - [x] `REQ-6.08` Notify Customer and Operator.
 - [x] `REQ-6.09` Alternatively, save reason, mark REJECTED and notify Customer.
-- [ ] `REQ-6.10` Step 3. Assigned Operator sees request and confirms date and time.
-- [ ] `REQ-6.11` Save confirmed schedule and set SCHEDULED.
-- [ ] `REQ-6.12` Notify Customer of pickup schedule.
+- [x] `REQ-6.10` Step 3. Assigned Operator sees request and confirms date and time.
+- [x] `REQ-6.11` Save confirmed schedule and set SCHEDULED.
+- [x] `REQ-6.12` Notify Customer of pickup schedule.
 - [ ] `REQ-6.13` Step 4. Operator collects waste and records actual weights by category.
 - [ ] `REQ-6.14` Save optional collection proof and notes.
 - [ ] `REQ-6.15` Save actual quantities and set COLLECTED.

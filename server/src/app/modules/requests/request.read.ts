@@ -6,6 +6,8 @@ import { baseQuerySchema } from "../../validations/query.validation.js";
 
 import { CollectionRequest as requestView } from "./request.model.js";
 import cloudinary from "../../config/cloudinary.js";
+import { localClock, slots } from "./request.validation.js";
+import { canSchedule } from "./schedule.service.js";
 import { cancellable } from "./request.service.js";
 
 export function requestScope(actor: Principal) {
@@ -30,6 +32,19 @@ const listFields = {
   paymentStatus: 1,
 } as const;
 
+const assignedFields = {
+  ...listFields,
+  "customerSnapshot.name": 1,
+  "pickup.address": 1,
+  "pickup.cityOrDistrict": 1,
+  "pickup.preferredDate": 1,
+  "pickup.preferredSlotLabel": 1,
+  "pickup.confirmedDate": 1,
+  "pickup.confirmedSlot": 1,
+  "items.categoryName": 1,
+  "items.estimatedGrams": 1,
+} as const;
+
 const querySchema = baseQuerySchema
   .pick({ page: true, limit: true, search: true, sortOrder: true })
   .extend({
@@ -52,6 +67,7 @@ const querySchema = baseQuerySchema
 export async function listRequests(actor: Principal, input: unknown) {
   const { page, limit, search, sortOrder, status, payment } = querySchema.parse(input);
   const admin = actor.role === "ADMIN";
+  const operator = actor.role === "OPERATOR";
   if (payment && !admin)
     throw new AppError(400, "Payment filtering is available on the Admin directory.");
   const keyword = search
@@ -63,7 +79,14 @@ export async function listRequests(actor: Principal, input: unknown) {
       ? {
           $or: [
             { requestNumber: keyword },
-            ...(admin ? [{ "customerSnapshot.name": keyword }] : []),
+            ...(admin || operator ? [{ "customerSnapshot.name": keyword }] : []),
+            ...(operator
+              ? [
+                  { "pickup.areaName": keyword },
+                  { "pickup.address": keyword },
+                  { "items.categoryName": keyword },
+                ]
+              : []),
           ],
         }
       : {}),
@@ -73,7 +96,14 @@ export async function listRequests(actor: Principal, input: unknown) {
   const sort = sortOrder === "asc" ? 1 : -1;
   const [data, total] = await Promise.all([
     requestView
-      .find(filter, admin ? { ...listFields, "customerSnapshot.name": 1 } : listFields)
+      .find(
+        filter,
+        operator
+          ? assignedFields
+          : admin
+            ? { ...listFields, "customerSnapshot.name": 1 }
+            : listFields,
+      )
       .sort({ createdAt: sort, _id: sort })
       .skip((page - 1) * limit)
       .limit(limit)
@@ -95,6 +125,7 @@ export async function requestDetails(actor: Principal, id: string) {
       {
         ...listFields,
         ...(actor.role === "ADMIN" ? { decisionVersion: 1, "customerSnapshot.email": 1 } : {}),
+        ...(actor.role === "OPERATOR" ? { decisionVersion: 1, "pickup.preferredSlot": 1 } : {}),
         rejectionReason: 1,
         "pickup.address": 1,
         "pickup.cityOrDistrict": 1,
@@ -150,6 +181,9 @@ export async function requestDetails(actor: Principal, id: string) {
             !record.collectedAt &&
             record.paymentStatus === "UNPAID",
         }
+      : {}),
+    ...(actor.role === "OPERATOR" && canSchedule(record)
+      ? { scheduleOptions: { ...localClock(), slots, version: decisionVersion ?? 0 } }
       : {}),
     canCancel:
       actor.role === "CUSTOMER" &&

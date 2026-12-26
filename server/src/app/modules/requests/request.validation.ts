@@ -29,6 +29,14 @@ export function localClock(now = new Date()) {
     hour: Number(field("hour")),
   };
 }
+const slotId = z.enum(["morning", "afternoon", "evening"]);
+export const scheduleSchema = z.strictObject({
+  confirmedDate: day,
+  confirmedSlot: slotId,
+  version: z.number().int().nonnegative(),
+});
+export type Schedule = z.infer<typeof scheduleSchema>;
+
 export const draftSchema = z.strictObject({
   items: z
     .array(z.strictObject({ categoryId: id, estimatedKg: weight, note }))
@@ -39,7 +47,7 @@ export const draftSchema = z.strictObject({
     areaId: id,
     address: z.string().trim().min(1).max(400),
     preferredDate: day,
-    preferredSlot: z.enum(["morning", "afternoon", "evening"]),
+    preferredSlot: slotId,
     instructions: note,
   }),
 });
@@ -51,13 +59,13 @@ export const submissionSchema = z.strictObject({
 });
 export type Submission = z.infer<typeof submissionSchema>;
 export function checkSlot(pickup: Draft["pickup"]) {
-  const { today, hour } = localClock();
-  const slot = slots.find((s) => s.id === pickup.preferredSlot);
-  if (
-    !slot ||
-    pickup.preferredDate < today ||
-    (pickup.preferredDate === today && slot.start <= hour)
-  ) {
+  return futureSlot(pickup.preferredDate, pickup.preferredSlot);
+}
+
+export function futureSlot(date: string, id: string, now = new Date()) {
+  const { today, hour } = localClock(now);
+  const slot = slots.find((s) => s.id === id);
+  if (!slot || date < today || (date === today && slot.start <= hour)) {
     throw new AppError(422, "Choose a future pickup slot in Dhaka time.");
   }
   return slot.label;

@@ -103,7 +103,14 @@ export function Inbox({ role }: { role: Role }) {
                 <p>{n.message}</p>
                 <time dateTime={n.createdAt}>{date.format(new Date(n.createdAt))} · Dhaka</time>
                 <div className="review-top">
-                  {role !== "OPERATOR" && (
+                  {role === "OPERATOR" ? (
+                    <a
+                      className="catalog-link"
+                      href={"/operator/requests?search=" + encodeURIComponent(n.requestNumber)}
+                    >
+                      Check assignment
+                    </a>
+                  ) : (
                     <a
                       className="catalog-link"
                       href={

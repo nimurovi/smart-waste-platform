@@ -83,12 +83,20 @@ export async function PickupPageBody({
   return <RequestDetails data={data} />;
 }
 
-export function RequestDetails({ data, admin }: { data: Details; admin?: boolean }) {
+export function RequestDetails({
+  data,
+  admin,
+  operatorView,
+}: {
+  data: Details;
+  admin?: boolean;
+  operatorView?: boolean;
+}) {
   const { pickup, operator } = data;
   const closed = ["CANCELLED", "REJECTED"].includes(data.requestStatus);
   return (
     <div className="pickup-detail">
-      {!admin && (
+      {!admin && !operatorView && (
         <Link className="catalog-link" href="/dashboard/requests">
           <ArrowLeft size={16} />
           My requests

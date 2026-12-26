@@ -724,3 +724,266 @@ test("A notification write failure rolls back approval and the Operator change",
   assert.equal((await ok(api(root + "/" + id))).requestStatus, "REQUESTED");
   assert.equal((await user())?.assignmentRevision, previous);
 });
+
+// Step 25 exercises the Operator endpoints with the same real sessions and replica set.
+const assignments = "/operator/requests";
+const visit = (version = 1) => ({
+  version,
+  confirmedDate: new Date(Date.now() + 6 * 86400000).toISOString().slice(0, 10),
+  confirmedSlot: "afternoon",
+});
+const scheduleAs = (id: string, body: object = visit(), token = staff) =>
+  api(assignments + "/" + id + "/schedule", "PATCH", body, token);
+const assignedView = (id: string, token = staff) => ok(getAs(assignments + "/" + id, token));
+async function approvedPickup(owner?: string) {
+  const data = await make();
+  await ok(reviewAs(data.id, approve(owner ?? (await firstOperator()))));
+  return data;
+}
+test("Operator list, details and schedule deny guests, Customers and Admins", async () => {
+  const { id } = await approvedPickup();
+  for (const token of ["", customer, admin]) {
+    const code = token ? 403 : 401;
+    assert.equal((await getAs(assignments, token)).status, code);
+    assert.equal((await getAs(assignments + "/" + id, token)).status, code);
+    assert.equal((await scheduleAs(id, visit(), token)).status, code);
+  }
+  for (const key of ["invalid", newId()]) {
+    assert.equal((await getAs(assignments + "/" + key, staff)).status, 404);
+    assert.equal((await scheduleAs(key)).status, 404);
+  }
+  for (const token of [admin, customer])
+    assert.equal((await ok(getAs(root + "/" + id, token))).scheduleOptions, undefined);
+});
+test("Assignment scope applies to empty results, filters, counts, reads and writes", async () => {
+  const other = await newOperator();
+  const { id, requestNumber } = await approvedPickup();
+  const empty = await (await getAs(assignments + "?search=" + requestNumber, other.token)).json();
+  assert.deepEqual(empty.data, []);
+  assert.equal(empty.meta.total, 0);
+  assert.equal((await ok(getAs("/dashboards/operator", other.token))).total, 0);
+  assert.equal((await getAs(assignments + "/" + id, other.token)).status, 404);
+  assert.equal((await scheduleAs(id, visit(), other.token)).status, 404);
+  assert.equal(
+    (await getAs(assignments + "?operatorId=" + (await firstOperator()), other.token)).status,
+    400,
+  );
+  assert.equal((await assignedView(id)).requestStatus, "APPROVED");
+});
+test("Directory includes only operational list fields with separate weights and contact details on opening", async () => {
+  const { id, requestNumber } = await approvedPickup();
+  await records().updateOne({ _id: oid(id) }, { $set: { "pickup.instructions": "Side entrance" } });
+  const list = await ok(getAs(assignments + "?search=" + requestNumber, staff));
+  assert.equal(list.length, 1);
+  const line = list[0];
+  assert.equal(line.customerSnapshot.name, record.name);
+  assert.equal(line.customerSnapshot.phone, undefined);
+  assert.equal(line.customerSnapshot.email, undefined);
+  assert.equal(line.pickup.address, "12 Lake Road");
+  assert.ok(line.pickup.preferredDate);
+  assert.equal(line.requestStatus, "APPROVED");
+  assert.deepEqual(
+    line.items.map((x: { estimatedGrams: number }) => x.estimatedGrams),
+    [100, 2005],
+  );
+  assert.equal(line.items[1].categoryName, "Glass");
+  assert.equal(line.items[0].wasteImage, undefined);
+  const detail = await assignedView(id);
+  assert.equal(detail.customerSnapshot.phone, record.phone);
+  assert.equal(detail.customerSnapshot.email, undefined);
+  assert.equal(detail.pickup.instructions, "Side entrance");
+  assert.equal(detail.pickup.preferredSlot, "morning");
+  assert.equal(detail.scheduleOptions.version, 1);
+  assert.equal(detail.scheduleOptions.slots.length, 3);
+});
+test("Search by name, area, material, number or address. Filter, sort and paginate inside one assignment scope", async () => {
+  const owner = await newOperator();
+  const first = await approvedPickup(owner.id);
+  const second = await approvedPickup(owner.id);
+  const query = (suffix: string) => ok(getAs(assignments + "?" + suffix, owner.token));
+  for (const keyword of ["morgan", "central", "GLASS", "Lake Road"]) {
+    const result = await query("search=" + encodeURIComponent(keyword) + "&status=APPROVED");
+    assert.equal(result.length, 2);
+  }
+  assert.equal((await query("search=" + first.requestNumber))[0]._id, first.id);
+  assert.equal((await query("search=.*")).length, 0);
+  assert.equal((await query("status=SCHEDULED")).length, 0);
+  assert.equal((await query("limit=1&sortOrder=asc"))[0]._id, first.id);
+  assert.equal((await query("limit=1&sortOrder=desc"))[0]._id, second.id);
+  assert.equal((await query("limit=1&page=2"))[0]._id, first.id);
+  assert.equal((await getAs(assignments + "?status=BOGUS", owner.token)).status, 400);
+});
+test("Strict schedule payload rejects invented slots, invalid days, overrides and missing versions", async () => {
+  const { id } = await approvedPickup();
+  for (const extra of [
+    { confirmedDate: "2030-02-29" },
+    { confirmedDate: "" },
+    { confirmedSlot: "night" },
+    { version: -1 },
+    { version: undefined },
+    { version: "1" },
+    { operatorId: newId() },
+    { finalFeeMinor: 0 },
+    { requestStatus: "COLLECTED" },
+    { paymentStatus: "PAID" },
+    { preferredDate: visit().confirmedDate },
+  ]) {
+    assert.equal((await scheduleAs(id, { ...visit(), ...extra })).status, 400);
+  }
+  assert.equal((await scheduleAs(id, { ...visit(), confirmedDate: "2001-01-01" })).status, 422);
+  assert.equal((await assignedView(id)).requestStatus, "APPROVED");
+});
+test("Dhaka boundaries use the local day and exclude slots at their start time", async () => {
+  const { futureSlot, localClock } =
+    await import("../src/app/modules/requests/request.validation.js");
+  const midnight = new Date("2027-01-01T18:00:00.000Z");
+  assert.deepEqual(localClock(midnight), { today: "2027-01-02", hour: 0 });
+  assert.throws(() => futureSlot("2027-01-01", "evening", midnight));
+  for (const [slot, hour] of [
+    ["morning", 2],
+    ["afternoon", 6],
+    ["evening", 10],
+  ] as const) {
+    const instant = Date.UTC(2027, 0, 2, hour);
+    assert.ok(futureSlot("2027-01-02", slot, new Date(instant - 1)));
+    assert.throws(() => futureSlot("2027-01-02", slot, new Date(instant)));
+  }
+});
+test("Schedule preserves preference, price, payment and history and notifies only the Customer", async () => {
+  const { id } = await approvedPickup();
+  const body = visit();
+  const before = await records().findOne({ _id: oid(id) });
+  const result = await ok(scheduleAs(id, body));
+  assert.equal(result.requestStatus, "SCHEDULED");
+  assert.match(result.confirmedSlot, /Afternoon/);
+  const saved = await records().findOne({ _id: oid(id) });
+  assert.equal(saved?.pickup.preferredDate, before?.pickup.preferredDate);
+  assert.equal(saved?.pickup.preferredSlot, "morning");
+  assert.equal(saved?.pickup.confirmedSlotId, "afternoon");
+  assert.equal(saved?.pickup.confirmedDate, body.confirmedDate);
+  assert.deepEqual(saved?.items, before?.items);
+  assert.equal(saved?.estimatedFeeMinor, before?.estimatedFeeMinor);
+  assert.equal(saved?.paymentStatus, "UNPAID");
+  assert.equal(saved?.scheduledBy, await firstOperator());
+  assert.ok(saved?.scheduledAt instanceof Date);
+  assert.equal(saved?.decisionVersion, 2);
+  assert.equal(saved?.history.at(-1).from, "APPROVED");
+  assert.equal(saved?.history.at(-1).to, "SCHEDULED");
+  for (const token of [staff, admin, customer]) {
+    const detail = await ok(getAs(root + "/" + id, token));
+    assert.equal(detail.pickup.confirmedDate, body.confirmedDate);
+    assert.equal(detail.pickup.confirmedSlot, result.confirmedSlot);
+    assert.equal(detail.scheduleOptions, undefined);
+  }
+  const notices = await notifications()
+    .find({ requestId: oid(id), eventKey: /scheduled-/ })
+    .toArray();
+  assert.equal(notices.length, 1);
+  assert.equal(notices[0]?.userId, before?.customerId);
+  const notice = (await inbox(customer)).items[0];
+  assert.equal(notice.requestId, id);
+  assert.ok(notice.message.includes(body.confirmedDate));
+  assert.ok(notice.message.includes(result.confirmedSlot));
+  assert.equal((await reviewAs(id, { ...stop, version: 1 })).status, 409);
+});
+test("Pending and scheduled counts reflect this Operator only", async () => {
+  const member = await newOperator();
+  const { id } = await approvedPickup(member.id);
+  const overview = () => ok(getAs("/dashboards/operator", member.token));
+  const before = await overview();
+  assert.deepEqual(before.counts, { APPROVED: 1 });
+  await ok(scheduleAs(id, visit(), member.token));
+  const after = await overview();
+  assert.equal(after.total, 1);
+  assert.deepEqual(after.counts, { SCHEDULED: 1 });
+  const rows = await ok(getAs(assignments + "?status=SCHEDULED", member.token));
+  assert.equal(rows[0].pickup.confirmedDate, visit().confirmedDate);
+});
+test("Two simultaneous schedule attempts commit one transition and one notice", async () => {
+  const { id } = await approvedPickup();
+  const attempts = await Promise.all([
+    scheduleAs(id),
+    scheduleAs(id, { ...visit(), confirmedSlot: "evening" }),
+  ]);
+  assert.deepEqual(attempts.map((r) => r.status).sort(), [200, 409]);
+  assert.equal((await scheduleAs(id, visit(2))).status, 409);
+  assert.equal(
+    await notifications().countDocuments({ requestId: oid(id), eventKey: /scheduled-/ }),
+    1,
+  );
+  assert.equal(
+    (await assignedView(id)).history.filter((e: { to: string }) => e.to === "SCHEDULED").length,
+    1,
+  );
+});
+test("Reassignment removes access, including stale forms after a round trip, and preserves a confirmed time", async () => {
+  const { id } = await approvedPickup();
+  const other = await newOperator();
+  await ok(reviewAs(id, reassign(other.id)));
+  assert.equal((await scheduleAs(id)).status, 404);
+  await ok(reviewAs(id, reassign(await firstOperator(), 2)));
+  assert.equal((await scheduleAs(id)).status, 409);
+  await ok(scheduleAs(id, visit(3)));
+  await ok(reviewAs(id, reassign(other.id, 4)));
+  const view = await assignedView(id, other.token);
+  assert.equal(view.pickup.confirmedDate, visit().confirmedDate);
+  assert.equal(view.scheduleOptions, undefined);
+  assert.equal((await scheduleAs(id, visit(5), other.token)).status, 409);
+  assert.equal((await getAs(assignments + "/" + id, staff)).status, 404);
+});
+test("Cancellation and rejection invalidate open scheduling forms", async () => {
+  for (const action of ["customer", "cancel", "reject"]) {
+    const { id } = await approvedPickup();
+    if (action === "customer") await ok(api(root + "/" + id + "/cancel", "PATCH", {}));
+    else await ok(reviewAs(id, { ...(action === "cancel" ? stop : reject), version: 1 }));
+    assert.equal((await scheduleAs(id)).status, 404);
+    assert.equal(
+      await notifications().countDocuments({ requestId: oid(id), eventKey: /scheduled-/ }),
+      0,
+    );
+  }
+});
+test("Collection start, payment activity and later states block scheduling even on direct calls", async () => {
+  const { id } = await approvedPickup();
+  for (const extra of [
+    { collectionStartedAt: new Date() },
+    { collectedAt: new Date() },
+    { paymentStatus: "PAID" },
+    { requestStatus: "REQUESTED" },
+    { requestStatus: "COLLECTED" },
+    { requestStatus: "AWAITING_PAYMENT" },
+    { requestStatus: "COMPLETED" },
+  ]) {
+    await records().updateOne(
+      { _id: oid(id) },
+      {
+        $set: {
+          requestStatus: "APPROVED",
+          paymentStatus: "UNPAID",
+          collectionStartedAt: null,
+          collectedAt: null,
+          ...extra,
+        },
+      },
+    );
+    assert.equal((await assignedView(id)).scheduleOptions, undefined);
+    assert.equal((await scheduleAs(id)).status, 409);
+  }
+});
+test("Notification failure rolls back schedule, history and decision version", async () => {
+  const { id } = await approvedPickup();
+  const { Notification } = await import("../src/app/modules/notifications/notification.service.js");
+  const fail = mock.method(Notification, "insertMany", async () => {
+    throw new Error("Simulated notification failure");
+  });
+  try {
+    assert.equal((await scheduleAs(id)).status, 500);
+  } finally {
+    fail.mock.restore();
+  }
+  const view = await assignedView(id);
+  assert.equal(view.requestStatus, "APPROVED");
+  assert.equal(view.scheduleOptions.version, 1);
+  assert.equal(view.pickup.confirmedDate, undefined);
+  assert.equal(view.history.length, 2);
+});

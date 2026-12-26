@@ -1,3 +1,5 @@
+import "./assignments/assignments.css";
+import { Assignments, type AssignmentPage } from "./assignments/pages";
 import "./review/review.css";
 import { ReviewDirectory } from "./review/directory";
 import { Inbox } from "./review/inbox";
@@ -13,6 +15,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   CalendarDays,
+  Truck,
   CircleCheckBig,
   LayoutGrid,
   Leaf,
@@ -31,6 +34,7 @@ import { RequestList } from "./request-list";
 
 type Options = {
   role: Role;
+  assigned?: AssignmentPage;
   profile?: boolean;
   pickup?: PickupPage;
   operators?: boolean;
@@ -50,6 +54,7 @@ async function Statistics({ role, token }: { role: Role; token: string }) {
     throw error;
   }
   const { total, recent, counts } = data;
+  const isOperator = role === "OPERATOR";
   const metrics = [
     {
       label: role === "OPERATOR" ? "Total assigned" : "Total requests",
@@ -57,16 +62,17 @@ async function Statistics({ role, token }: { role: Role; token: string }) {
       Icon: ListChecks,
     },
     {
-      label: role === "OPERATOR" ? "Awaiting schedule" : "Pending review",
+      label: role === "OPERATOR" ? "New assignments" : "Pending review",
       value: counts[role === "OPERATOR" ? "APPROVED" : "REQUESTED"] ?? 0,
       Icon: Leaf,
     },
     { label: "Scheduled", value: counts.SCHEDULED ?? 0, Icon: CalendarDays },
+    ...(isOperator ? [{ label: "Collected", value: counts.COLLECTED ?? 0, Icon: Truck }] : []),
     { label: "Completed", value: counts.COMPLETED ?? 0, Icon: CircleCheckBig },
   ];
   return (
     <>
-      <div className="metrics">
+      <div className={isOperator ? "metrics operator-metrics" : "metrics"}>
         {metrics.map(({ label, value, Icon }) => (
           <div key={label} className="metric">
             <Icon aria-hidden="true" size={21} />
@@ -86,34 +92,63 @@ async function Statistics({ role, token }: { role: Role; token: string }) {
           Review pending requests →
         </Link>
       )}
-      <RequestList customer={role === "CUSTOMER"} initial={recent} counts={counts} total={total} />
+      {isOperator && (
+        <div className="assignment-shortcuts">
+          <Link className="catalog-link" href="/operator/requests?status=APPROVED">
+            Awaiting schedule ({counts.APPROVED ?? 0}) →
+          </Link>
+          <Link className="catalog-link" href="/operator/requests">
+            All assigned requests →
+          </Link>
+        </div>
+      )}
+      <RequestList
+        operator={isOperator}
+        customer={role === "CUSTOMER"}
+        initial={recent}
+        counts={counts}
+        total={total}
+      />
     </>
   );
 }
 
-async function Protected({ role, profile, operators, requests, catalog, pickup, query }: Options) {
+async function Protected({
+  role,
+  assigned,
+  profile,
+  operators,
+  requests,
+  catalog,
+  pickup,
+  query,
+}: Options) {
   const { token, viewer } = await requireUser(role);
   const params = await query;
   const { welcome, saved } = params;
-  const title = requests
-    ? params.review
-      ? "Review pickup"
-      : "Collection requests"
-    : pickup
-      ? pickup === "new"
-        ? "Request pickup"
-        : pickup === "history"
-          ? "My requests"
-          : "Request details"
-      : catalog
-        ? catalogs[catalog].title
-        : operators
-          ? "Operators"
-          : profile
-            ? "My profile"
-            : viewer.mustChangePassword
-              ? "Set your password"
-              : "Collection overview";
+  const title = assigned
+    ? assigned === "list"
+      ? "Assigned requests"
+      : "Manage pickup"
+    : requests
+      ? params.review
+        ? "Review pickup"
+        : "Collection requests"
+      : pickup
+        ? pickup === "new"
+          ? "Request pickup"
+          : pickup === "history"
+            ? "My requests"
+            : "Request details"
+        : catalog
+          ? catalogs[catalog].title
+          : operators
+            ? "Operators"
+            : profile
+              ? "My profile"
+              : viewer.mustChangePassword
+                ? "Set your password"
+                : "Collection overview";
   return (
     <div className="workspace">
       <aside>
@@ -121,13 +156,21 @@ async function Protected({ role, profile, operators, requests, catalog, pickup, 
         <nav aria-label="Account">
           <Link
             aria-current={
-              !profile && !operators && !requests && !catalog && !pickup ? "page" : undefined
+              !assigned && !profile && !operators && !requests && !catalog && !pickup
+                ? "page"
+                : undefined
             }
             href={dashboards[role]}
           >
             <LayoutGrid size={18} />
             Overview
           </Link>
+          {role === "OPERATOR" && (
+            <Link href="/operator/requests" aria-current={assigned ? "page" : undefined}>
+              <ClipboardList size={18} />
+              Assigned requests
+            </Link>
+          )}
           {role === "ADMIN" && (
             <Link href="/admin/requests" aria-current={requests ? "page" : undefined}>
               <ClipboardList size={18} />
@@ -203,7 +246,8 @@ async function Protected({ role, profile, operators, requests, catalog, pickup, 
             Your profile was saved.
           </p>
         )}
-        {!requests &&
+        {!assigned &&
+          !requests &&
           !operators &&
           !profile &&
           !catalog &&
@@ -216,6 +260,8 @@ async function Protected({ role, profile, operators, requests, catalog, pickup, 
           )}
         {viewer.mustChangePassword ? (
           <FirstPassword />
+        ) : assigned && role === "OPERATOR" ? (
+          <Assignments token={token} page={assigned} params={params} />
         ) : requests && role === "ADMIN" ? (
           <ReviewDirectory token={token} params={params} />
         ) : catalog && role === "ADMIN" ? (

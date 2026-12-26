@@ -1,0 +1,169 @@
+.metrics.operator-metrics {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.assignment-shortcuts,
+.assignment-place,
+.assignment-tags,
+.assignment-contact,
+.assignment-confirmed {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.assignment-shortcuts,
+.assignment-contact {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.assignment-shortcuts {
+  margin-bottom: 18px;
+}
+.assignments,
+.assignment-detail {
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+.assignments .filters .field {
+  flex-basis: 275px;
+}
+.assignment-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.assignment-card {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  border: 1px solid var(--line);
+  padding: clamp(14px, 1.45vw, 22px);
+  border-radius: 14px;
+  transition:
+    background 0.18s,
+    border-color 0.18s;
+}
+.assignment-card:hover {
+  border-color: var(--leaf);
+  background: #fbfef9;
+}
+.assignment-card > .review-top:first-child strong {
+  font-size: 0.83rem;
+  color: var(--pine);
+}
+.assignment-card h3 {
+  font-size: 1.09rem;
+}
+.assignment-card [data-state="SCHEDULED"] {
+  background: #e8f2ff;
+  color: #244c86;
+}
+.assignment-card [data-state="APPROVED"] {
+  background: #fff2cc;
+  color: #754605;
+}
+.assignment-place,
+.assignment-bottom small,
+.assignment-contact p,
+.schedule-form > p,
+.schedule-form dialog p {
+  color: var(--muted);
+  line-height: 1.65;
+}
+.assignment-place {
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 0.87rem;
+  margin-top: 4px;
+}
+.assignment-place svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.assignment-tags {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.assignment-tags span {
+  font-size: 0.81rem;
+  font-weight: 650;
+  color: var(--pine);
+  padding: 5px 10px;
+  background: #eff6ef;
+  border-radius: 7px;
+}
+.assignment-days {
+  display: grid;
+  gap: 5px;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  margin-top: auto;
+}
+.assignment-days strong {
+  color: var(--leaf);
+}
+.assignment-bottom {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.assignment-bottom small {
+  font-size: 0.8rem;
+}
+.assignment-confirmed {
+  background: var(--pine);
+  color: white;
+  padding: 20px;
+  border-radius: 17px;
+  gap: 16px;
+}
+.assignment-confirmed svg {
+  flex-shrink: 0;
+  color: var(--lime);
+}
+.assignment-confirmed p,
+.assignment-contact h2 {
+  margin-top: 6px;
+}
+.schedule-form > p,
+.schedule-form dialog p {
+  margin-bottom: 14px;
+}
+.schedule-form .pickup-stack > button {
+  justify-self: start;
+  margin-top: 0;
+}
+.assignment-contact .btn {
+  padding: 0 16px;
+}
+@media (max-width: 1150px) {
+  .metrics.operator-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .assignment-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .metrics.operator-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .operator-metrics .metric:first-child {
+    grid-column: 1/-1;
+  }
+  .assignments .filters .field {
+    flex-basis: 100%;
+  }
+  .assignments .filters select {
+    min-width: 0;
+    flex: 1 1 105px;
+  }
+  .assignments .filters input::placeholder {
+    font-size: 0.8rem;
+  }
+  .assignment-confirmed {
+    align-items: flex-start;
+  }
+  .schedule-form .pickup-stack > button {
+    width: 100%;
+    padding-inline: 8px;
+  }
+}

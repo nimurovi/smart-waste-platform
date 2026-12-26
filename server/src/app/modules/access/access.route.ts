@@ -1,3 +1,4 @@
+import { assignedRoutes } from "../requests/assigned.route.js";
 import { adminRequestRoutes } from "../requests/admin.route.js";
 import { notificationRoutes } from "../notifications/notification.route.js";
 import { pickupRoutes } from "../requests/request.route.js";
@@ -44,6 +45,7 @@ export function registerAccessRoutes(auth: Auth) {
     }
     next();
   });
+  protectedRoutes.use("/operator/requests", assignedRoutes);
   protectedRoutes.use("/admin/requests", adminRequestRoutes);
   protectedRoutes.use("/notifications", notificationRoutes);
   protectedRoutes.use("/admin/operators", operatorRoutes);

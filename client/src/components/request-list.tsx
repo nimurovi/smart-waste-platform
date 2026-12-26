@@ -28,7 +28,9 @@ export function RequestList({
   counts,
   total,
   customer,
+  operator,
 }: {
+  operator?: boolean;
   customer?: boolean;
   initial: Pickup[];
   counts: Record<string, number>;
@@ -143,15 +145,18 @@ export function RequestList({
       )}
       {rows.map((row) => (
         <div className="record" key={row._id}>
-          {customer ? (
-            <Link className="record-button pickup-row" href={"/dashboard/requests/" + row._id}>
+          {customer || operator ? (
+            <Link
+              className="record-button pickup-row"
+              href={(operator ? "/operator/requests/" : "/dashboard/requests/") + row._id}
+            >
               <strong>{row.requestNumber}</strong>
               <span>{row.pickup?.areaName}</span>
               <time dateTime={row.createdAt}>
                 {new Date(row.createdAt).toLocaleDateString("en-GB", { timeZone: "Asia/Dhaka" })}
               </time>
               <span className="pickup-badge">{statusName(row.requestStatus)}</span>
-              <span className="catalog-link">View details</span>
+              <span className="catalog-link">{operator ? "Manage" : "View details"}</span>
             </Link>
           ) : (
             <button

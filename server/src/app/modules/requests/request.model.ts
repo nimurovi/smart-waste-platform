@@ -41,6 +41,7 @@ const request = new Schema(
       instructions: String,
       confirmedDate: String,
       confirmedSlot: String,
+      confirmedSlotId: String,
     },
     items: [item],
     currency: { type: String, default: "BDT" },
@@ -51,6 +52,8 @@ const request = new Schema(
     approvedBy: String,
     approvedAt: Date,
     assignedAt: Date,
+    scheduledAt: Date,
+    scheduledBy: String,
     rejectedAt: Date,
     rejectionReason: String,
     collectionStartedAt: Date,
@@ -97,6 +100,7 @@ request.index(
   { unique: true, partialFilterExpression: { submissionId: { $type: "string" } } },
 );
 request.index({ customerId: 1, createdAt: -1, _id: -1 });
+request.index({ operatorId: 1, createdAt: -1, _id: -1 });
 request.index({ operatorId: 1, requestStatus: 1, createdAt: -1 });
 request.index({ createdAt: -1, _id: -1 });
 request.index({ "items.categoryId": 1 });
