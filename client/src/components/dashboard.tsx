@@ -1,6 +1,7 @@
+import { Statistics, ReportLoading } from "./reports/overview";
+import "./reports/reports.css";
 import "./payments/payments.css";
 import { Payments, type PaymentPage } from "./payments/pages";
-import { price } from "./catalog/types";
 import { CreditCard } from "lucide-react";
 import "./assignments/assignments.css";
 import "./recycling/recycling.css";
@@ -17,26 +18,14 @@ import { CatalogDirectory } from "./catalog/directory";
 import { catalogs, kinds, type Kind } from "./catalog/types";
 import { Suspense } from "react";
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import {
-  Recycle,
-  CalendarDays,
-  Truck,
-  CircleCheckBig,
-  LayoutGrid,
-  Leaf,
-  ListChecks,
-  UserRound,
-  UsersRound,
-} from "lucide-react";
-import { AccessError, privateApi, dashboards, type Overview, type Role } from "@/lib/access";
+import { Recycle, LayoutGrid, UserRound, UsersRound } from "lucide-react";
+import { dashboards, type Role } from "@/lib/access";
 import { requireUser } from "@/lib/current-user";
 import { Brand, Waiting } from "./brand";
 import { Logout } from "./account-actions";
 import { OperatorDirectory } from "./operators/directory";
 import { FirstPassword } from "./operators/first-password";
 import { Profile } from "./profile";
-import { RequestList } from "./request-list";
 
 type Options = {
   role: Role;
@@ -50,81 +39,6 @@ type Options = {
   query: Promise<Record<string, string | string[] | undefined>>;
 };
 const labels = { ADMIN: "Admin", CUSTOMER: "Customer", OPERATOR: "Operator" };
-
-async function Statistics({ role, token }: { role: Role; token: string }) {
-  let data: Overview;
-  try {
-    data = await privateApi<Overview>("/dashboards/" + role.toLowerCase(), token);
-  } catch (error) {
-    if (error instanceof AccessError && error.status === 401) redirect("/login");
-    if (error instanceof AccessError && error.status === 403) redirect("/access-denied");
-    throw error;
-  }
-  const { total, recent, counts } = data;
-  const isOperator = role === "OPERATOR";
-  const metrics = [
-    {
-      label: role === "OPERATOR" ? "Total assigned" : "Total requests",
-      value: total,
-      Icon: ListChecks,
-    },
-    {
-      label: role === "OPERATOR" ? "New assignments" : "Pending review",
-      value: counts[role === "OPERATOR" ? "APPROVED" : "REQUESTED"] ?? 0,
-      Icon: Leaf,
-    },
-    { label: "Scheduled", value: counts.SCHEDULED ?? 0, Icon: CalendarDays },
-    ...(isOperator ? [{ label: "Collected", value: counts.COLLECTED ?? 0, Icon: Truck }] : []),
-    { label: "Completed", value: counts.COMPLETED ?? 0, Icon: CircleCheckBig },
-  ];
-  return (
-    <>
-      <div className={isOperator ? "metrics operator-metrics" : "metrics"}>
-        {metrics.map(({ label, value, Icon }) => (
-          <div key={label} className="metric">
-            <Icon aria-hidden="true" size={21} />
-            <p>{label}</p>
-            <strong>{value}</strong>
-          </div>
-        ))}
-      </div>
-      {role === "ADMIN" && (
-        <Link className="team-shortcut" href="/admin/operators">
-          <UsersRound size={21} /> Total Operators <strong>{data.operatorCount}</strong>
-          <span>Manage Operators →</span>
-        </Link>
-      )}
-      {role === "ADMIN" && (
-        <Link className="catalog-link review-shortcut" href="/admin/requests?status=REQUESTED">
-          Review pending requests →
-        </Link>
-      )}
-      {isOperator && (
-        <div className="assignment-shortcuts">
-          <Link className="catalog-link" href="/operator/requests?status=APPROVED">
-            Awaiting schedule ({counts.APPROVED ?? 0}) →
-          </Link>
-          <Link className="catalog-link" href="/operator/requests">
-            All assigned requests →
-          </Link>
-        </div>
-      )}
-      {role === "CUSTOMER" && (
-        <Link className="pay-total" prefetch={false} href="/dashboard/payments">
-          <CreditCard size={22} />
-          Total paid · Sandbox<strong>{price(data.totalPaidMinor ?? 0)}</strong>
-        </Link>
-      )}
-      <RequestList
-        operator={isOperator}
-        customer={role === "CUSTOMER"}
-        initial={recent}
-        counts={counts}
-        total={total}
-      />
-    </>
-  );
-}
 
 async function Protected({
   role,
@@ -313,7 +227,9 @@ async function Protected({
         ) : profile ? (
           <Profile viewer={viewer} />
         ) : (
-          <Statistics token={token} role={role} />
+          <Suspense fallback={<ReportLoading />}>
+            <Statistics token={token} role={role} />
+          </Suspense>
         )}
       </main>
     </div>

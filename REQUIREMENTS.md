@@ -33,6 +33,12 @@ The checklist preserves the original requirement IDs. A repeated workflow check 
 | [11 · UI design requirements](#req-11) | 24 |
 | **Total** | **508** |
 
+## Step 29 review · 27 December 2026
+
+The owner confirmed a clean Step 28 checkout at `58d8c134bdde12309b49a98575579c5a2aeeacdf` on both main and origin/main. The previous reviews below describe their respective snapshots.
+
+The [dashboard verification record](./STEP_29.md) covers 28 additional checkpoints with database and browser evidence. This package has 348 of 508 verified (68.50%) and 160 remaining, including 56 in progress. These figures describe coverage of the checklist. Local Windows installation and a Step 29 commit are still pending. The external checks left open by earlier releases remain open.
+
 ## Step 28 review · 27 December 2026
 
 The [sorting and completion test record](./STEP_28.md) covers the assigned Operator queue, exact weight checks, centers, staff notes, completion and Customer notification. This package adds 29 verified checkpoints for recycling and the request lifecycle. The Step 27 sandbox evidence supports 10 further checks. The package checklist now has 320 of 508 verified (62.99%) and 188 remaining. These counts measure checkpoint coverage. Step 28 installation on Windows and a Git commit remain pending.
@@ -278,11 +284,11 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [x] `REQ-5.1.03` Show Pending Requests.
 - [x] `REQ-5.1.04` Show Scheduled Pickups.
 - [x] `REQ-5.1.05` Show Completed Collections.
-- [ ] `REQ-5.1.06` Show Total Waste Collected in kg.
+- [x] `REQ-5.1.06` Show Total Waste Collected in kg.
 - [x] `REQ-5.1.07` Show Total Amount Paid.
 - [x] `REQ-5.1.08` Show recent collection requests.
-- [ ] `REQ-5.1.09` **In progress** · Display a request status overview.
-- [ ] `REQ-5.1.10` Calculate all statistics exclusively from the logged-in Customer's own records.
+- [x] `REQ-5.1.09` Display a request status overview.
+- [x] `REQ-5.1.10` Calculate all statistics exclusively from the logged-in Customer's own records.
 
 ### B. Request Waste Collection
 
@@ -376,10 +382,10 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [x] `REQ-5.2.04` Show Scheduled Pickups.
 - [x] `REQ-5.2.05` Show Collected Requests.
 - [x] `REQ-5.2.06` Show Completed Requests.
-- [ ] `REQ-5.2.07` Chart collection statistics.
-- [ ] `REQ-5.2.08` Chart waste category distribution.
-- [ ] `REQ-5.2.09` Chart total collected waste weight.
-- [ ] `REQ-5.2.10` **In progress** · Scope all Operator charts and statistics to their own assignments.
+- [x] `REQ-5.2.07` Chart collection statistics.
+- [x] `REQ-5.2.08` Chart waste category distribution.
+- [x] `REQ-5.2.09` Chart total collected waste weight.
+- [x] `REQ-5.2.10` Scope all Operator charts and statistics to their own assignments.
 
 ### B. My Assigned Requests
 
@@ -453,20 +459,20 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 ### A. Overview
 
 - [x] `REQ-5.3.01` Implement protected /admin/dashboard.
-- [ ] `REQ-5.3.02` Show Total Customers.
+- [x] `REQ-5.3.02` Show Total Customers.
 - [x] `REQ-5.3.03` Show Total Operators.
 - [x] `REQ-5.3.04` Show Total Collection Requests.
 - [x] `REQ-5.3.05` Show Pending Requests.
 - [x] `REQ-5.3.06` Show Scheduled Pickups.
 - [x] `REQ-5.3.07` Show Completed Requests.
-- [ ] `REQ-5.3.08` Show Total Waste Collected.
-- [ ] `REQ-5.3.09` Show Total Recycled Waste.
-- [ ] `REQ-5.3.10` Show Total Revenue.
-- [ ] `REQ-5.3.11` Chart Monthly Collection Requests.
-- [ ] `REQ-5.3.12` Chart Monthly Revenue.
-- [ ] `REQ-5.3.13` Chart Waste Category Distribution.
-- [ ] `REQ-5.3.14` Chart Recycled vs Non-Recycled Waste.
-- [ ] `REQ-5.3.15` Chart Collection Request Status Distribution.
+- [x] `REQ-5.3.08` Show Total Waste Collected.
+- [x] `REQ-5.3.09` Show Total Recycled Waste.
+- [x] `REQ-5.3.10` Show Total Revenue.
+- [x] `REQ-5.3.11` Chart Monthly Collection Requests.
+- [x] `REQ-5.3.12` Chart Monthly Revenue.
+- [x] `REQ-5.3.13` Chart Waste Category Distribution.
+- [x] `REQ-5.3.14` Chart Recycled vs Non-Recycled Waste.
+- [x] `REQ-5.3.15` Chart Collection Request Status Distribution.
 
 ### B. Manage Waste Categories
 
@@ -656,7 +662,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 ### 8.1 Use skeleton loaders or suitable loading animations
 
 - [ ] `REQ-8.01` **In progress** · Show initial application loading.
-- [ ] `REQ-8.02` **In progress** · Show dashboard data loading.
+- [x] `REQ-8.02` Show dashboard data loading.
 - [ ] `REQ-8.03` **In progress** · Show table data loading.
 - [ ] `REQ-8.04` **In progress** · Show form submission state.
 - [ ] `REQ-8.05` **In progress** · Show image upload progress or loading.
@@ -731,14 +737,14 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### Challenge 3. Advanced MongoDB dashboard aggregation pipelines
 
-- [ ] `REQ-9.09` Aggregate total actual collected waste by category.
-- [ ] `REQ-9.10` Aggregate total recyclable and non-recyclable quantities.
-- [ ] `REQ-9.11` Generate monthly waste collection statistics.
-- [ ] `REQ-9.12` Calculate monthly revenue from verified payments.
-- [ ] `REQ-9.13` Generate area-wise collection statistics.
-- [ ] `REQ-9.14` Generate recycling center performance statistics.
-- [ ] `REQ-9.15` **In progress** · Generate request status distribution.
-- [ ] `REQ-9.16` **In progress** · Use actual database records for every statistic. Respect dashboard scope.
+- [x] `REQ-9.09` Aggregate total actual collected waste by category.
+- [x] `REQ-9.10` Aggregate total recyclable and non-recyclable quantities.
+- [x] `REQ-9.11` Generate monthly waste collection statistics.
+- [x] `REQ-9.12` Calculate monthly revenue from verified payments.
+- [x] `REQ-9.13` Generate area-wise collection statistics.
+- [x] `REQ-9.14` Generate recycling center performance statistics.
+- [x] `REQ-9.15` Generate request status distribution.
+- [x] `REQ-9.16` Use actual database records for every statistic. Respect dashboard scope.
 
 ### Challenge 4. Payment and processing validation
 
@@ -780,7 +786,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [x] `REQ-10.15` Choose one payment gateway, SSLCommerz or Stripe.
 - [ ] `REQ-10.16` Use Google Gemini API or another suitable AI API.
 - [ ] `REQ-10.17` **In progress** · Use Cloudinary for image uploads.
-- [ ] `REQ-10.18` Use Recharts for charts.
+- [x] `REQ-10.18` Use Recharts for charts.
 - [x] `REQ-10.19` Use Git for source control.
 - [x] `REQ-10.20` Use GitHub for repository management.
 
@@ -811,8 +817,8 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [ ] `REQ-11.12` **In progress** · Provide a responsive sidebar.
 - [ ] `REQ-11.13` **In progress** · Maintain a consistent color theme.
 - [ ] `REQ-11.14` **In progress** · Use the full available dashboard content width.
-- [ ] `REQ-11.15` **In progress** · Show summary cards.
-- [ ] `REQ-11.16` Show charts and graphs.
+- [x] `REQ-11.15` Show summary cards.
+- [x] `REQ-11.16` Show charts and graphs.
 - [ ] `REQ-11.17` **In progress** · Include paginated tables.
 - [ ] `REQ-11.18` **In progress** · Provide search and filter controls.
 - [ ] `REQ-11.19` **In progress** · Include a user profile section.

@@ -163,23 +163,25 @@ Completion rechecks all saved weights, processing markers and payment. A transac
 
 ## 7. Reporting without double counting
 
-First filter by role. Admin sees platform records, Operator sees current assignments, Customer sees own records. Use a consistent reporting time zone and group by year and month together.
+The dashboard service filters requests by the authenticated role before aggregation. Customers see their own requests and payments. Operators see their current assignments, including completed pickups. New assignments are approved pickups awaiting a schedule. Admins see the entire platform, including inactive accounts in role counts. No materialized totals or new collections are required.
+
+Cards and distributions cover all time. The year selector affects only monthly charts and figures. Group events by calendar year and month in Asia/Dhaka. Use the latest year with activity initially. Months without events display zero. Keep weight in grams and money in BDT minor units until display. Group by stable IDs so renamed categories and areas retain their history.
 
 | Required report | Counting rule |
 |---|---|
 | Collected waste by category | Expand collected items and sum actual grams by categoryId. |
 | Recyclable vs non-recyclable | Sum the two weight fields only on processed items. |
 | Monthly collections | Count requests once by collectedAt. Sum actual weight across their items. Chart submissions separately by createdAt. |
-| Monthly revenue | Sum verified PAID payment amounts once by paidAt and currency. |
+| Monthly revenue | Use the paidAt date on a verified BDT receipt with transaction and validation IDs. Match the paid or completed pickup, owner, current attempt, currency and final fee. Exclude failed attempts. |
 | Area totals | Group by pickup areaId. Count distinct requests and sum actual weights. |
-| Center performance | Group processed items by selected centerId. Show unassigned items separately. |
+| Center performance | Count each pickup once per centerId. Sum the two processed weights only when they balance with actual weight. Group items without a selected center separately. A pickup can contribute to several centers. |
 | Request status distribution | Group whole requests by requestStatus before expanding items. |
 
 ## 8. Questions for the relevant implementation steps
 
 - How should a confirmed zero fee be settled without marking a payment as verified?
 - Admins maintain recycling centers at /admin/centers. Operators can omit the center for a material.
-- Should a reassigned scheduled pickup retain its time slot? What counts as a new assignment?
+- A reassigned scheduled pickup retains its time slot. Reports follow the current Operator.
 - How will live merchant approval and reconciliation be handled before production? The test environment uses BDT, Dhaka time and SSLCommerz.
 
 ## 9. Acceptance checks to keep

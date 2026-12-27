@@ -13,7 +13,8 @@ import sendResponse from "../../utils/sendResponse.js";
 import { authenticate, allowRoles, principal } from "../../middlewares/authorize.js";
 import { userRoles, type Auth } from "../auth/auth.js";
 import { phoneSchema } from "../auth/auth.validation.js";
-import { dashboard, listRequests, requestDetails } from "../requests/request.read.js";
+import { dashboard } from "../reports/dashboard.service.js";
+import { listRequests, requestDetails } from "../requests/request.read.js";
 import { authDatabase, unauthenticated } from "./access.service.js";
 
 import { operatorRoutes } from "../operators/operator.route.js";

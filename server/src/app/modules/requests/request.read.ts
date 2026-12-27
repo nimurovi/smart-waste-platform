@@ -1,5 +1,5 @@
 import { verifiedPickup } from "./recycling.service.js";
-import { Payment } from "../payments/payment.model.js";
+
 import { collectionAction } from "./collection.service.js";
 import { Types } from "mongoose";
 import { z } from "zod";
@@ -220,33 +220,6 @@ export async function requestDetails(
       ...item,
       photoUrl: privatePhoto(wasteImage),
     })),
-  };
-}
-
-export async function dashboard(actor: Principal) {
-  const scope = requestScope(actor);
-  const [counts, recent, operatorCount, paid] = await Promise.all([
-    requestView.aggregate<{ _id: string; count: number }>([
-      { $match: scope },
-      { $group: { _id: "$requestStatus", count: { $sum: 1 } } },
-    ]),
-    requestView.find(scope, listFields).sort({ createdAt: -1, _id: -1 }).limit(5).lean(),
-    actor.role === "ADMIN"
-      ? authDatabase().collection("user").countDocuments({ role: "OPERATOR" })
-      : undefined,
-    actor.role === "CUSTOMER"
-      ? Payment.aggregate<{ total: number }>([
-          { $match: { customerId: actor.id, status: "PAID", currency: "BDT" } },
-          { $group: { _id: null, total: { $sum: "$amountMinor" } } },
-        ])
-      : undefined,
-  ]);
-  return {
-    total: counts.reduce((sum, row) => sum + row.count, 0),
-    counts: Object.fromEntries(counts.map((row) => [row._id, row.count])),
-    recent,
-    ...(paid ? { totalPaidMinor: paid[0]?.total ?? 0 } : {}),
-    ...(operatorCount !== undefined ? { operatorCount } : {}),
   };
 }
 
