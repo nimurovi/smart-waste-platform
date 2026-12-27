@@ -1,14 +1,14 @@
 # Smart Waste Collection & Recycling Platform
 
-**27 December 2026 · Step 32 · Public footer verified on Windows**
+**28 December 2026 · Step 33 · Public homepage reviewed in isolation**
 
 [Repository](https://github.com/nimurovi/smart-waste-platform) · [Master checklist](./REQUIREMENTS.md) · [Database design](./DATABASE_DESIGN.md) · [EcoBot evidence](./STEP_30.md)
 
 ## Where to resume
 
-Step 31.12 is complete. The owner's Windows output confirms that local main and GitHub main both point to [1907681](https://github.com/nimurovi/smart-waste-platform/commit/1907681746b98f108879a1736298ed1ec61db76d). The working tree was clean after the push. Step 32 starts from that commit. The owner applied the 17 files and confirmed the footer walkthrough on Windows. Verify the Step 32 commit against GitHub after pushing.
+The owner confirmed a clean Windows working tree on main. Local HEAD and GitHub main both matched the [Step 32 commit](https://github.com/nimurovi/smart-waste-platform/commit/ac3444cede486abcd21fede5e39ae12228408852) at `ac3444cede486abcd21fede5e39ae12228408852`. Step 32 ended with 404 verified checkpoints. Step 33 builds on that commit.
 
-**404 of 508 checks verified through Step 32 · 104 open (79.53% verified).** These figures measure coverage of the checklist. The checklist also contains 345 proposed scenarios. The original counts in older step notes are historical.
+**429 of 508 checks verified on the review copy or in earlier steps · 79 open (84.45%).** The 345 proposed scenarios remain a separate test plan. The new review covers 25 more checkpoints. Windows verification, commit and GitHub synchronization for Step 33 are pending. See the [homepage evidence and Windows checklist](./STEP_33.md).
 
 ## Progress by section
 
@@ -17,7 +17,7 @@ Step 31.12 is complete. The owner's Windows output confirms that local main and 
 | 1 · Project overview | 2 | 11 | 13 |
 | 2 · Layout and page structure | 30 | 0 | 30 |
 | 3 · Authentication system | 27 | 5 | 32 |
-| 4 · Public website | 15 | 33 | 48 |
+| 4 · Public website | 40 | 8 | 48 |
 | 5.1 · Customer Dashboard | 77 | 0 | 77 |
 | 5.2 · Operator Dashboard | 58 | 1 | 59 |
 | 5.3 · Admin Dashboard | 74 | 0 | 74 |
@@ -27,7 +27,11 @@ Step 31.12 is complete. The owner's Windows output confirms that local main and 
 | 9 · Challenge requirements | 14 | 6 | 20 |
 | 10 · Technology stack | 18 | 2 | 20 |
 | 11 · UI design requirements | 3 | 21 | 24 |
-| **Total** | **404** | **104** | **508** |
+| **Total** | **429** | **79** | **508** |
+
+## Step 33 · Seven-section homepage
+
+The homepage retains the shared navigation, hero actions and footer. It adds active category cards, six benefits, five illustrated stages, recycling guidance, a local preparation checklist and eight common questions. [Step 33 evidence](./STEP_33.md) covers REQ-4.01–4.28, including regression checks for the three previously verified hero actions. The catalog test used the existing Express route and a temporary MongoDB database. Role checks used simulated sessions. The separate Services requirements and site-wide review remain open.
 
 ## Step 32 · Shared public footer
 
@@ -82,6 +86,7 @@ The navigation source is in `client/src/lib/public-navigation.ts` and `client/sr
 | 30 | EcoBot chat and server integration. Fixes cover recycling steps, booking versus tracking, and counted household tips. The Customer page is `/dashboard/assistant`. |
 | 31 | Public navigation, role-based account menus, About Us and Services. |
 | 32 | Shared footer, linked category cards, public contact links and two policy pages. |
+| 33 | Seven-section homepage. Review copy passed. Windows checks pending. |
 
 ## Remaining verification
 
@@ -91,9 +96,9 @@ Other open verification includes live Cloudinary uploads, Customer profile image
 
 ## Continuing from another account
 
-Attach the current progress file, requirements, Step 32 record and design proposal, or the combined handoff. Provide the latest project source separately if needed. Exclude secrets and personal records.
+Attach the current progress file, requirements, Step 33 record and design proposal, or the combined handoff. Provide the latest project source separately if needed. Exclude secrets and personal records.
 
-> Continue Smart Waste on Windows at Step 32. Windows footer checks passed. Compare local and remote Git history before resuming. Work in simple English, one step at a time, with separate PowerShell commands and full contents of each changed file. Preserve the modular Express and Next.js structure. Never request credentials, environment files or tokens. Do not repeat Admin setup. Wait for my result between steps.
+> Continue Smart Waste on Windows at Step 33. The homepage passed review-copy checks. Confirm the last completed Windows step before continuing. Compare local and remote Git history before resuming. Work in simple English, one step at a time, with separate PowerShell commands and full contents of each changed file. Preserve the modular Express and Next.js structure. Never request credentials, environment files or tokens. Do not repeat Admin setup. Wait for my result between steps.
 
 ## Windows development
 

@@ -33,6 +33,10 @@ The checklist preserves the original requirement IDs. A repeated workflow check 
 | [11 · UI design requirements](#req-11) | 24 |
 | **Total** | **508** |
 
+## Step 33 · Public homepage · 28 December 2026
+
+[Homepage evidence](./STEP_33.md) covers REQ-4.01–4.28. The review adds 25 verified checkpoints and rechecks the three existing hero actions. This brings the total to **429 of 508 (84.45%)** with 79 open. The Windows walkthrough and Step 33 Git checks are pending. The pinned Step 32 baseline is `ac3444c`. REQ-4.29–4.36 remain open.
+
 ## Step 32 · Public footer · 27 December 2026
 
 [Footer test record](./STEP_32.md) covers REQ-2.20 through REQ-2.30. Step 32 brings the total to **404 of 508 checks verified (79.53%)** with 104 open. All 30 Section 2 checks have evidence. The Windows build passed and the owner confirmed the browser walkthrough. The baseline for this change was Step 31.12 at `1907681`.
@@ -228,37 +232,37 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ## 4  Public website
 
-- [ ] `REQ-4.01` Explain platform services.
-- [ ] `REQ-4.02` Explain the waste collection process.
-- [ ] `REQ-4.03` Explain environmental benefits.
-- [ ] `REQ-4.04` Make all public content accessible without login.
+- [x] `REQ-4.01` Explain platform services.
+- [x] `REQ-4.02` Explain the waste collection process.
+- [x] `REQ-4.03` Explain environmental benefits.
+- [x] `REQ-4.04` Make all public content accessible without login.
 
 ### 4.1 Home page
 
-- [ ] `REQ-4.05` Create an attractive homepage.
-- [ ] `REQ-4.06` Write an engaging hero heading.
-- [ ] `REQ-4.07` Include a short hero description.
-- [ ] `REQ-4.08` Show a relevant waste management banner image.
+- [x] `REQ-4.05` Create an attractive homepage.
+- [x] `REQ-4.06` Write an engaging hero heading.
+- [x] `REQ-4.07` Include a short hero description.
+- [x] `REQ-4.08` Show a relevant waste management banner image.
 - [x] `REQ-4.09` Provide a Request Waste Pickup button.
 - [x] `REQ-4.10` Direct guests requesting pickup to Login or Register.
 - [x] `REQ-4.11` Direct authenticated Customers to /dashboard/request-pickup.
-- [ ] `REQ-4.12` Link Explore Services to /services.
-- [ ] `REQ-4.13` Load dynamic homepage categories from MongoDB through the backend.
-- [ ] `REQ-4.14` Display only active categories.
-- [ ] `REQ-4.15` Show each category image.
-- [ ] `REQ-4.16` Show its name.
-- [ ] `REQ-4.17` Show a short description.
-- [ ] `REQ-4.18` Provide Learn More for each category.
-- [ ] `REQ-4.19` Explain platform benefits in Why Choose Us.
-- [ ] `REQ-4.20` Illustrate How It Works with simple graphics.
-- [ ] `REQ-4.21` Show step 1, Customer submits a request.
-- [ ] `REQ-4.22` Show step 2, Admin approves.
-- [ ] `REQ-4.23` Show step 3, Operator collects waste.
-- [ ] `REQ-4.24` Show step 4, Customer pays the collection fee.
-- [ ] `REQ-4.25` Show step 5, waste is sorted and recycled.
-- [ ] `REQ-4.26` Include a Recycling Awareness section with environmental education.
-- [ ] `REQ-4.27` Add one original, relevant homepage section.
-- [ ] `REQ-4.28` Add a second original, relevant homepage section. There are seven home sections in total.
+- [x] `REQ-4.12` Link Explore Services to /services.
+- [x] `REQ-4.13` Load dynamic homepage categories from MongoDB through the backend.
+- [x] `REQ-4.14` Display only active categories.
+- [x] `REQ-4.15` Show each category image.
+- [x] `REQ-4.16` Show its name.
+- [x] `REQ-4.17` Show a short description.
+- [x] `REQ-4.18` Provide Learn More for each category.
+- [x] `REQ-4.19` Explain platform benefits in Why Choose Us.
+- [x] `REQ-4.20` Illustrate How It Works with simple graphics.
+- [x] `REQ-4.21` Show step 1, Customer submits a request.
+- [x] `REQ-4.22` Show step 2, Admin approves.
+- [x] `REQ-4.23` Show step 3, Operator collects waste.
+- [x] `REQ-4.24` Show step 4, Customer pays the collection fee.
+- [x] `REQ-4.25` Show step 5, waste is sorted and recycled.
+- [x] `REQ-4.26` Include a Recycling Awareness section with environmental education.
+- [x] `REQ-4.27` Add one original, relevant homepage section.
+- [x] `REQ-4.28` Add a second original, relevant homepage section. There are seven home sections in total.
 
 ### 4.2 Our Services
 
