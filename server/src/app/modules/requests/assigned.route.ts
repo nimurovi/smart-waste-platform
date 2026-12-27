@@ -1,3 +1,6 @@
+import uploadImage from "../../middlewares/uploadImage.js";
+import { collectionInput } from "./collection.validation.js";
+import { updateCollection } from "./collection.service.js";
 import { Router } from "express";
 import { allowRoles, principal } from "../../middlewares/authorize.js";
 import sendResponse from "../../utils/sendResponse.js";
@@ -19,4 +22,10 @@ assignedRoutes.get("/:id", async (req, res) => {
 assignedRoutes.patch("/:id/schedule", async (req, res) => {
   const data = await schedulePickup(principal(res), req.params.id, scheduleSchema.parse(req.body));
   sendResponse(res, { statusCode: 200, message: "Pickup scheduled", data });
+});
+
+assignedRoutes.patch("/:id/collection", uploadImage(), async (req, res) => {
+  const input = collectionInput(req.body, !!req.is("multipart/form-data"));
+  const data = await updateCollection(principal(res), String(req.params.id), input, req.file);
+  sendResponse(res, { statusCode: 200, message: "Collection updated", data });
 });

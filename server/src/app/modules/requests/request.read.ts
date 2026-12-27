@@ -1,3 +1,4 @@
+import { collectionAction } from "./collection.service.js";
 import { Types } from "mongoose";
 import { z } from "zod";
 import { authDatabase, type Principal } from "../access/access.service.js";
@@ -125,7 +126,9 @@ export async function requestDetails(actor: Principal, id: string) {
       {
         ...listFields,
         ...(actor.role === "ADMIN" ? { decisionVersion: 1, "customerSnapshot.email": 1 } : {}),
-        ...(actor.role === "OPERATOR" ? { decisionVersion: 1, "pickup.preferredSlot": 1 } : {}),
+        ...(actor.role === "OPERATOR"
+          ? { decisionVersion: 1, "pickup.preferredSlot": 1, "items.categoryId": 1 }
+          : {}),
         rejectionReason: 1,
         "pickup.address": 1,
         "pickup.cityOrDistrict": 1,
@@ -137,6 +140,7 @@ export async function requestDetails(actor: Principal, id: string) {
         "items.categoryName": 1,
         "items.estimatedGrams": 1,
         "items.actualGrams": 1,
+        "items.finalLineMinor": 1,
         "items.savedUnitPriceMinor": 1,
         "items.estimatedLineMinor": 1,
         "items.note": 1,
@@ -150,6 +154,8 @@ export async function requestDetails(actor: Principal, id: string) {
         "history.at": 1,
         "history.to": 1,
         collectionNotes: 1,
+        collectionProof: 1,
+        feeConfirmedAt: 1,
         collectionStartedAt: 1,
         collectedAt: 1,
         operatorId: 1,
@@ -158,7 +164,7 @@ export async function requestDetails(actor: Principal, id: string) {
     )
     .lean();
   if (!record) throw missing();
-  const { operatorId, items, decisionVersion, ...rest } = record;
+  const { operatorId, items, decisionVersion, collectionProof, ...rest } = record;
   const operator =
     operatorId && /^[a-f0-9]{24}$/i.test(operatorId)
       ? await authDatabase()
@@ -168,8 +174,11 @@ export async function requestDetails(actor: Principal, id: string) {
             { projection: { _id: 0, name: 1, phone: 1 } },
           )
       : null;
+  const action = actor.role === "OPERATOR" ? collectionAction(record) : undefined;
   return {
     ...rest,
+    ...(action ? { collectionOptions: { action, version: decisionVersion ?? 0 } } : {}),
+    proofUrl: privatePhoto(collectionProof),
     operator,
     ...(actor.role === "ADMIN"
       ? {
@@ -192,14 +201,7 @@ export async function requestDetails(actor: Principal, id: string) {
       !record.collectedAt,
     items: items?.map(({ wasteImage, ...item }) => ({
       ...item,
-      photoUrl:
-        wasteImage?.publicId && wasteImage.format
-          ? cloudinary.utils.private_download_url(wasteImage.publicId, wasteImage.format, {
-              type: "authenticated",
-              attachment: false,
-              expires_at: Math.floor(Date.now() / 1000) + 300,
-            })
-          : undefined,
+      photoUrl: privatePhoto(wasteImage),
     })),
   };
 }
@@ -222,4 +224,15 @@ export async function dashboard(actor: Principal) {
     recent,
     ...(operatorCount !== undefined ? { operatorCount } : {}),
   };
+}
+
+function privatePhoto(
+  photo?: { publicId?: string | null | undefined; format?: string | null | undefined } | null,
+) {
+  if (photo?.publicId && photo.format)
+    return cloudinary.utils.private_download_url(photo.publicId, photo.format, {
+      type: "authenticated",
+      attachment: false,
+      expires_at: Math.floor(Date.now() / 1000) + 300,
+    });
 }

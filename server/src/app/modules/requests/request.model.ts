@@ -12,7 +12,8 @@ const item = new Schema(
     estimatedLineMinor: Number,
     note: String,
     wasteImage: { publicId: String, format: String },
-    actualGrams: Number,
+    actualGrams: { type: Number, min: 0 },
+    finalLineMinor: { type: Number, min: 0 },
     processingStatus: { type: String, enum: ["PENDING", "PROCESSED"], default: "PENDING" },
     processing: {
       recyclableGrams: Number,
@@ -58,6 +59,11 @@ const request = new Schema(
     rejectionReason: String,
     collectionStartedAt: Date,
     collectedAt: Date,
+    collectionStartedBy: String,
+    collectedBy: String,
+    feeConfirmedBy: String,
+    feeConfirmedAt: Date,
+    collectionProof: { publicId: String, format: String },
     collectionNotes: String,
     cancelledAt: Date,
     requestStatus: {

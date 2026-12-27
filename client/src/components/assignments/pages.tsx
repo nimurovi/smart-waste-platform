@@ -1,3 +1,4 @@
+import { CollectionForm, type CollectionOptions } from "./collection-form";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
@@ -17,6 +18,7 @@ export type AssignmentPage = "list" | Promise<{ id: string }>;
 type Query = Record<string, string | string[] | undefined>;
 type Assigned = Details & {
   customerSnapshot?: { name: string; phone?: string };
+  collectionOptions?: CollectionOptions;
   scheduleOptions?: ScheduleOptions;
   createdAt: string;
 };
@@ -111,13 +113,20 @@ export async function Assignments({
           <div className="assignment-confirmed" role="status">
             <CalendarDays size={24} />
             <div>
-              <h2>Pickup scheduled</h2>
+              <h2>{data.collectionStartedAt ? "Collection in progress" : "Pickup scheduled"}</h2>
               <p>
                 {pickup?.confirmedDate} · {pickup?.confirmedSlot} (Dhaka time)
               </p>
             </div>
           </div>
         )
+      )}
+      {data.collectionOptions && (
+        <CollectionForm
+          key={id + "-" + data.collectionOptions.version}
+          data={data}
+          options={data.collectionOptions}
+        />
       )}
       <RequestDetails data={data} operatorView />
     </div>

@@ -17,12 +17,17 @@ export type Details = {
   estimatedFeeMinor?: number;
   finalFeeMinor?: number;
   collectionNotes?: string;
+  collectionStartedAt?: string;
+  collectedAt?: string;
+  feeConfirmedAt?: string;
+  proofUrl?: string;
   operator?: { name: string; phone?: string };
   canCancel: boolean;
   history?: { event: string; at: string; to: string }[];
   pickup?: Partial<Estimate["pickup"]> & { confirmedDate?: string; confirmedSlot?: string };
   items?: (Partial<Estimate["items"][number]> & {
     actualGrams?: number;
+    finalLineMinor?: number;
     photoUrl?: string;
     processingStatus?: string;
     processing?: { recyclableGrams: number; nonRecyclableGrams: number };
@@ -132,7 +137,12 @@ export function RequestDetails({
                 {item.savedUnitPriceMinor != null &&
                   "× " + price(item.savedUnitPriceMinor) + " / kg"}
               </p>
-              {item.actualGrams != null && <p>Collected · {kg(item.actualGrams)}</p>}
+              {item.actualGrams != null && (
+                <p>
+                  Collected · {kg(item.actualGrams)}
+                  {item.finalLineMinor != null && " · " + amount(item.finalLineMinor)}
+                </p>
+              )}
               {item.note && <p>{item.note}</p>}
               {item.photoUrl && (
                 <a className="catalog-link" href={item.photoUrl} target="_blank" rel="noreferrer">
@@ -148,18 +158,27 @@ export function RequestDetails({
                 !closed && <p>Recycling summary pending</p>
               )}
             </div>
-            <strong>{amount(item.estimatedLineMinor)}</strong>
+            <strong>
+              {item.actualGrams != null && "Est. "}
+              {amount(item.estimatedLineMinor)}
+            </strong>
           </div>
         ))}
         <div className="pickup-total">
           Estimated fee <strong>{amount(data.estimatedFeeMinor)}</strong>
         </div>
         <div className="pickup-line">
-          Final fee{" "}
+          {data.requestStatus === "COLLECTED" ? "Calculated fee" : "Final fee"}{" "}
           <strong>
             {closed && data.finalFeeMinor == null ? "Not applicable" : amount(data.finalFeeMinor)}
           </strong>
         </div>
+        {data.requestStatus === "COLLECTED" && (
+          <p>The Operator will confirm the calculated fee before payment.</p>
+        )}
+        {data.feeConfirmedAt && (
+          <p>Fee confirmed · {date.format(new Date(data.feeConfirmedAt))} (Dhaka)</p>
+        )}
         <div className="pickup-line">
           Payment <span className="pickup-badge">{status(data.paymentStatus ?? "UNKNOWN")}</span>
         </div>
@@ -191,6 +210,25 @@ export function RequestDetails({
             {operator?.name || "Unassigned"} {operator?.phone}
           </p>
           {pickup?.instructions && <p>Instructions · {pickup.instructions}</p>}
+          {data.collectionStartedAt && (
+            <p>
+              <strong>Collection started</strong>
+              <br />
+              {date.format(new Date(data.collectionStartedAt))} (Dhaka)
+            </p>
+          )}
+          {data.collectedAt && (
+            <p>
+              <strong>Collected</strong>
+              <br />
+              {date.format(new Date(data.collectedAt))} (Dhaka)
+            </p>
+          )}
+          {data.proofUrl && (
+            <a className="catalog-link" href={data.proofUrl} target="_blank" rel="noreferrer">
+              View collection proof
+            </a>
+          )}
           {data.collectionNotes && <p>Collection notes · {data.collectionNotes}</p>}
         </section>
         <section className="panel">

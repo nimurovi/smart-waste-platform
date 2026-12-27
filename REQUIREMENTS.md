@@ -33,6 +33,12 @@ The checklist preserves the original requirement IDs. A repeated workflow check 
 | [11 · UI design requirements](#req-11) | 24 |
 | **Total** | **508** |
 
+## Step 26 review · 26 December 2026
+
+The [collection and fee test record](./STEP_26.md) covers the start boundary, item weights, fee calculation, confirmation and Customer alerts. The local suite and browser walkthrough verify 23 further requirements. Three proof-image checks remain in progress until live Cloudinary verification. Step 26 has yet to be applied on Windows or pushed.
+
+The owner confirmed Step 25 at `def43fffadd4bb0f218faa812b5a315f319d738b` on local main and GitHub. The Windows server run had 150 passes and two skips. Client lint and build passed. Windows manual verification is unconfirmed. Earlier review entries reflect the date each package was prepared.
+
 ## Step 25 review · 26 December 2026
 
 See [Operator assignments and scheduling](./STEP_25.md) for the local server, browser and build results. The update verifies 26 additional checkpoints. Collection entry, fee confirmation and reporting charts remain open. Step 25 still needs installation and verification on Windows and a Git commit.
@@ -79,7 +85,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - Keep the Next.js client and the modular Express server in one repository. Use TypeScript on both sides. The current server mounts business routes at `/api/v1`. Run the projects from their own directories.
 - Preserve exactly three roles. Keep collection, payment and per-category processing statuses separate.
 - Choose a single payment provider and a suitable AI provider before their respective integrations. Previous suggestions are provisional.
-- Step 22 stores accepted examples with each category and lets Admins maintain recycling centers. Step 23 uses collectionStartedAt for the collection-start boundary. Zero actual weights and payment retry handling remain open. A cancelled checkout must keep the collection request active and eligible for retry.
+- Step 22 stores accepted examples with each category and lets Admins maintain recycling centers. Step 23 uses collectionStartedAt for the collection-start boundary. Step 26 accepts zero for an individual material if the total is positive. Zero-fee settlement and payment retries remain open. A cancelled checkout must keep the collection request active and eligible for retry.
 - For the next database design step, use the saved unit-price rules in Sections 5.1 and 5.2 and the transition rules in Section 6.
 
 ## Requirements
@@ -275,7 +281,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [x] `REQ-5.1.15` Offer an optional description for each category.
 - [x] `REQ-5.1.16` Offer an optional waste image for each category.
 - [x] `REQ-5.1.17` Use estimates only for initial pricing and planning.
-- [ ] `REQ-5.1.18` **In progress** · Keep estimated and actual weight separate. Operator records actual weight after collection.
+- [x] `REQ-5.1.18` Keep estimated and actual weight separate. Operator records actual weight after collection.
 - [x] `REQ-5.1.19` Step 3. Collect pickup address.
 - [x] `REQ-5.1.20` Collect city or area.
 - [x] `REQ-5.1.21` Require an active Admin-managed service area.
@@ -313,15 +319,15 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [x] `REQ-5.1.50` Show request number.
 - [x] `REQ-5.1.51` Show categories.
 - [x] `REQ-5.1.52` Show estimated weight.
-- [ ] `REQ-5.1.53` **In progress** · Show actual collected weight when recorded.
+- [x] `REQ-5.1.53` Show actual collected weight when recorded.
 - [x] `REQ-5.1.54` Show pickup address.
 - [x] `REQ-5.1.55` Show scheduled pickup date.
 - [x] `REQ-5.1.56` Show assigned Operator information.
 - [x] `REQ-5.1.57` Show estimated fee.
-- [ ] `REQ-5.1.58` **In progress** · Show final fee when available.
+- [x] `REQ-5.1.58` Show final fee when available.
 - [x] `REQ-5.1.59` Show payment status.
 - [x] `REQ-5.1.60` Show collection status.
-- [ ] `REQ-5.1.61` **In progress** · Show collection notes.
+- [x] `REQ-5.1.61` Show collection notes.
 - [ ] `REQ-5.1.62` **In progress** · Show recycling summary.
 - [x] `REQ-5.1.63` Show a simple status timeline.
 - [x] `REQ-5.1.64` Enforce ownership on request access.
@@ -388,23 +394,23 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [x] `REQ-5.2.28` Select a confirmed pickup time slot.
 - [x] `REQ-5.2.29` Save confirmed schedule separately from Customer preference.
 - [x] `REQ-5.2.30` Set request status to SCHEDULED on confirmation.
-- [ ] `REQ-5.2.31` Step 3. After collection record actual kg for every selected category.
-- [ ] `REQ-5.2.32` Allow an optional collection proof image.
-- [ ] `REQ-5.2.33` Allow optional collection notes.
-- [ ] `REQ-5.2.34` Save collection date.
-- [ ] `REQ-5.2.35` On successful submission set request status to COLLECTED.
+- [x] `REQ-5.2.31` Step 3. After collection record actual kg for every selected category.
+- [ ] `REQ-5.2.32` **In progress** · Allow an optional collection proof image.
+- [x] `REQ-5.2.33` Allow optional collection notes.
+- [x] `REQ-5.2.34` Save collection date.
+- [x] `REQ-5.2.35` On successful submission set request status to COLLECTED.
 
 ### D. Final fee
 
-- [ ] `REQ-5.2.36` Calculate the final fee on the backend.
-- [ ] `REQ-5.2.37` Use actual collected weight by category.
-- [ ] `REQ-5.2.38` Use each category's saved unit price from request submission.
-- [ ] `REQ-5.2.39` Final fee = sum over categories of (actual weight in kg × saved price per kg).
-- [ ] `REQ-5.2.40` Save the final amount in the collection request.
-- [ ] `REQ-5.2.41` Show the final amount to the corresponding Customer.
-- [ ] `REQ-5.2.42` Once the calculated amount is confirmed, set request status to AWAITING_PAYMENT.
-- [ ] `REQ-5.2.43` Forbid Operator changes to saved unit prices.
-- [ ] `REQ-5.2.44` Forbid arbitrary final amount entry by Operators.
+- [x] `REQ-5.2.36` Calculate the final fee on the backend.
+- [x] `REQ-5.2.37` Use actual collected weight by category.
+- [x] `REQ-5.2.38` Use each category's saved unit price from request submission.
+- [x] `REQ-5.2.39` Final fee = sum over categories of (actual weight in kg × saved price per kg).
+- [x] `REQ-5.2.40` Save the final amount in the collection request.
+- [x] `REQ-5.2.41` Show the final amount to the corresponding Customer.
+- [x] `REQ-5.2.42` Once the calculated amount is confirmed, set request status to AWAITING_PAYMENT.
+- [x] `REQ-5.2.43` Forbid Operator changes to saved unit prices.
+- [x] `REQ-5.2.44` Forbid arbitrary final amount entry by Operators.
 
 ### E. Waste sorting and recycling
 
@@ -540,12 +546,12 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [x] `REQ-6.10` Step 3. Assigned Operator sees request and confirms date and time.
 - [x] `REQ-6.11` Save confirmed schedule and set SCHEDULED.
 - [x] `REQ-6.12` Notify Customer of pickup schedule.
-- [ ] `REQ-6.13` Step 4. Operator collects waste and records actual weights by category.
-- [ ] `REQ-6.14` Save optional collection proof and notes.
-- [ ] `REQ-6.15` Save actual quantities and set COLLECTED.
-- [ ] `REQ-6.16` Step 5. Backend reads actual quantities and saved prices.
-- [ ] `REQ-6.17` Calculate and save final fee using the formula in REQ-5.2.39.
-- [ ] `REQ-6.18` Set AWAITING_PAYMENT when confirmed and notify Customer.
+- [x] `REQ-6.13` Step 4. Operator collects waste and records actual weights by category.
+- [ ] `REQ-6.14` **In progress** · Save optional collection proof and notes.
+- [x] `REQ-6.15` Save actual quantities and set COLLECTED.
+- [x] `REQ-6.16` Step 5. Backend reads actual quantities and saved prices.
+- [x] `REQ-6.17` Calculate and save final fee using the formula in REQ-5.2.39.
+- [x] `REQ-6.18` Set AWAITING_PAYMENT when confirmed and notify Customer.
 - [ ] `REQ-6.19` Step 6. Customer sees final fee and selects Pay Now.
 - [ ] `REQ-6.20` Express creates payment session and directs Customer to gateway.
 - [ ] `REQ-6.21` Handle gateway response, verify with gateway and save transaction.
@@ -669,7 +675,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [ ] `REQ-8.18` Support optional Customer profile image.
 - [ ] `REQ-8.19` **In progress** · Support optional Operator profile image.
 - [ ] `REQ-8.20` **In progress** · Support optional waste images.
-- [ ] `REQ-8.21` Support optional collection proof images.
+- [ ] `REQ-8.21` **In progress** · Support optional collection proof images.
 - [ ] `REQ-8.22` **In progress** · Validate image file type.
 - [ ] `REQ-8.23` **In progress** · Validate image file size.
 
@@ -727,7 +733,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [ ] `REQ-9.17` Prevent duplicate successful payments.
 - [ ] `REQ-9.18` Prevent duplicate transaction processing.
 - [ ] `REQ-9.19` Verify transaction details with payment gateway.
-- [ ] `REQ-9.20` Validate actual collected quantities.
+- [x] `REQ-9.20` Validate actual collected quantities.
 
 <a id="req-10"></a>
 

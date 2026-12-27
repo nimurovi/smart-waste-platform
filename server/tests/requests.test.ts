@@ -987,3 +987,338 @@ test("Notification failure rolls back schedule, history and decision version", a
   assert.equal(view.pickup.confirmedDate, undefined);
   assert.equal(view.history.length, 2);
 });
+
+// Step 26 uses scheduled pickups from the normal Customer and Admin APIs.
+const collect = (id: string, body: object, token = staff) =>
+  api(assignments + "/" + id + "/collection", "PATCH", body, token);
+const start = { action: "start", version: 2 };
+const confirmFee = { action: "confirm", version: 4 };
+const weights = (first = "1.505", second = "2.005") => ({
+  action: "record",
+  version: 3,
+  items: [
+    { categoryId: glass, actualKg: second },
+    { categoryId: paper, actualKg: first },
+  ],
+});
+const withProof = (
+  body: object = weights(),
+  bytes: Uint8Array<ArrayBuffer> = new Uint8Array(png),
+) => {
+  const data = new FormData();
+  data.append("payload", JSON.stringify(body));
+  data.append("image", new Blob([bytes], { type: "image/png" }), "proof.png");
+  return data;
+};
+async function scheduledPickup() {
+  const { id } = await approvedPickup();
+  await ok(scheduleAs(id));
+  return String(id);
+}
+async function startedPickup() {
+  const id = await scheduledPickup();
+  await ok(collect(id, start));
+  return id;
+}
+const customerView = (id: string) => ok(api(root + "/" + id));
+const stored = (id: string) => records().findOne({ _id: oid(id) });
+const alertCount = (id: string, action: string) =>
+  notifications().countDocuments({ requestId: oid(id), eventKey: id + ":collection-" + action });
+
+test("Collection commands require a signed-in assigned Operator at every stage", async () => {
+  const id = await scheduledPickup();
+  const other = await newOperator();
+  for (const body of [start, weights(), confirmFee]) {
+    for (const token of ["", customer, admin, other.token]) {
+      const response = await collect(id, body, token);
+      assert.equal(response.status, !token ? 401 : token === other.token ? 404 : 403);
+    }
+    assert.equal((await customerView(id)).collectionOptions, undefined);
+    assert.equal((await ok(getAs(queue + "/" + id))).collectionOptions, undefined);
+    await ok(collect(id, body));
+  }
+  assert.equal((await collect("bad", start)).status, 404);
+  assert.equal((await collect(newId(), start)).status, 404);
+});
+test("Start requires an unpaid scheduled pickup and current assignment version", async () => {
+  const { id } = await approvedPickup();
+  assert.equal((await collect(id, { ...start, version: 1 })).status, 409);
+  await ok(scheduleAs(id));
+  assert.equal((await collect(id, { ...weights(), version: 2 })).status, 409);
+  assert.equal((await collect(id, { ...confirmFee, version: 2 })).status, 409);
+  const other = await newOperator();
+  await ok(reviewAs(id, reassign(other.id, 2)));
+  assert.equal((await collect(id, start)).status, 404);
+  await ok(reviewAs(id, reassign(await firstOperator(), 3)));
+  assert.equal((await collect(id, start)).status, 409);
+  await records().updateOne({ _id: oid(id) }, { $set: { paymentStatus: "PENDING" } });
+  assert.equal((await collect(id, { ...start, version: 4 })).status, 409);
+  assert.equal((await assignedView(id)).collectionOptions, undefined);
+});
+test("Start preserves SCHEDULED and locks cancellation, rejection and reassignment", async () => {
+  const id = await scheduledPickup();
+  assert.deepEqual((await assignedView(id)).collectionOptions, start);
+  assert.equal((await customerView(id)).canCancel, true);
+  await ok(collect(id, start));
+  const row = await stored(id);
+  assert.equal(row?.requestStatus, "SCHEDULED");
+  assert.ok(row?.collectionStartedAt instanceof Date);
+  assert.equal(row?.collectionStartedBy, await firstOperator());
+  assert.equal(row?.collectedAt, undefined);
+  assert.equal(row?.history.at(-1).event, "Collection started");
+  assert.equal((await customerView(id)).canCancel, false);
+  assert.equal((await ok(getAs(queue + "/" + id))).canReview, false);
+  assert.equal((await api(root + "/" + id + "/cancel", "PATCH", {})).status, 409);
+  for (const command of [stop, reject, reassign((await newOperator()).id)])
+    assert.equal((await reviewAs(id, { ...command, version: 3 })).status, 409);
+  assert.equal((await collect(id, { ...start, version: 3 })).status, 409);
+  assert.deepEqual((await assignedView(id)).collectionOptions, { action: "record", version: 3 });
+});
+test("Concurrent Customer cancellation and collection start cannot both succeed", async () => {
+  const id = await scheduledPickup();
+  const results = await Promise.all([
+    collect(id, start),
+    api(root + "/" + id + "/cancel", "PATCH", {}),
+  ]);
+  const row = await stored(id);
+  assert.equal(results.filter((r) => r.ok).length, 1);
+  assert.equal(row?.requestStatus, row?.collectionStartedAt ? "SCHEDULED" : "CANCELLED");
+  assert.equal(!!row?.collectionStartedAt, results[0].ok);
+  assert.ok(results.every((r) => r.ok || r.status === 404 || r.status === 409));
+});
+test("All requested categories must be measured exactly once, with unambiguous kg values", async () => {
+  const id = await startedPickup();
+  const { items } = weights();
+  for (const invalid of [
+    [],
+    items.slice(1),
+    [items[0], items[0]],
+    [items[0], { ...items[1], categoryId: newId() }],
+    [...items, items[1]],
+  ]) {
+    assert.ok([400, 422].includes((await collect(id, { ...weights(), items: invalid })).status));
+  }
+  for (const actualKg of [
+    undefined,
+    null,
+    0,
+    1.5,
+    true,
+    "",
+    "-1",
+    "1,5",
+    "1.0001",
+    "1e2",
+    "NaN",
+    "100000",
+    ".",
+  ]) {
+    assert.equal(
+      (await collect(id, { ...weights(), items: [items[0], { ...items[1], actualKg }] })).status,
+      400,
+    );
+  }
+  assert.equal((await collect(id, weights("0", "0.000"))).status, 422);
+  assert.equal((await collect(id, { ...weights(), notes: "x".repeat(601) })).status, 400);
+  assert.equal((await stored(id))?.collectedAt, undefined);
+});
+test("Clients cannot choose prices, amounts, timestamps, owner, payment or processing state", async () => {
+  const id = await startedPickup();
+  for (const field of [
+    "finalFeeMinor",
+    "collectedAt",
+    "operatorId",
+    "requestStatus",
+    "paymentStatus",
+    "collectionProof",
+    "customerId",
+  ]) {
+    assert.equal((await collect(id, { ...weights(), [field]: 0 })).status, 400);
+  }
+  for (const field of [
+    "savedUnitPriceMinor",
+    "actualGrams",
+    "finalLineMinor",
+    "processingStatus",
+  ]) {
+    const { items } = weights();
+    assert.equal(
+      (await collect(id, { ...weights(), items: [items[0], { ...items[1], [field]: 1 }] })).status,
+      400,
+    );
+  }
+  assert.equal((await collect(id, { ...weights(), version: undefined })).status, 400);
+  assert.equal((await collect(id, { ...weights(), version: 2 })).status, 409);
+  assert.equal((await collect(id, { ...confirmFee, version: 3 })).status, 409);
+  assert.equal((await stored(id))?.finalFeeMinor, undefined);
+});
+test("Historical pricing survives a catalog edit and produces exact rounded totals in original category order", async () => {
+  const id = await startedPickup();
+  const before = await stored(id);
+  const old = await materials().findOne({ _id: oid(paper) });
+  await materials().updateOne(
+    { _id: oid(paper) },
+    { $set: { pricePerKgMinor: 999999, active: false } },
+  );
+  try {
+    const saved = await ok(collect(id, { ...weights(), notes: "  Dry and sorted  " }));
+    const row = await stored(id);
+    assert.equal(saved.requestStatus, "COLLECTED");
+    const rate = before?.items[0].savedUnitPriceMinor;
+    const first = Math.floor((rate * 1505 + 500) / 1000);
+    assert.equal(row?.items[0].savedUnitPriceMinor, rate);
+    assert.equal(row?.items[0].estimatedGrams, 100);
+    assert.equal(row?.items[0].actualGrams, 1505);
+    assert.equal(row?.items[0].finalLineMinor, first);
+    assert.equal(row?.items[1].actualGrams, 2005);
+    assert.equal(row?.items[1].finalLineMinor, 1404);
+    assert.equal(row?.finalFeeMinor, first + 1404);
+    assert.equal(saved.finalFeeMinor, row?.finalFeeMinor);
+    assert.equal(row?.estimatedFeeMinor, before?.estimatedFeeMinor);
+    assert.equal(row?.paymentStatus, "UNPAID");
+    assert.equal(row?.items[0].processingStatus, "PENDING");
+    assert.ok(row?.collectedAt instanceof Date && row.collectedAt >= row.collectionStartedAt);
+    assert.equal(row?.collectedBy, await firstOperator());
+    assert.equal(row?.collectionProof, undefined);
+    const detail = await customerView(id);
+    assert.equal(detail.items[1].actualGrams, 2005);
+    assert.equal(detail.collectionNotes, "Dry and sorted");
+    assert.equal(detail.finalFeeMinor, first + 1404);
+    assert.equal(detail.history.at(-1).to, "COLLECTED");
+    assert.equal((await api(root + "/" + id, "GET", undefined, stranger)).status, 404);
+    assert.deepEqual((await assignedView(id)).collectionOptions, confirmFee);
+  } finally {
+    await materials().updateOne(
+      { _id: oid(paper) },
+      { $set: { pricePerKgMinor: old?.pricePerKgMinor, active: true } },
+    );
+  }
+});
+test("A missing material can have a measured zero and optional notes and proof can be omitted", async () => {
+  const id = await startedPickup();
+  await ok(collect(id, weights("0", "1")));
+  const row = await stored(id);
+  assert.equal(row?.items[0].actualGrams, 0);
+  assert.equal(row?.items[0].finalLineMinor, 0);
+  assert.equal(row?.finalFeeMinor, 700);
+  assert.equal(row?.collectionNotes, undefined);
+  assert.equal(row?.collectionProof, undefined);
+});
+test("No charge never implies paid and missing historical prices block collection", async () => {
+  const id = await startedPickup();
+  await records().updateOne({ _id: oid(id) }, { $unset: { "items.1.savedUnitPriceMinor": 1 } });
+  assert.equal((await collect(id, weights())).status, 409);
+  await records().updateOne({ _id: oid(id) }, { $set: { "items.1.savedUnitPriceMinor": 0 } });
+  await ok(collect(id, weights("0", "1")));
+  await ok(collect(id, confirmFee));
+  const row = await stored(id);
+  assert.equal(row?.finalFeeMinor, 0);
+  assert.equal(row?.paymentStatus, "UNPAID");
+});
+test("Proof uses authenticated storage, scoped signed links and no raw provider metadata", async () => {
+  const id = await startedPickup();
+  const n = uploads.length;
+  const other = await newOperator();
+  assert.equal((await collect(id, withProof(), other.token)).status, 404);
+  assert.equal(uploads.length, n);
+  await ok(collect(id, withProof()));
+  const row = await stored(id);
+  assert.match(row?.collectionProof.publicId, /^smart-waste\/collection-proofs\//);
+  assert.equal(row?.collectionProof.format, "png");
+  for (const detail of [
+    await assignedView(id),
+    await customerView(id),
+    await ok(getAs(queue + "/" + id)),
+  ]) {
+    assert.ok(detail.proofUrl.includes("signature="));
+    assert.equal(detail.collectionProof, undefined);
+  }
+  assert.equal((await getAs(assignments + "/" + id, other.token)).status, 404);
+  assert.equal((await api(root + "/" + id, "GET", undefined, stranger)).status, 404);
+});
+test("Invalid, oversized, duplicate and misplaced proof files fail before storage", async () => {
+  const id = await startedPickup(),
+    prior = uploads.length;
+  assert.equal((await collect(id, withProof(weights(), new Uint8Array(32)))).status, 415);
+  assert.equal((await collect(id, withProof(weights(), new Uint8Array(5242881)))).status, 413);
+  const duplicate = withProof();
+  duplicate.append("image", new Blob([new Uint8Array(png)], { type: "image/png" }), "x.png");
+  assert.equal((await collect(id, duplicate)).status, 400);
+  assert.equal((await collect(id, withProof(start))).status, 400);
+  assert.equal((await collect(id, withProof(weights("0", "0")))).status, 422);
+  assert.equal(uploads.length, prior);
+});
+test("Upload failure allows retry without persisting a collection or notice", async () => {
+  const id = await startedPickup();
+  failAt = uploads.length + 1;
+  try {
+    assert.equal((await collect(id, withProof())).status, 502);
+  } finally {
+    failAt = -1;
+  }
+  assert.equal((await stored(id))?.collectedAt, undefined);
+  assert.equal(await alertCount(id, "record"), 0);
+  await ok(collect(id, weights()));
+});
+test("Notification failure rolls back measurements and removes unused proof", async () => {
+  const id = await startedPickup();
+  const { Notification } = await import("../src/app/modules/notifications/notification.service.js");
+  const fail = mock.method(Notification, "insertMany", async () => {
+    throw new Error("Simulated failure");
+  });
+  try {
+    assert.equal((await collect(id, withProof())).status, 500);
+  } finally {
+    fail.mock.restore();
+  }
+  const row = await stored(id);
+  assert.equal(row?.decisionVersion, 3);
+  assert.equal(row?.items[0].actualGrams, undefined);
+  assert.equal(row?.finalFeeMinor, undefined);
+  assert.ok(destroyed.includes(uploads.at(-1)!));
+});
+test("Concurrent record and confirm retries each save one transition and one Customer notification", async () => {
+  const id = await startedPickup();
+  for (const body of [weights(), confirmFee]) {
+    const res = await Promise.all([collect(id, body), collect(id, body)]);
+    assert.deepEqual(res.map((r) => r.status).sort(), [200, 409]);
+    assert.equal(await alertCount(id, body.action), 1);
+  }
+  const row = await stored(id);
+  assert.equal(row?.decisionVersion, 5);
+  assert.equal(row?.requestStatus, "AWAITING_PAYMENT");
+  assert.equal(row?.paymentStatus, "UNPAID");
+  assert.equal(row?.feeConfirmedBy, await firstOperator());
+  assert.ok(row?.feeConfirmedAt instanceof Date);
+  assert.equal((await assignedView(id)).collectionOptions, undefined);
+  const alerts = await notifications()
+    .find({ requestId: oid(id), eventKey: /collection-/ })
+    .toArray();
+  assert.ok(alerts.every((n) => n.userId === row?.customerId));
+  assert.match(alerts.find((n) => n.eventKey.endsWith("-confirm"))?.message, /৳/);
+});
+test("Fee confirmation cannot alter a calculation and failed notification leaves it unconfirmed", async () => {
+  const id = await startedPickup();
+  await ok(collect(id, weights("0", "2.005")));
+  assert.equal((await collect(id, { ...confirmFee, finalFeeMinor: 0 })).status, 400);
+  assert.equal((await collect(id, { ...weights(), version: 4 })).status, 409);
+  const { Notification } = await import("../src/app/modules/notifications/notification.service.js");
+  const fail = mock.method(Notification, "insertMany", async () => {
+    throw new Error("Simulated failure");
+  });
+  try {
+    assert.equal((await collect(id, confirmFee)).status, 500);
+  } finally {
+    fail.mock.restore();
+  }
+  assert.equal((await stored(id))?.requestStatus, "COLLECTED");
+  await ok(collect(id, confirmFee));
+  const detail = await customerView(id);
+  assert.equal(detail.finalFeeMinor, 1404);
+  assert.equal(detail.requestStatus, "AWAITING_PAYMENT");
+  assert.equal(detail.paymentStatus, "UNPAID");
+  assert.match(
+    (await notifications().findOne({ eventKey: id + ":collection-confirm" }))?.message,
+    /14\.04/,
+  );
+});

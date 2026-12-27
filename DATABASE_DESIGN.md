@@ -85,19 +85,19 @@ Use MongoDB ObjectIds for application document references. Add createdAt and upd
 | Identity | Unique requestNumber, customerId from the authenticated session, customerSnapshot containing name, phone and email at submission |
 | Pickup | areaId, areaName, cityOrDistrict, address, preferredDate, preferredSlot, optional instructions. Store confirmed date and time slot separately. |
 | Assignment | operatorId initially empty, approvedBy, approvedAt, assignedAt, scheduledAt. Save previous assignments in history. |
-| Items | categoryId, saved category name, description, image reference, examples, savedUnitPriceMinor, estimatedGrams, optional customer note and image, actualGrams initially unset |
-| Collection | collectionStartedAt, collectedAt, optional proof image and Operator notes. Actual grams are recorded per item. |
-| Amounts | Currency, estimatedFeeMinor, finalFeeMinor initially unset, and an optional successful payment reference |
+| Items | categoryId, saved category name, description, image reference, examples, savedUnitPriceMinor, estimatedGrams, optional customer note and image, actualGrams and finalLineMinor initially unset |
+| Collection | collectionStartedAt, collectionStartedBy, collectedAt, collectedBy, optional collectionProof (authenticated publicId and format) and collectionNotes. Each change increments decisionVersion. |
+| Amounts | Currency, estimatedFeeMinor, finalFeeMinor initially unset, feeConfirmedAt and feeConfirmedBy on confirmation. A successful payment reference is reserved for the payment step. |
 | Separate states | requestStatus, paymentStatus and a processingStatus on each item |
 | Processing | Each item may contain recyclableGrams, nonRecyclableGrams, centerId, processing notes, processedBy and processedAt. |
 | Audit trail | History entries store event, actorId, time, old and new status where applicable. Preserve rejection reason, cancellation and completion details. |
 
-**Proposed units.** Display kg, accept up to three decimal places and store integer grams. Store currency in minor units, for example poisha if using BDT. Calculate each line in integer arithmetic, round to the nearest minor unit, then sum the lines. Use the same rounding policy at review, submission and settlement.
+**Units.** Display kg, accept up to three decimal places and store integer grams. Store BDT in poisha. Calculate each line in integer arithmetic, round to the nearest poisha with ties rounded up, then sum the lines. Use the same rounding policy at review, submission and settlement.
 
 - Estimate per line = round(estimatedGrams × savedUnitPriceMinor / 1000).
 - Final per line = round(actualGrams × savedUnitPriceMinor / 1000).
 - After verified payment, require recyclableGrams + nonRecyclableGrams = actualGrams for every item. Both quantities must be non-negative.
-- Reject missing, non-numeric, negative or duplicate category quantities. Preserve the distinction between a missing measurement and a measured zero. Confirm the zero-collection policy before implementing billing.
+- Reject missing, non-numeric, negative or duplicate category quantities. Preserve the distinction between a missing measurement and a measured zero. Step 26 accepts zero for one material if the total is positive. A zero fee remains unpaid pending a settlement policy.
 
 At submission, load current category prices on the server. If an estimate has changed since review, show the new amount before accepting the request. Never accept a Customer-supplied price or Operator-entered final amount.
 
@@ -108,6 +108,7 @@ At submission, load current category prices on the server. If an estimate has ch
 | Submit | Customer | REQUESTED | UNPAID |
 | Approve and assign an active Operator | Admin | APPROVED | UNPAID |
 | Confirm date and slot | Assigned Operator | SCHEDULED | UNPAID |
+| Start collection | Assigned Operator | SCHEDULED | UNPAID |
 | Save actual quantities | Assigned Operator | COLLECTED | UNPAID |
 | Confirm the backend-calculated fee | Assigned Operator and backend | AWAITING_PAYMENT | UNPAID |
 | Open checkout | Owning Customer | AWAITING_PAYMENT | PENDING |
@@ -117,7 +118,7 @@ At submission, load current category prices on the server. If an estimate has ch
 | Confirm every item processed | Assigned Operator | COMPLETED | PAID |
 
 - Allow rejection with a reason by Admin, or cancellation by Admin or the owning Customer, only before collection begins. Use REJECTED or CANCELLED respectively. Limit Customer cancellations to REQUESTED, APPROVED or SCHEDULED.
-- Proposed boundary: the Operator records collectionStartedAt before work begins. Reject late cancellation, rejection or reassignment once it is set. This adds no new request status.
+- The assigned Operator records collectionStartedAt before work begins. Reject late cancellation, rejection or reassignment once it is set. This adds no new request status.
 - Check the current operatorId on every read and update. Reassignment removes the former Operator's access. Use conditional updates that include the expected status and ownership so stale actions cannot overwrite a newer change.
 - Category processing uses only PENDING and PROCESSED. A request cannot become COMPLETED until all items are PROCESSED and payment is PAID.
 - A cancelled checkout keeps the pickup active. Proposed policy after confirmed checkout cancellation: close the attempt with a cancellation reason, return the request's payment field to UNPAID and allow retry. Do not infer cancellation from a browser redirect alone.
@@ -158,7 +159,7 @@ First filter by role. Admin sees platform records, Operator sees current assignm
 
 ## 8. Questions for the relevant implementation steps
 
-- How should a zero-weight category or a zero-fee collection be settled?
+- How should a confirmed zero fee be settled without marking a payment as verified?
 - Who maintains active recycling centers? An initial seed is enough for development if no management page is required.
 - Should a reassigned scheduled pickup retain its time slot? What counts as a new assignment?
 - Which currency, reporting time zone and single payment provider will be used?

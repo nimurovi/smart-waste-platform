@@ -167,3 +167,59 @@
     padding-inline: 8px;
   }
 }
+
+.collection-form h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.collection-form h2 svg {
+  color: var(--leaf);
+  flex-shrink: 0;
+}
+.collection-form .pickup-stack > button {
+  justify-self: start;
+  margin-top: 0;
+}
+.collection-weight {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #f6faf5;
+}
+.collection-weight small {
+  display: block;
+  margin-top: 7px;
+}
+.collection-form .pickup-file {
+  margin-top: 8px;
+}
+.collection-form dialog p {
+  color: var(--muted);
+  line-height: 1.65;
+  margin-block: 12px;
+}
+.collection-form .review-dialog {
+  max-height: 85dvh;
+  overflow-y: auto;
+}
+.collection-form .review-dialog .pickup-line {
+  padding: 10px 0;
+  margin: 0;
+}
+.collection-form .home-actions {
+  flex-wrap: wrap;
+}
+@media (max-width: 640px) {
+  .collection-form .pickup-stack > button {
+    width: 100%;
+  }
+  .collection-form .home-actions .btn {
+    width: 100%;
+    padding-inline: 6px;
+  }
+  .collection-weight {
+    padding: 12px;
+  }
+}
