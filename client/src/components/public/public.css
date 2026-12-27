@@ -4,7 +4,7 @@
   flex-direction: column;
   min-height: 100svh;
 }
-.sw-bar, .sw-hero, .sw-credit, .materials.sw-list {
+.sw-bar, .sw-hero, .materials.sw-list {
   width: min(89%, 1320px);
   margin-inline: auto;
 }
@@ -159,7 +159,8 @@
 .sw-stamp svg { grid-area: 1/1; width: 100%; height: 100% }
 .sw-stamp svg + svg { width: 45%; height: auto }
 .sw-stamp text { font-size: 10px; font-weight: 800; letter-spacing: 1.3px; fill: currentColor }
-.sw-credit { padding: 8px 0 24px; font-size: .78rem; color: var(--muted) }
+.sw-public > .sw-list { margin-block: 0; flex: 1 }
+#sw-top:focus { outline: none }
 @media (max-width: 1100px) {
   .sw-controls, .sw-actions { gap: 6px }
   .sw-intro .btn { padding-inline: 16px; font-size: .88rem }
@@ -205,4 +206,9 @@
     from { opacity: 0; transform: translateY(-5px) }
     to { opacity: 1; transform: translateY(0) }
   }
+}
+
+.sw-list .material-grid .sw-picked {
+  border-color: var(--leaf);
+  box-shadow: 0 0 0 3px #cce9d3;
 }

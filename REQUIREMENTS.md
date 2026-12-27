@@ -33,9 +33,13 @@ The checklist preserves the original requirement IDs. A repeated workflow check 
 | [11 · UI design requirements](#req-11) | 24 |
 | **Total** | **508** |
 
+## Step 32 · Public footer · 27 December 2026
+
+[Footer test record](./STEP_32.md) covers REQ-2.20 through REQ-2.30. Step 32 brings the total to **404 of 508 checks verified (79.53%)** with 104 open. All 30 Section 2 checks have evidence. The Windows build passed and the owner confirmed the browser walkthrough. The baseline for this change was Step 31.12 at `1907681`.
+
 ## Step 31.9 · Public navigation · 27 December 2026
 
-The [navbar test record](./PROJECT_PROGRESS.md#step-319--public-navbar-verification) covers REQ-2.01 through REQ-2.19. All 19 passed. **393 of 508 checks are verified (77.36%)** and 115 remain open. The 11 footer checks remain open. The last confirmed Git commit is `61bd111`. The navbar commit is unconfirmed.
+The [navbar test record](./PROJECT_PROGRESS.md#step-319--public-navbar-verification) covers REQ-2.01 through REQ-2.19. All 19 passed. At Step 31.9, 393 of 508 checks were verified (77.36%) and 115 remained open. The owner confirmed the navbar push at Step 31.12.
 
 ## Step 30 review · 27 December 2026
 
@@ -165,17 +169,17 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### 2.2 Footer
 
-- [ ] `REQ-2.20` Show the website logo.
-- [ ] `REQ-2.21` Include a short platform description.
-- [ ] `REQ-2.22` Provide quick navigation links.
-- [ ] `REQ-2.23` Provide waste category links.
-- [ ] `REQ-2.24` Include contact information.
-- [ ] `REQ-2.25` Display the email address.
-- [ ] `REQ-2.26` Display the phone number.
-- [ ] `REQ-2.27` Include social media links.
-- [ ] `REQ-2.28` Link Privacy Policy.
-- [ ] `REQ-2.29` Link Terms and Conditions.
-- [ ] `REQ-2.30` **In progress** · Display copyright information.
+- [x] `REQ-2.20` Show the website logo.
+- [x] `REQ-2.21` Include a short platform description.
+- [x] `REQ-2.22` Provide quick navigation links.
+- [x] `REQ-2.23` Provide waste category links.
+- [x] `REQ-2.24` Include contact information.
+- [x] `REQ-2.25` Display the email address.
+- [x] `REQ-2.26` Display the phone number.
+- [x] `REQ-2.27` Include social media links.
+- [x] `REQ-2.28` Link Privacy Policy.
+- [x] `REQ-2.29` Link Terms and Conditions.
+- [x] `REQ-2.30` Display copyright information.
 
 <a id="req-3"></a>
 

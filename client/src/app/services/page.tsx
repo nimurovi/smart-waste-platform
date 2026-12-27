@@ -1,15 +1,15 @@
+import { PublicPage } from "@/components/public/public-page";
 import "@/components/catalog/catalog.css";
 import { Suspense } from "react";
 import { Truck } from "lucide-react";
-import { PickupAction, SiteHeader } from "@/components/public/site-header";
+import { PickupAction } from "@/components/public/site-header";
 import { Materials } from "@/components/public/materials";
 
 export const metadata = { title: "Services" };
 
 export default function Page() {
   return (
-    <>
-      <SiteHeader />
+    <PublicPage>
       <main className="materials sw-list">
         <p className="kicker"><Truck size={19} aria-hidden />Home &amp; business pickups</p>
         <h1>Our services</h1>
@@ -22,6 +22,6 @@ export default function Page() {
           <Materials services />
         </Suspense>
       </main>
-    </>
+    </PublicPage>
   );
 }

@@ -1,11 +1,11 @@
+import { PublicPage } from "@/components/public/public-page";
 import Link from "next/link";
 import { Recycle } from "lucide-react";
-import { PickupAction, SiteHeader } from "@/components/public/site-header";
+import { PickupAction } from "@/components/public/site-header";
 
 export default function Home() {
   return (
-    <div className="sw-public">
-      <SiteHeader />
+    <PublicPage>
       <main className="sw-hero">
         <div className="sw-intro">
           <p className="kicker"><Recycle size={19} aria-hidden /> Collection &amp; recycling</p>
@@ -31,7 +31,6 @@ export default function Home() {
           </div>
         </div>
       </main>
-      <footer className="sw-credit">© 2026 Smart Waste</footer>
-    </div>
+    </PublicPage>
   );
 }

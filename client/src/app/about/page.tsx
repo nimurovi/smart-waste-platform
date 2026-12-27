@@ -1,13 +1,13 @@
+import { PublicPage } from "@/components/public/public-page";
 import Link from "next/link";
 import { Leaf } from "lucide-react";
-import { SiteHeader } from "@/components/public/site-header";
+
 
 export const metadata = { title: "About Us" };
 
 export default function Page() {
   return (
-    <div className="sw-public">
-      <SiteHeader />
+    <PublicPage>
       <main className="sw-hero sw-about">
         <div className="sw-intro">
           <p className="kicker"><Leaf size={19} aria-hidden />About us</p>
@@ -26,6 +26,6 @@ export default function Page() {
           <div className="sw-picture" role="img" aria-label="A recycling truck collecting neighborhood waste" />
         </div>
       </main>
-    </div>
+    </PublicPage>
   );
 }
