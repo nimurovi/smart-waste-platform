@@ -1,3 +1,4 @@
+import { paymentRoutes } from "../payments/payment.route.js";
 import { assignedRoutes } from "../requests/assigned.route.js";
 import { adminRequestRoutes } from "../requests/admin.route.js";
 import { notificationRoutes } from "../notifications/notification.route.js";
@@ -45,6 +46,7 @@ export function registerAccessRoutes(auth: Auth) {
     }
     next();
   });
+  protectedRoutes.use("/payments", paymentRoutes);
   protectedRoutes.use("/operator/requests", assignedRoutes);
   protectedRoutes.use("/admin/requests", adminRequestRoutes);
   protectedRoutes.use("/notifications", notificationRoutes);

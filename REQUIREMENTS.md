@@ -33,6 +33,12 @@ The checklist preserves the original requirement IDs. A repeated workflow check 
 | [11 · UI design requirements](#req-11) | 24 |
 | **Total** | **508** |
 
+## Step 27 review · 27 December 2026
+
+The owner selected SSLCommerz. See the [sandbox setup and verification record](./STEP_27.md) for payment history, checkout and confirmation. Local verification adds 22 checkpoints. Tests used simulated provider responses. The 14 gateway-dependent checks remain open until the real SSLCommerz sandbox is exercised. Step 27 installation on Windows and its Git commit are pending.
+
+Step 26 was pushed to main at `6f596efd5e2ff2160261062cdd087f858dff1a54`. The owner confirmed a clean working tree, 165 tests passed, two skipped and successful frontend lint and build on Windows. Live Cloudinary and manual Windows workflow checks remain open.
+
 ## Step 26 review · 26 December 2026
 
 The [collection and fee test record](./STEP_26.md) covers the start boundary, item weights, fee calculation, confirmation and Customer alerts. The local suite and browser walkthrough verify 23 further requirements. Three proof-image checks remain in progress until live Cloudinary verification. Step 26 has yet to be applied on Windows or pushed.
@@ -84,8 +90,8 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 - Keep the Next.js client and the modular Express server in one repository. Use TypeScript on both sides. The current server mounts business routes at `/api/v1`. Run the projects from their own directories.
 - Preserve exactly three roles. Keep collection, payment and per-category processing statuses separate.
-- Choose a single payment provider and a suitable AI provider before their respective integrations. Previous suggestions are provisional.
-- Step 22 stores accepted examples with each category and lets Admins maintain recycling centers. Step 23 uses collectionStartedAt for the collection-start boundary. Step 26 accepts zero for an individual material if the total is positive. Zero-fee settlement and payment retries remain open. A cancelled checkout must keep the collection request active and eligible for retry.
+- Use SSLCommerz as the sole payment provider. The first integration uses the sandbox. The AI provider decision is still open.
+- Step 22 stores accepted examples with each category and lets Admins maintain recycling centers. Step 23 uses collectionStartedAt for the collection-start boundary. Step 26 accepts zero for an individual material if the total is positive. Zero-fee settlement remains open. Verified cancellation permits a new payment attempt. A cancelled checkout must keep the collection request active and eligible for retry.
 - For the next database design step, use the saved unit-price rules in Sections 5.1 and 5.2 and the transition rules in Section 6.
 
 ## Requirements
@@ -267,7 +273,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [x] `REQ-5.1.04` Show Scheduled Pickups.
 - [x] `REQ-5.1.05` Show Completed Collections.
 - [ ] `REQ-5.1.06` Show Total Waste Collected in kg.
-- [ ] `REQ-5.1.07` Show Total Amount Paid.
+- [x] `REQ-5.1.07` Show Total Amount Paid.
 - [x] `REQ-5.1.08` Show recent collection requests.
 - [ ] `REQ-5.1.09` **In progress** · Display a request status overview.
 - [ ] `REQ-5.1.10` Calculate all statistics exclusively from the logged-in Customer's own records.
@@ -336,15 +342,15 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### D. Payment history
 
-- [ ] `REQ-5.1.67` Allow Customers to pay collection fees.
-- [ ] `REQ-5.1.68` Show own payment records only at /dashboard/payments.
-- [ ] `REQ-5.1.69` Show request number.
-- [ ] `REQ-5.1.70` Show transaction ID.
-- [ ] `REQ-5.1.71` Show payment amount.
-- [ ] `REQ-5.1.72` Show payment method.
-- [ ] `REQ-5.1.73` Show payment date.
-- [ ] `REQ-5.1.74` Show payment status.
-- [ ] `REQ-5.1.75` Provide View Details for each transaction.
+- [ ] `REQ-5.1.67` **In progress** · Allow Customers to pay collection fees.
+- [x] `REQ-5.1.68` Show own payment records only at /dashboard/payments.
+- [x] `REQ-5.1.69` Show request number.
+- [x] `REQ-5.1.70` Show transaction ID.
+- [x] `REQ-5.1.71` Show payment amount.
+- [x] `REQ-5.1.72` Show payment method.
+- [x] `REQ-5.1.73` Show payment date.
+- [x] `REQ-5.1.74` Show payment status.
+- [x] `REQ-5.1.75` Provide View Details for each transaction.
 
 ### E. Profile
 
@@ -552,11 +558,11 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [x] `REQ-6.16` Step 5. Backend reads actual quantities and saved prices.
 - [x] `REQ-6.17` Calculate and save final fee using the formula in REQ-5.2.39.
 - [x] `REQ-6.18` Set AWAITING_PAYMENT when confirmed and notify Customer.
-- [ ] `REQ-6.19` Step 6. Customer sees final fee and selects Pay Now.
-- [ ] `REQ-6.20` Express creates payment session and directs Customer to gateway.
-- [ ] `REQ-6.21` Handle gateway response, verify with gateway and save transaction.
-- [ ] `REQ-6.22` Only after successful verification set both request and payment to PAID.
-- [ ] `REQ-6.23` Notify Customer of successful payment.
+- [x] `REQ-6.19` Step 6. Customer sees final fee and selects Pay Now.
+- [ ] `REQ-6.20` **In progress** · Express creates payment session and directs Customer to gateway.
+- [ ] `REQ-6.21` **In progress** · Handle gateway response, verify with gateway and save transaction.
+- [ ] `REQ-6.22` **In progress** · Only after successful verification set both request and payment to PAID.
+- [x] `REQ-6.23` Notify Customer of successful payment.
 - [ ] `REQ-6.24` Step 7. Assigned Operator opens paid request for recycling.
 - [ ] `REQ-6.25` Record recyclable and non-recyclable quantities and optional recycling center.
 - [ ] `REQ-6.26` Validate category totals against actual quantities.
@@ -567,21 +573,21 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### 6.2 Payment integration
 
-- [ ] `REQ-6.31` Use exactly one gateway, SSLCommerz or Stripe.
-- [ ] `REQ-6.32` Create payment sessions in Express.
-- [ ] `REQ-6.33` Redirect Customers to gateway.
-- [ ] `REQ-6.34` Handle successful payments.
-- [ ] `REQ-6.35` Handle failed payments.
-- [ ] `REQ-6.36` Handle cancelled payments.
-- [ ] `REQ-6.37` Verify responses via the selected gateway's server-side verification mechanism.
-- [ ] `REQ-6.38` Store transaction records in MongoDB.
-- [ ] `REQ-6.39` Show payment results to Customers.
-- [ ] `REQ-6.40` Never rely on the frontend success page as proof.
+- [x] `REQ-6.31` Use exactly one gateway, SSLCommerz or Stripe.
+- [ ] `REQ-6.32` **In progress** · Create payment sessions in Express.
+- [ ] `REQ-6.33` **In progress** · Redirect Customers to gateway.
+- [ ] `REQ-6.34` **In progress** · Handle successful payments.
+- [ ] `REQ-6.35` **In progress** · Handle failed payments.
+- [ ] `REQ-6.36` **In progress** · Handle cancelled payments.
+- [ ] `REQ-6.37` **In progress** · Verify responses via the selected gateway's server-side verification mechanism.
+- [x] `REQ-6.38` Store transaction records in MongoDB.
+- [x] `REQ-6.39` Show payment results to Customers.
+- [x] `REQ-6.40` Never rely on the frontend success page as proof.
 - [ ] `REQ-6.41` Only verified payments can become PAID.
-- [ ] `REQ-6.42` Prevent repeated processing of a transaction.
-- [ ] `REQ-6.43` Failed payments must never mark the request paid.
-- [ ] `REQ-6.44` Allow retry after failed or cancelled payment.
-- [ ] `REQ-6.45` Never create multiple successful payments for one collection request.
+- [x] `REQ-6.42` Prevent repeated processing of a transaction.
+- [x] `REQ-6.43` Failed payments must never mark the request paid.
+- [ ] `REQ-6.44` **In progress** · Allow retry after failed or cancelled payment.
+- [ ] `REQ-6.45` **In progress** · Never create multiple successful payments for one collection request.
 
 ### 6.3 Request and payment status management
 
@@ -589,7 +595,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [ ] `REQ-6.47` Normal order: REQUESTED → APPROVED → SCHEDULED → COLLECTED → AWAITING_PAYMENT → PAID → COMPLETED.
 - [x] `REQ-6.48` Admin rejection before collection sets REJECTED.
 - [x] `REQ-6.49` Customer or Admin cancellation before collection sets CANCELLED. Apply the Customer limits in REQ-5.1.65.
-- [ ] `REQ-6.50` Payment statuses are exactly UNPAID, PENDING, PAID and FAILED.
+- [x] `REQ-6.50` Payment statuses are exactly UNPAID, PENDING, PAID and FAILED.
 - [ ] `REQ-6.51` **In progress** · Keep requestStatus and paymentStatus independent. Examples: AWAITING_PAYMENT / UNPAID, PAID / PAID, COMPLETED / PAID. Category processing status is separate again.
 
 <a id="req-7"></a>
@@ -648,7 +654,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [ ] `REQ-8.03` **In progress** · Show table data loading.
 - [ ] `REQ-8.04` **In progress** · Show form submission state.
 - [ ] `REQ-8.05` **In progress** · Show image upload progress or loading.
-- [ ] `REQ-8.06` Show payment processing state.
+- [x] `REQ-8.06` Show payment processing state.
 - [ ] `REQ-8.07` Show AI response loading.
 
 ### 8.2 Error pages
@@ -688,7 +694,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [x] `REQ-8.28` Validate pricing management.
 - [x] `REQ-8.29` Validate Operator creation.
 - [ ] `REQ-8.30` Validate recycling records.
-- [ ] `REQ-8.31` Validate payment information.
+- [x] `REQ-8.31` Validate payment information.
 
 ### 8.6 Responsive design
 
@@ -730,9 +736,9 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### Challenge 4. Payment and processing validation
 
-- [ ] `REQ-9.17` Prevent duplicate successful payments.
-- [ ] `REQ-9.18` Prevent duplicate transaction processing.
-- [ ] `REQ-9.19` Verify transaction details with payment gateway.
+- [ ] `REQ-9.17` **In progress** · Prevent duplicate successful payments.
+- [x] `REQ-9.18` Prevent duplicate transaction processing.
+- [ ] `REQ-9.19` **In progress** · Verify transaction details with payment gateway.
 - [x] `REQ-9.20` Validate actual collected quantities.
 
 <a id="req-10"></a>
@@ -765,7 +771,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### Payment, AI and tools
 
-- [ ] `REQ-10.15` Choose one payment gateway, SSLCommerz or Stripe.
+- [x] `REQ-10.15` Choose one payment gateway, SSLCommerz or Stripe.
 - [ ] `REQ-10.16` Use Google Gemini API or another suitable AI API.
 - [ ] `REQ-10.17` **In progress** · Use Cloudinary for image uploads.
 - [ ] `REQ-10.18` Use Recharts for charts.

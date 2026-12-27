@@ -1,3 +1,7 @@
+import "./payments/payments.css";
+import { Payments, type PaymentPage } from "./payments/pages";
+import { price } from "./catalog/types";
+import { CreditCard } from "lucide-react";
 import "./assignments/assignments.css";
 import { Assignments, type AssignmentPage } from "./assignments/pages";
 import "./review/review.css";
@@ -35,6 +39,7 @@ import { RequestList } from "./request-list";
 type Options = {
   role: Role;
   assigned?: AssignmentPage;
+  payments?: PaymentPage;
   profile?: boolean;
   pickup?: PickupPage;
   operators?: boolean;
@@ -102,6 +107,12 @@ async function Statistics({ role, token }: { role: Role; token: string }) {
           </Link>
         </div>
       )}
+      {role === "CUSTOMER" && (
+        <Link className="pay-total" prefetch={false} href="/dashboard/payments">
+          <CreditCard size={22} />
+          Total paid · Sandbox<strong>{price(data.totalPaidMinor ?? 0)}</strong>
+        </Link>
+      )}
       <RequestList
         operator={isOperator}
         customer={role === "CUSTOMER"}
@@ -116,6 +127,7 @@ async function Statistics({ role, token }: { role: Role; token: string }) {
 async function Protected({
   role,
   assigned,
+  payments,
   profile,
   operators,
   requests,
@@ -126,29 +138,33 @@ async function Protected({
   const { token, viewer } = await requireUser(role);
   const params = await query;
   const { welcome, saved } = params;
-  const title = assigned
-    ? assigned === "list"
-      ? "Assigned requests"
-      : "Manage pickup"
-    : requests
-      ? params.review
-        ? "Review pickup"
-        : "Collection requests"
-      : pickup
-        ? pickup === "new"
-          ? "Request pickup"
-          : pickup === "history"
-            ? "My requests"
-            : "Request details"
-        : catalog
-          ? catalogs[catalog].title
-          : operators
-            ? "Operators"
-            : profile
-              ? "My profile"
-              : viewer.mustChangePassword
-                ? "Set your password"
-                : "Collection overview";
+  const title = payments
+    ? payments === "history"
+      ? "Payments"
+      : "Payment details"
+    : assigned
+      ? assigned === "list"
+        ? "Assigned requests"
+        : "Manage pickup"
+      : requests
+        ? params.review
+          ? "Review pickup"
+          : "Collection requests"
+        : pickup
+          ? pickup === "new"
+            ? "Request pickup"
+            : pickup === "history"
+              ? "My requests"
+              : "Request details"
+          : catalog
+            ? catalogs[catalog].title
+            : operators
+              ? "Operators"
+              : profile
+                ? "My profile"
+                : viewer.mustChangePassword
+                  ? "Set your password"
+                  : "Collection overview";
   return (
     <div className="workspace">
       <aside>
@@ -156,7 +172,7 @@ async function Protected({
         <nav aria-label="Account">
           <Link
             aria-current={
-              !assigned && !profile && !operators && !requests && !catalog && !pickup
+              !payments && !assigned && !profile && !operators && !requests && !catalog && !pickup
                 ? "page"
                 : undefined
             }
@@ -212,6 +228,14 @@ async function Protected({
                 <ClipboardList size={18} />
                 My requests
               </Link>
+              <Link
+                prefetch={false}
+                href="/dashboard/payments"
+                aria-current={payments ? "page" : undefined}
+              >
+                <CreditCard size={18} />
+                Payments
+              </Link>
               <Link aria-current={profile ? "page" : undefined} href="/dashboard/profile">
                 <UserRound size={18} /> Profile
               </Link>
@@ -246,7 +270,8 @@ async function Protected({
             Your profile was saved.
           </p>
         )}
-        {!assigned &&
+        {!payments &&
+          !assigned &&
           !requests &&
           !operators &&
           !profile &&
@@ -270,6 +295,8 @@ async function Protected({
           <OperatorDirectory token={token} params={params} />
         ) : pickup && role === "CUSTOMER" ? (
           <PickupPageBody page={pickup} token={token} viewer={viewer} />
+        ) : payments && role === "CUSTOMER" ? (
+          <Payments page={payments} token={token} query={params.page} />
         ) : profile ? (
           <Profile viewer={viewer} />
         ) : (

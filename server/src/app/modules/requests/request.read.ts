@@ -1,3 +1,4 @@
+import { Payment } from "../payments/payment.model.js";
 import { collectionAction } from "./collection.service.js";
 import { Types } from "mongoose";
 import { z } from "zod";
@@ -129,6 +130,7 @@ export async function requestDetails(actor: Principal, id: string) {
         ...(actor.role === "OPERATOR"
           ? { decisionVersion: 1, "pickup.preferredSlot": 1, "items.categoryId": 1 }
           : {}),
+        ...(actor.role === "CUSTOMER" ? { paymentAttemptId: 1 } : {}),
         rejectionReason: 1,
         "pickup.address": 1,
         "pickup.cityOrDistrict": 1,
@@ -208,7 +210,7 @@ export async function requestDetails(actor: Principal, id: string) {
 
 export async function dashboard(actor: Principal) {
   const scope = requestScope(actor);
-  const [counts, recent, operatorCount] = await Promise.all([
+  const [counts, recent, operatorCount, paid] = await Promise.all([
     requestView.aggregate<{ _id: string; count: number }>([
       { $match: scope },
       { $group: { _id: "$requestStatus", count: { $sum: 1 } } },
@@ -217,11 +219,18 @@ export async function dashboard(actor: Principal) {
     actor.role === "ADMIN"
       ? authDatabase().collection("user").countDocuments({ role: "OPERATOR" })
       : undefined,
+    actor.role === "CUSTOMER"
+      ? Payment.aggregate<{ total: number }>([
+          { $match: { customerId: actor.id, status: "PAID", currency: "BDT" } },
+          { $group: { _id: null, total: { $sum: "$amountMinor" } } },
+        ])
+      : undefined,
   ]);
   return {
     total: counts.reduce((sum, row) => sum + row.count, 0),
     counts: Object.fromEntries(counts.map((row) => [row._id, row.count])),
     recent,
+    ...(paid ? { totalPaidMinor: paid[0]?.total ?? 0 } : {}),
     ...(operatorCount !== undefined ? { operatorCount } : {}),
   };
 }

@@ -63,6 +63,8 @@ const request = new Schema(
     collectedBy: String,
     feeConfirmedBy: String,
     feeConfirmedAt: Date,
+    paymentAttemptId: String,
+    paidAt: Date,
     collectionProof: { publicId: String, format: String },
     collectionNotes: String,
     cancelledAt: Date,

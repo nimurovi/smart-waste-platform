@@ -1,3 +1,4 @@
+import { Checkout } from "../payments/checkout";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, Clock3, MapPin, Recycle } from "lucide-react";
@@ -14,6 +15,7 @@ export type Details = {
   requestNumber: string;
   requestStatus: string;
   paymentStatus: string;
+  paymentAttemptId?: string;
   estimatedFeeMinor?: number;
   finalFeeMinor?: number;
   collectionNotes?: string;
@@ -182,6 +184,7 @@ export function RequestDetails({
         <div className="pickup-line">
           Payment <span className="pickup-badge">{status(data.paymentStatus ?? "UNKNOWN")}</span>
         </div>
+        {!admin && !operatorView && <Checkout data={data} />}
       </section>
       <div className="pickup-fields">
         <section className="panel pickup-stack">

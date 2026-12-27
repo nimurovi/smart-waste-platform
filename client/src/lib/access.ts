@@ -27,6 +27,7 @@ export type Pickup = {
 export type Overview = {
   total: number;
   operatorCount?: number;
+  totalPaidMinor?: number;
   recent: Pickup[];
   counts: Record<string, number>;
 };

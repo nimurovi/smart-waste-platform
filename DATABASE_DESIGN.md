@@ -71,7 +71,7 @@ Public registration, including a new Google sign-in, creates a Customer. Require
 | `serviceAreas` | name, cityOrDistrict, description, active | Validate active status again on submission. |
 | `recyclingCenters` | name, active | Use an active center if selected. No external integration is required. |
 | `collectionRequests` | requestNumber, customerId, operatorId, pickup, items[], totals, statuses, history[] | One pickup per document. See section 4. |
-| `payments` | requestId, customerId, attemptId, amountMinor, currency, gateway, sessionId, transactionId, method, status, paidAt | One attempt per document. At most one verified success per pickup. |
+| `payments` | requestId, customerId, attemptId, amountMinor, currency, gateway, sessionKey, hostedUrl, transactionId, validationId, method, status, reason, paidAt, closedAt | One attempt per document. At most one verified success per pickup. |
 | `notifications` | userId, requestId, eventKey, title, message, readAt | Fetch by recipient. Use a stable event key to suppress duplicate delivery. |
 
 Use MongoDB ObjectIds for application document references. Add createdAt and updatedAt to each application collection. Save Cloudinary image references such as secure URL and public ID. Category images are required. Profile, waste and collection proof images are optional.
@@ -87,7 +87,7 @@ Use MongoDB ObjectIds for application document references. Add createdAt and upd
 | Assignment | operatorId initially empty, approvedBy, approvedAt, assignedAt, scheduledAt. Save previous assignments in history. |
 | Items | categoryId, saved category name, description, image reference, examples, savedUnitPriceMinor, estimatedGrams, optional customer note and image, actualGrams and finalLineMinor initially unset |
 | Collection | collectionStartedAt, collectionStartedBy, collectedAt, collectedBy, optional collectionProof (authenticated publicId and format) and collectionNotes. Each change increments decisionVersion. |
-| Amounts | Currency, estimatedFeeMinor, finalFeeMinor initially unset, feeConfirmedAt and feeConfirmedBy on confirmation. A successful payment reference is reserved for the payment step. |
+| Amounts | Currency, estimatedFeeMinor, finalFeeMinor initially unset, feeConfirmedAt and feeConfirmedBy on confirmation. paymentAttemptId identifies the current or latest attempt. paidAt records a verified settlement. |
 | Separate states | requestStatus, paymentStatus and a processingStatus on each item |
 | Processing | Each item may contain recyclableGrams, nonRecyclableGrams, centerId, processing notes, processedBy and processedAt. |
 | Audit trail | History entries store event, actorId, time, old and new status where applicable. Preserve rejection reason, cancellation and completion details. |
@@ -121,12 +121,12 @@ At submission, load current category prices on the server. If an estimate has ch
 - The assigned Operator records collectionStartedAt before work begins. Reject late cancellation, rejection or reassignment once it is set. This adds no new request status.
 - Check the current operatorId on every read and update. Reassignment removes the former Operator's access. Use conditional updates that include the expected status and ownership so stale actions cannot overwrite a newer change.
 - Category processing uses only PENDING and PROCESSED. A request cannot become COMPLETED until all items are PROCESSED and payment is PAID.
-- A cancelled checkout keeps the pickup active. Proposed policy after confirmed checkout cancellation: close the attempt with a cancellation reason, return the request's payment field to UNPAID and allow retry. Do not infer cancellation from a browser redirect alone.
+- A provider-confirmed cancelled checkout keeps the pickup active, closes the attempt with a cancellation reason, returns the payment field to UNPAID and allows retry. Do not infer cancellation from a browser redirect alone.
 - Notify Customer and Operator of approval and assignment. Notify Customer of rejection, schedule, final fee, verified payment and completion. New requests for Admin and waste collected for Customer are additional examples. Use ordinary authenticated API reads for notifications.
 
 ## 6. Duplicate payments and history
 
-Keep retry attempts separate from the request's current payment status. Choose one gateway for the project. Create checkout sessions in Express using the saved final amount. Check request ownership and state. Reuse a still-valid session and prevent concurrent open checkouts for one pickup.
+Step 27 uses only the SSLCommerz sandbox. Its simulated payments must stay in a separate test database. The server disables sandbox checkout in production. Keep retry attempts separate from the request's current payment status. Create checkout sessions in Express using the saved final amount. Check request ownership and state. Reuse a still-valid session and prevent concurrent open checkouts for one pickup.
 
 | Collection | Proposed index | Purpose |
 |---|---|---|
@@ -135,6 +135,8 @@ Keep retry attempts separate from the request's current payment status. Choose o
 | collectionRequests | requestStatus + paymentStatus + createdAt | Admin filters and ordering |
 | payments | unique attemptId | Identify one initiation |
 | payments | unique gateway + transactionId where transactionId is a string | Avoid replaying the same gateway transaction. Leave the field absent until known. |
+| payments | unique gateway + validationId where validationId is a string | Link each verification result to only one settlement |
+| payments | customerId + createdAt + _id | Customer history and pagination |
 | payments | unique requestId where status = PAID | Allow failed attempts but only one recorded success |
 | payments | unique requestId where status = PENDING | Allow at most one open checkout at a time |
 | notifications | unique userId + eventKey, plus userId + createdAt | Per-user delivery and recent notification lookup |
@@ -142,6 +144,12 @@ Keep retry attempts separate from the request's current payment status. Choose o
 Verify the provider response server-side, including reference, amount, currency and outcome. Use the gateway's idempotency facility where supported. A local unique index alone cannot prevent duplicate external charges. Save a confirmed payment, update the request and enqueue its notification together in a MongoDB transaction. A repeat callback should return the existing result without a second credit. Never let a late failed callback reverse an earlier success.
 
 Deactivate used categories and Operators to preserve history. Only delete unused categories, Operators and areas. Block deletion of any pickup with collection or payment records. No deletion permission is implied for other requests.
+
+### Checkout state and data retention
+
+The backend generates a new attemptId for each checkout and sends it as tran_id. It reserves the pickup in a transaction before contacting the provider. While the checkout is open, the backend keeps its hosted URL and session key private from history responses. The initiation lease only covers the interval before a usable URL is saved. It cannot expire a stored provider session. On verified success, store the bank transaction ID, validation reference, method and server verification timestamp. Remove hosted URLs and session keys on close. The application does not store callback bodies, billing postcodes or card numbers.
+
+A callback only requests a reconciliation. Express queries the stored session, validates successful payments with the provider and compares both responses with the saved attempt. The pickup must still point to this attempt and have the same fee, currency, owner and payable state at settlement. Unresolved responses and high-risk results stay pending. Do not release those attempts for a new charge without checking the provider.
 
 ## 7. Reporting without double counting
 
@@ -162,7 +170,7 @@ First filter by role. Admin sees platform records, Operator sees current assignm
 - How should a confirmed zero fee be settled without marking a payment as verified?
 - Who maintains active recycling centers? An initial seed is enough for development if no management page is required.
 - Should a reassigned scheduled pickup retain its time slot? What counts as a new assignment?
-- Which currency, reporting time zone and single payment provider will be used?
+- How will live merchant approval and reconciliation be handled before production? The test environment uses BDT, Dhaka time and SSLCommerz.
 
 ## 9. Acceptance checks to keep
 
