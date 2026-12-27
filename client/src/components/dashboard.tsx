@@ -1,8 +1,10 @@
+import { EcoChat } from "./assistant/chat";
+import "./assistant/chat.css";
 import { Statistics, ReportLoading } from "./reports/overview";
 import "./reports/reports.css";
 import "./payments/payments.css";
 import { Payments, type PaymentPage } from "./payments/pages";
-import { CreditCard } from "lucide-react";
+import { CreditCard, MessagesSquare } from "lucide-react";
 import "./assignments/assignments.css";
 import "./recycling/recycling.css";
 import { Assignments, type AssignmentPage } from "./assignments/pages";
@@ -32,6 +34,7 @@ type Options = {
   assigned?: AssignmentPage;
   payments?: PaymentPage;
   profile?: boolean;
+  assistant?: boolean;
   pickup?: PickupPage;
   operators?: boolean;
   requests?: boolean;
@@ -45,6 +48,7 @@ async function Protected({
   assigned,
   payments,
   profile,
+  assistant,
   operators,
   requests,
   catalog,
@@ -55,35 +59,37 @@ async function Protected({
   const params = await query;
   const { welcome, saved } = params;
   const recycling = assigned === "recycling" || (assigned && params.from === "recycling");
-  const title = payments
-    ? payments === "history"
-      ? "Payments"
-      : "Payment details"
-    : assigned
-      ? assigned === "list"
-        ? "Assigned requests"
-        : assigned === "recycling"
-          ? "Recycling"
-          : "Manage pickup"
-      : requests
-        ? params.review
-          ? "Review pickup"
-          : "Collection requests"
-        : pickup
-          ? pickup === "new"
-            ? "Request pickup"
-            : pickup === "history"
-              ? "My requests"
-              : "Request details"
-          : catalog
-            ? catalogs[catalog].title
-            : operators
-              ? "Operators"
-              : profile
-                ? "My profile"
-                : viewer.mustChangePassword
-                  ? "Set your password"
-                  : "Collection overview";
+  const title = assistant
+    ? "EcoBot"
+    : payments
+      ? payments === "history"
+        ? "Payments"
+        : "Payment details"
+      : assigned
+        ? assigned === "list"
+          ? "Assigned requests"
+          : assigned === "recycling"
+            ? "Recycling"
+            : "Manage pickup"
+        : requests
+          ? params.review
+            ? "Review pickup"
+            : "Collection requests"
+          : pickup
+            ? pickup === "new"
+              ? "Request pickup"
+              : pickup === "history"
+                ? "My requests"
+                : "Request details"
+            : catalog
+              ? catalogs[catalog].title
+              : operators
+                ? "Operators"
+                : profile
+                  ? "My profile"
+                  : viewer.mustChangePassword
+                    ? "Set your password"
+                    : "Collection overview";
   return (
     <div className="workspace">
       <aside>
@@ -91,7 +97,14 @@ async function Protected({
         <nav aria-label="Account">
           <Link
             aria-current={
-              !payments && !assigned && !profile && !operators && !requests && !catalog && !pickup
+              !assistant &&
+              !payments &&
+              !assigned &&
+              !profile &&
+              !operators &&
+              !requests &&
+              !catalog &&
+              !pickup
                 ? "page"
                 : undefined
             }
@@ -163,6 +176,9 @@ async function Protected({
                 <CreditCard size={18} />
                 Payments
               </Link>
+              <Link href="/dashboard/assistant" aria-current={assistant ? "page" : undefined}>
+                <MessagesSquare size={18} /> EcoBot
+              </Link>
               <Link aria-current={profile ? "page" : undefined} href="/dashboard/profile">
                 <UserRound size={18} /> Profile
               </Link>
@@ -197,7 +213,8 @@ async function Protected({
             Your profile was saved.
           </p>
         )}
-        {!payments &&
+        {!assistant &&
+          !payments &&
           !assigned &&
           !requests &&
           !operators &&
@@ -224,6 +241,8 @@ async function Protected({
           <PickupPageBody page={pickup} token={token} viewer={viewer} />
         ) : payments && role === "CUSTOMER" ? (
           <Payments page={payments} token={token} query={params.page} />
+        ) : assistant && role === "CUSTOMER" ? (
+          <EcoChat key={viewer.id} />
         ) : profile ? (
           <Profile viewer={viewer} />
         ) : (

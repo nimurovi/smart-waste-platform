@@ -33,6 +33,12 @@ The checklist preserves the original requirement IDs. A repeated workflow check 
 | [11 · UI design requirements](#req-11) | 24 |
 | **Total** | **508** |
 
+## Step 30 review · 27 December 2026
+
+The owner confirmed a clean Step 29 checkout at `ac6a55d8648bdc7959470c8801604215a5c24c55` on main and origin/main and selected Google Gemini for Step 30.
+
+The [EcoBot verification record](./STEP_30.md) includes the owner’s live checks through Step 30.6.14 and the isolated regression results. The owner confirmed setup, replies and recovery. Fourteen additional checks passed. The live item match confirms REQ-7.03. All 24 Section 7 requirements are verified. This brings the total to **374 of 508 verified (73.62%)** with 134 open. The Step 30 Git commit is pending.
+
 ## Step 29 review · 27 December 2026
 
 The owner confirmed a clean Step 28 checkout at `58d8c134bdde12309b49a98575579c5a2aeeacdf` on both main and origin/main. The previous reviews below describe their respective snapshots.
@@ -102,7 +108,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 - Keep the Next.js client and the modular Express server in one repository. Use TypeScript on both sides. The current server mounts business routes at `/api/v1`. Run the projects from their own directories.
 - Preserve exactly three roles. Keep collection, payment and per-category processing statuses separate.
-- Use SSLCommerz as the sole payment provider. The first integration uses the sandbox. The AI provider decision is still open.
+- Use SSLCommerz as the sole payment provider. The first integration uses the sandbox. Use Google Gemini through Express for the Customer assistant.
 - Step 22 stores accepted examples with each category and lets Admins maintain recycling centers. Step 23 uses collectionStartedAt for the collection-start boundary. Step 26 accepts zero for an individual material if the total is positive. Zero-fee settlement remains open. Verified cancellation permits a new payment attempt. A cancelled checkout must keep the collection request active and eligible for retry.
 - For the next database design step, use the saved unit-price rules in Sections 5.1 and 5.2 and the transition rules in Section 6.
 
@@ -617,39 +623,39 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### 7.1 AI chatbot
 
-- [ ] `REQ-7.01` Integrate an AI-powered Waste Management Assistant via Gemini or another suitable AI API.
-- [ ] `REQ-7.02` Explain different waste categories.
-- [ ] `REQ-7.03` Suggest categories based on user descriptions.
-- [ ] `REQ-7.04` Explain recycling of plastic, paper, glass and metal.
-- [ ] `REQ-7.05` Explain which waste types the platform actually accepts.
-- [ ] `REQ-7.06` Guide Customers through creating a collection request.
-- [ ] `REQ-7.07` Explain the platform's collection process.
-- [ ] `REQ-7.08` Provide waste reduction tips.
-- [ ] `REQ-7.09` Answer general recycling questions.
+- [x] `REQ-7.01` Integrate an AI-powered Waste Management Assistant via Gemini or another suitable AI API.
+- [x] `REQ-7.02` Explain different waste categories.
+- [x] `REQ-7.03` Suggest categories based on user descriptions.
+- [x] `REQ-7.04` Explain recycling of plastic, paper, glass and metal.
+- [x] `REQ-7.05` Explain which waste types the platform actually accepts.
+- [x] `REQ-7.06` Guide Customers through creating a collection request.
+- [x] `REQ-7.07` Explain the platform's collection process.
+- [x] `REQ-7.08` Provide waste reduction tips.
+- [x] `REQ-7.09` Answer general recycling questions.
 
 ### 7.2 Backend
 
-- [ ] `REQ-7.10` Configure AI API in Express.
-- [ ] `REQ-7.11` Create a dedicated AI endpoint.
-- [ ] `REQ-7.12` Store API key in environment variables.
-- [ ] `REQ-7.13` Provide suitable system instructions defining assistant scope and limits.
-- [ ] `REQ-7.14` Handle AI API errors.
-- [ ] `REQ-7.15` Handle loading and response states.
+- [x] `REQ-7.10` Configure AI API in Express.
+- [x] `REQ-7.11` Create a dedicated AI endpoint.
+- [x] `REQ-7.12` Store API key in environment variables.
+- [x] `REQ-7.13` Provide suitable system instructions defining assistant scope and limits.
+- [x] `REQ-7.14` Handle AI API errors.
+- [x] `REQ-7.15` Handle loading and response states.
 
 ### 7.3 Frontend
 
-- [ ] `REQ-7.16` Create a Customer chatbot interface.
-- [ ] `REQ-7.17` Display user messages.
-- [ ] `REQ-7.18` Display AI responses.
-- [ ] `REQ-7.19` Show loading indicator.
-- [ ] `REQ-7.20` Display appropriate error messages.
-- [ ] `REQ-7.21` Support multiple messages in a conversation.
+- [x] `REQ-7.16` Create a Customer chatbot interface.
+- [x] `REQ-7.17` Display user messages.
+- [x] `REQ-7.18` Display AI responses.
+- [x] `REQ-7.19` Show loading indicator.
+- [x] `REQ-7.20` Display appropriate error messages.
+- [x] `REQ-7.21` Support multiple messages in a conversation.
 
 ### Accuracy and scope
 
-- [ ] `REQ-7.22` Never invent collection records or request statuses.
-- [ ] `REQ-7.23` Never invent payment information or transactions.
-- [ ] `REQ-7.24` Never invent platform statistics.
+- [x] `REQ-7.22` Never invent collection records or request statuses.
+- [x] `REQ-7.23` Never invent payment information or transactions.
+- [x] `REQ-7.24` Never invent platform statistics.
 
 > General recycling guidance is sufficient. AI image classification, image generation and advanced automation are optional. When personal facts are unavailable, direct the user to their own dashboard.
 
@@ -667,7 +673,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [ ] `REQ-8.04` **In progress** · Show form submission state.
 - [ ] `REQ-8.05` **In progress** · Show image upload progress or loading.
 - [x] `REQ-8.06` Show payment processing state.
-- [ ] `REQ-8.07` Show AI response loading.
+- [x] `REQ-8.07` Show AI response loading.
 
 ### 8.2 Error pages
 
@@ -784,7 +790,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 ### Payment, AI and tools
 
 - [x] `REQ-10.15` Choose one payment gateway, SSLCommerz or Stripe.
-- [ ] `REQ-10.16` Use Google Gemini API or another suitable AI API.
+- [x] `REQ-10.16` Use Google Gemini API or another suitable AI API.
 - [ ] `REQ-10.17` **In progress** · Use Cloudinary for image uploads.
 - [x] `REQ-10.18` Use Recharts for charts.
 - [x] `REQ-10.19` Use Git for source control.

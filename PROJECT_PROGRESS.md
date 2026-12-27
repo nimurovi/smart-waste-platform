@@ -1,29 +1,72 @@
 # Smart Waste Collection & Recycling Platform
 
-**25 December 2026 · Step 18.7 reported complete · Step 18.8 GitHub checkpoint pending**
+**27 December 2026 · Step 30.6.14 tested · Step 30 Git checkpoint pending**
 
-[Repository](https://github.com/nimurovi/smart-waste-platform) · [Requirements](./REQUIREMENTS.md) · [Database design](./DATABASE_DESIGN.md)
+[Repository](https://github.com/nimurovi/smart-waste-platform) · [Master checklist](./REQUIREMENTS.md) · [Database design](./DATABASE_DESIGN.md) · [EcoBot evidence](./STEP_30.md)
 
 ## Where to resume
 
-The owner completed the backend foundation and reported finishing the combined verification. The client is still the Next.js starter. **The next development step is 19.1, Better Auth setup with the MongoDB adapter.** Authentication and the business modules have not yet been implemented.
+Review the Windows working tree and prepare the Step 30 commit. The last confirmed Git baseline is Step 29, `ac6a55d8648bdc7959470c8801604215a5c24c55`. The Step 30 commit and push are unconfirmed. Keep the current Windows source when changing accounts.
 
-First check the Step 18.8 commit on `main`. The owner supplied the initial push output for [6ef0444](https://github.com/nimurovi/smart-waste-platform/commit/6ef0444). Later commit hashes and the latest push have not been independently confirmed. If the Step 18 files and this log are already on GitHub, continue with Step 19.1.
+**374 of 508 checks verified · 134 open.** These figures measure coverage of the checklist. The checklist also contains 345 proposed scenarios. The original counts in older step notes are historical.
 
-```powershell
-Set-Location E:\projects\smart-waste-platform
-git status --short --branch
-git log -3 --oneline --decorate
-git ls-remote origin refs/heads/main
-```
+## Progress by section
 
-Compare the local `main` commit to the remote hash. Check for uncommitted files before assuming another computer or account has all the code.
+| Section | Verified | Open | Total |
+|---|---:|---:|---:|
+| 1 · Project overview | 2 | 11 | 13 |
+| 2 · Layout and page structure | 0 | 30 | 30 |
+| 3 · Authentication system | 27 | 5 | 32 |
+| 4 · Public website | 15 | 33 | 48 |
+| 5.1 · Customer Dashboard | 77 | 0 | 77 |
+| 5.2 · Operator Dashboard | 58 | 1 | 59 |
+| 5.3 · Admin Dashboard | 74 | 0 | 74 |
+| 6 · Collection and payment workflow | 46 | 5 | 51 |
+| 7 · Mandatory AI integration | 24 | 0 | 24 |
+| 8 · Additional submission expectations | 16 | 20 | 36 |
+| 9 · Challenge requirements | 14 | 6 | 20 |
+| 10 · Technology stack | 18 | 2 | 20 |
+| 11 · UI design requirements | 3 | 21 | 24 |
+| **Total** | **374** | **134** | **508** |
 
-## Continuing from another ChatGPT account
+## Step 30 test record
 
-Give the new chat this file, `REQUIREMENTS.md`, `DATABASE_DESIGN.md`, and access to the current code or the relevant source files. Never share a live `.env`, keys, passwords or database credentials. The original handoff predates the backend implementation.
+- EcoBot uses Google Gemini through the Customer endpoint `POST /api/v1/assistant/chat`. Keep the API key on the server. The browser showed a kitchen waste answer, a follow-up on plastic packaging, and general recycling advice.
+- The live tests confirmed category explanations and the active catalog, recycling processes for four materials, pickup creation and tracking, practical waste reduction tips and general guidance. Questions about personal records and platform totals led to dashboard pages without fabricated data. See STEP_30.md for the exact checks and their limits.
+- After stopping Express, the Customer saw a clear connection error. The Customer received cardboard recycling guidance after restart. The owner confirmed that the loading animation appeared, the send button was disabled while waiting and the input became usable again.
+- **REQ-7.03 passed** — The Customer entered “lip” without naming its category. EcoBot suggested “tree” at ৳100.00/kg, displayed the matching example and linked to Waste categories. This matched the active test record. All 24 Section 7 requirements have now passed.
+- In the isolated review environment, server typechecking and the build passed. The updated full suite ran 227 tests with 225 passing, zero failures and two optional live Cloudinary checks skipped (category and collection proof images). All 21 EcoBot tests passed with simulated Gemini responses. The separate live browser evidence came from the owner.
 
-> Guide me in simple English, one step at a time. I use Windows, PowerShell and VS Code. Keep the Next.js client and modular Express server in one repository. Label terminal commands and editor instructions separately. Give the complete contents of each new or changed source file. Wait for my result before moving on. Check existing files and the requirements before changing them. Start from the checkpoint above.
+## Implementation since Step 18
+
+| Steps | Work in the source |
+|---|---|
+| 19–21 | Better Auth, MongoDB adapter, email and Google login, initial Admin setup, JWT middleware, access control and Admin management of Operators. Preserve the existing Admin. |
+| 22–24 | Admin categories, service areas and recycling centers. Customer pickup form, saved prices, request details, review, assignment, cancellation and notifications. |
+| 25–26 | Operator scheduling, collection, actual weights and backend fee calculation. |
+| 27–29 | SSLCommerz sandbox, transaction history, recycling, completion and dashboard reports. Keep request, payment and processing statuses separate. |
+| 30 | EcoBot chat and server integration. Fixes cover recycling steps, booking versus tracking, and counted household tips. The Customer page is `/dashboard/assistant`. |
+
+## After the Git checkpoint
+
+The proposed next development step is to review the public layout in Section 2, beginning with the responsive navbar and authentication states. Build the footer, remaining public pages and Services from the existing Admin catalog. Follow the unchecked items in REQUIREMENTS.md.
+
+Other open verification includes live Cloudinary uploads, Customer profile images, responsive layouts and SSLCommerz failure, cancellation, retry and duplicate settlement. A sandbox success was previously reported. Resolve fees outside the supported checkout range, including zero, before production. Preserve gateway verification.
+
+## Continuing from another account
+
+Attach the current progress file, requirements, Step 30 record and design proposal, or the combined handoff. Provide the latest project source separately if needed. Exclude secrets and personal records.
+
+> Continue Smart Waste on Windows from Step 30.6.14. First check the latest Git status and log. Prepare the Step 30 checkpoint if pending. All 24 AI requirements have passed. After the checkpoint, begin Step 31 with the public navigation bar. Work in simple English, one step at a time, with separate PowerShell commands and full contents of each changed file. Preserve the modular Express and Next.js structure. Never request credentials, environment files or tokens. Do not repeat Admin setup. Wait for my result between steps.
+
+## Windows development
+
+The project root is `E:\projects\smart-waste-platform`. Start `npm run dev` in separate terminals under `server` and `client`. The app uses localhost ports 5000 and 3000 respectively. Use the existing local environment files privately. The Step 30 notes contain the focused test instructions.
+
+## Historical record through Step 18
+
+The following entries record the early foundation work. Use the checkpoint above for current status.
+
 
 ## Completed work
 
@@ -140,44 +183,3 @@ finally {
     Remove-Item Env:RUN_CLOUDINARY_TESTS -ErrorAction SilentlyContinue
 }
 ```
-
-## Requirements and remaining verification
-
-The last recorded checklist count is **8 verified, 2 in progress and 498 pending** across 508 requirement IDs. The 45 engineering checks are separate from the 345 proposed acceptance scenarios. No checklist IDs were reclassified in this update.
-
-- The recorded verified IDs are `REQ-10.01`, `REQ-10.02`, `REQ-10.10` through `REQ-10.13`, `REQ-10.19` and `REQ-10.20`.
-- `REQ-10.04` still needs Tailwind styling on a real application page. `REQ-10.14` still needs a Mongoose business model saved and read back.
-- Sections 8.4, 8.5 and Challenge 1 have reusable backend support. Connect them to actual forms, routes, records and role-specific pages before marking those requirements complete.
-- Frontend error pages, a client production build, end-to-end workflows and the full acceptance review remain outstanding.
-
-## Next milestones
-
-| Step | Work |
-|---|---|
-| 19.1 | Inspect the current server package, configuration, Mongoose connection and middleware order. Check Better Auth and MongoDB adapter compatibility before installing. |
-| 19 | Configure Better Auth, email/password and Google login. Public registration creates Customers only. Securely initialize the Admin. Only an Admin may create Operators. |
-| 20 | Verify bearer JWTs in Express, enforce roles and ownership, and protect dashboards. Redirect Customers to `/dashboard`, Operators to `/operator/dashboard` and Admins to `/admin/dashboard`. |
-| Later | Implement public pages, three dashboards, pickup requests, verified payments, recycling, notifications, AI, analytics, responsive design and the requirements review. |
-
-Keep request status, payment status and processing status separate. Choose one payment provider and one AI provider later. The database design is a proposal.
-
-## Local development reference
-
-Open two PowerShell terminals at the project root. Run `npm run dev` in each respective folder. The backend needs the owner's local environment configuration.
-
-| Folder | Local address | Purpose |
-|---|---|---|
-| `client/` | http://localhost:3000 | Next.js |
-| `server/` | http://localhost:5000/api/v1/health | Express health check |
-
-The backend entry point is `server/src/server.ts`. Express setup is in `server/src/app.ts`. Central routes and configuration live under `server/src/app/`. Empty folders may be absent in a fresh checkout.
-
-The server environment uses `NODE_ENV`, `PORT`, `CLIENT_URL`, `DATABASE_URL`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET`. Keep placeholders in `server/.env.example` and local values only in the ignored `server/.env`.
-
-## Session update template
-
-- Date and latest code commit
-- Requirement IDs touched and files changed
-- What was actually tested and the outcome
-- Unverified work, decisions or blockers
-- One next step
