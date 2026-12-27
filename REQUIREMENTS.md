@@ -33,9 +33,13 @@ The checklist preserves the original requirement IDs. A repeated workflow check 
 | [11 · UI design requirements](#req-11) | 24 |
 | **Total** | **508** |
 
+## Step 34 · Collection services · 28 December 2026
+
+[Services review](./STEP_34.md) covers REQ-4.29–4.36 and adds eight verified items. Section 4 now has coverage for 48 of 48 items. The total is **437 of 508 (86.02%)** with 71 open. The Step 34 Windows checks and Git publication are pending.
+
 ## Step 33 · Public homepage · 28 December 2026
 
-[Homepage evidence](./STEP_33.md) covers REQ-4.01–4.28. The review adds 25 verified checkpoints and rechecks the three existing hero actions. This brings the total to **429 of 508 (84.45%)** with 79 open. The Windows walkthrough and Step 33 Git checks are pending. The pinned Step 32 baseline is `ac3444c`. REQ-4.29–4.36 remain open.
+[Homepage evidence](./STEP_33.md) covers REQ-4.01–4.28. The review adds 25 verified checkpoints and rechecks the three existing hero actions. This brings the total to **429 of 508 (84.45%)** with 79 open. The owner confirmed installation and a visual review, then verified the push at `324b196`. Separate Windows interaction and responsive checks remain open.
 
 ## Step 32 · Public footer · 27 December 2026
 
@@ -266,14 +270,14 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### 4.2 Our Services
 
-- [ ] `REQ-4.29` Implement /services.
-- [ ] `REQ-4.30` Present collection services as attractive cards.
-- [ ] `REQ-4.31` Show service descriptions.
-- [ ] `REQ-4.32` Show relevant images or icons.
-- [ ] `REQ-4.33` Load available categories dynamically from MongoDB where applicable.
-- [ ] `REQ-4.34` Provide Request Pickup.
-- [ ] `REQ-4.35` Derive collection services from Admin-created waste categories.
-- [ ] `REQ-4.36` Do not create a separate service management system.
+- [x] `REQ-4.29` Implement /services.
+- [x] `REQ-4.30` Present collection services as attractive cards.
+- [x] `REQ-4.31` Show service descriptions.
+- [x] `REQ-4.32` Show relevant images or icons.
+- [x] `REQ-4.33` Load available categories dynamically from MongoDB where applicable.
+- [x] `REQ-4.34` Provide Request Pickup.
+- [x] `REQ-4.35` Derive collection services from Admin-created waste categories.
+- [x] `REQ-4.36` Do not create a separate service management system.
 
 ### 4.3 Waste Categories
 

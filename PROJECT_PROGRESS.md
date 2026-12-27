@@ -1,14 +1,14 @@
 # Smart Waste Collection & Recycling Platform
 
-**28 December 2026 · Step 33 · Public homepage reviewed in isolation**
+**28 December 2026 · Step 34 · Services page reviewed in isolation**
 
 [Repository](https://github.com/nimurovi/smart-waste-platform) · [Master checklist](./REQUIREMENTS.md) · [Database design](./DATABASE_DESIGN.md) · [EcoBot evidence](./STEP_30.md)
 
 ## Where to resume
 
-The owner confirmed a clean Windows working tree on main. Local HEAD and GitHub main both matched the [Step 32 commit](https://github.com/nimurovi/smart-waste-platform/commit/ac3444cede486abcd21fede5e39ae12228408852) at `ac3444cede486abcd21fede5e39ae12228408852`. Step 32 ended with 404 verified checkpoints. Step 33 builds on that commit.
+The owner confirmed that Windows main and GitHub main both pointed to [324b196](https://github.com/nimurovi/smart-waste-platform/commit/324b19666eac2419d4d6851680da1a2a0e6128cd) with a clean working tree after Step 33. The Step 34 package is based on that commit. Continue with the [Step 34 Windows checks](./STEP_34.md#windows-checks) at the first unfinished step. Windows installation, verification, commit and push are pending for Step 34.
 
-**429 of 508 checks verified on the review copy or in earlier steps · 79 open (84.45%).** The 345 proposed scenarios remain a separate test plan. The new review covers 25 more checkpoints. Windows verification, commit and GitHub synchronization for Step 33 are pending. See the [homepage evidence and Windows checklist](./STEP_33.md).
+**437 of 508 checks verified in earlier steps or on the review copy · 71 open (86.02%).** The checklist includes 345 proposed scenarios. These figures describe requirement coverage. They do not measure time spent or count executed tests.
 
 ## Progress by section
 
@@ -17,7 +17,7 @@ The owner confirmed a clean Windows working tree on main. Local HEAD and GitHub 
 | 1 · Project overview | 2 | 11 | 13 |
 | 2 · Layout and page structure | 30 | 0 | 30 |
 | 3 · Authentication system | 27 | 5 | 32 |
-| 4 · Public website | 40 | 8 | 48 |
+| 4 · Public website | 48 | 0 | 48 |
 | 5.1 · Customer Dashboard | 77 | 0 | 77 |
 | 5.2 · Operator Dashboard | 58 | 1 | 59 |
 | 5.3 · Admin Dashboard | 74 | 0 | 74 |
@@ -27,11 +27,15 @@ The owner confirmed a clean Windows working tree on main. Local HEAD and GitHub 
 | 9 · Challenge requirements | 14 | 6 | 20 |
 | 10 · Technology stack | 18 | 2 | 20 |
 | 11 · UI design requirements | 3 | 21 | 24 |
-| **Total** | **429** | **79** | **508** |
+| **Total** | **437** | **71** | **508** |
+
+## Step 34 · Public collection services
+
+[Services evidence](./STEP_34.md) covers REQ-4.29–4.36. Guests can see current collection options, rates and accepted examples. Both pickup links respect the current role. The page uses the same active catalog as the category guide. The review used the existing public Express route with temporary MongoDB data and simulated accounts. Section 4 has evidence for all 48 items. Wider responsive checks remain open.
 
 ## Step 33 · Seven-section homepage
 
-The homepage retains the shared navigation, hero actions and footer. It adds active category cards, six benefits, five illustrated stages, recycling guidance, a local preparation checklist and eight common questions. [Step 33 evidence](./STEP_33.md) covers REQ-4.01–4.28, including regression checks for the three previously verified hero actions. The catalog test used the existing Express route and a temporary MongoDB database. Role checks used simulated sessions. The separate Services requirements and site-wide review remain open.
+The homepage retains the shared navigation, hero actions and footer. It adds active category cards, six benefits, five illustrated stages, recycling guidance, a local preparation checklist and eight common questions. [Step 33 evidence](./STEP_33.md) covers REQ-4.01–4.28, including regression checks for the three previously verified hero actions. The catalog test used the existing Express route and a temporary MongoDB database. Role checks used simulated sessions. The owner confirmed installation and a visual check, then pushed the ten files. Separate Windows interaction and responsive checks remain open.
 
 ## Step 32 · Shared public footer
 
@@ -86,7 +90,8 @@ The navigation source is in `client/src/lib/public-navigation.ts` and `client/sr
 | 30 | EcoBot chat and server integration. Fixes cover recycling steps, booking versus tracking, and counted household tips. The Customer page is `/dashboard/assistant`. |
 | 31 | Public navigation, role-based account menus, About Us and Services. |
 | 32 | Shared footer, linked category cards, public contact links and two policy pages. |
-| 33 | Seven-section homepage. Review copy passed. Windows checks pending. |
+| 33 | Seven-section homepage, pushed at `324b196`. |
+| 34 | Services, pricing guide and role-aware pickup links. Windows checks pending. |
 
 ## Remaining verification
 
@@ -96,9 +101,9 @@ Other open verification includes live Cloudinary uploads, Customer profile image
 
 ## Continuing from another account
 
-Attach the current progress file, requirements, Step 33 record and design proposal, or the combined handoff. Provide the latest project source separately if needed. Exclude secrets and personal records.
+Attach the current progress file, requirements, Step 34 record and design proposal, or the combined handoff. Provide the latest project source separately if needed. Exclude secrets and personal records.
 
-> Continue Smart Waste on Windows at Step 33. The homepage passed review-copy checks. Confirm the last completed Windows step before continuing. Compare local and remote Git history before resuming. Work in simple English, one step at a time, with separate PowerShell commands and full contents of each changed file. Preserve the modular Express and Next.js structure. Never request credentials, environment files or tokens. Do not repeat Admin setup. Wait for my result between steps.
+> Continue Smart Waste on Windows at Step 34. The Services page passed review-copy checks. Confirm the last completed Windows step before continuing. Compare local and remote Git history before resuming. Work in simple English, one step at a time, with separate PowerShell commands and full contents of each changed file. Preserve the modular Express and Next.js structure. Never request credentials, environment files or tokens. Do not repeat Admin setup. Wait for my result between steps.
 
 ## Windows development
 

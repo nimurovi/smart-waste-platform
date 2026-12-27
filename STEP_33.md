@@ -2,7 +2,7 @@
 
 28 December 2026 · [Step 32 baseline](https://github.com/nimurovi/smart-waste-platform/commit/ac3444cede486abcd21fede5e39ae12228408852)
 
-The owner reported a clean main branch with identical local and GitHub hashes at Step 32. The Step 33 review used an isolated copy of that archive. Windows installation, local testing and Git publication are pending.
+The owner reported a clean main branch with identical local and GitHub hashes at Step 32. The Step 33 review used an isolated copy of that archive. The owner installed the package, reported completing the client checks and confirmed a visual review. Local HEAD and GitHub main matched [324b196](https://github.com/nimurovi/smart-waste-platform/commit/324b19666eac2419d4d6851680da1a2a0e6128cd). The tree was clean.
 
 ## What changed
 
@@ -35,14 +35,14 @@ The original 508 checkpoint IDs and 345 proposed scenarios are unchanged. The ho
 
 ## Windows checks
 
-Complete these one at a time with the owner. All boxes below start open.
+The owner reported completing the client command sequence without supplying the full output. Detailed Windows browser checks below remain open unless specifically confirmed.
 
-- [ ] Extract the ZIP outside the repository and run the read-only installer check from the project root. Confirm the ten listed files.
-- [ ] After confirmation, apply the package. Review Git status, the changed paths and whitespace checks. Keep the backup path.
+- [x] Extract the ZIP outside the repository and run the read-only installer check from the project root. Confirm the ten listed files.
+- [x] After confirmation, apply the package. Review Git status, the changed paths and whitespace checks. Keep the backup path.
 - [ ] Run client lint, TypeScript and a production build. Record the actual results.
 - [ ] Open the homepage signed out. Check all seven sections, navigation, footer, guest pickup and Explore Services. Compare category names and images with the current active catalog. Open Learn More and check the selected examples.
 - [ ] Test the preparation checklist, Reset and FAQ controls by keyboard. Check phone, tablet and desktop widths for wrapping and overflow.
 - [ ] Confirm the Customer pickup link and the separate Operator and Admin dashboard links with existing test accounts.
-- [ ] Record the Windows results in the project notes. Review the staged file list and whitespace before committing. After pushing, confirm a clean working tree and matching local and remote main hashes.
+- [x] Record the Windows results in the project notes. Review the staged file list and whitespace before committing. After pushing, confirm a clean working tree and matching local and remote main hashes.
 
-Stop after Step 33 until the owner confirms the next step.
+The owner approved Step 34. See [Services](./STEP_34.md).

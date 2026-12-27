@@ -1,0 +1,323 @@
+.page {
+  width: min(89%, 1320px);
+  margin-inline: auto;
+  padding: clamp(22px, 3vw, 48px) 0 clamp(54px, 6vw, 96px);
+  --gap: clamp(18px, 2vw, 30px);
+  --space: clamp(48px, 5vw, 76px);
+  overflow-wrap: anywhere;
+}
+.page :is(a, section) {
+  scroll-margin-top: 104px;
+}
+.page h2 {
+  font-size: clamp(1.8rem, 3vw, 2.8rem);
+  letter-spacing: -0.05em;
+  line-height: 1.15;
+}
+.page h3 {
+  font-size: clamp(1.12rem, 1.5vw, 1.32rem);
+  line-height: 1.35;
+  letter-spacing: -0.03em;
+}
+.page :is(h1, h2, h3) + p {
+  color: var(--muted);
+  line-height: 1.7;
+  margin-top: 12px;
+}
+.hero,
+.banner {
+  border-radius: clamp(22px, 2.4vw, 38px);
+  display: grid;
+  align-items: center;
+  gap: var(--gap);
+}
+.hero {
+  background: linear-gradient(116deg, #edf6e6 25%, #e0f1ce);
+  grid-template-columns: 1.08fr 1fr;
+  padding: clamp(28px, 4vw, 64px) clamp(20px, 3vw, 50px) clamp(28px, 4vw, 64px)
+    clamp(24px, 4.6vw, 80px);
+}
+.hero h1 {
+  font-size: clamp(2.5rem, 5vw, 4.6rem);
+  line-height: 1.11;
+  letter-spacing: -0.06em;
+  margin: 18px 0;
+}
+.hero em {
+  font-style: normal;
+  color: var(--leaf);
+}
+.hero h1 + p {
+  font-size: clamp(1rem, 1.22vw, 1.14rem);
+  max-width: 49ch;
+  color: #38584a;
+}
+.hero img {
+  width: 100%;
+  height: auto;
+  max-width: 590px;
+  justify-self: center;
+}
+.actions,
+.link {
+  display: flex;
+  align-items: center;
+}
+.actions {
+  gap: 10px 26px;
+  flex-wrap: wrap;
+  margin-top: 26px;
+}
+.link {
+  gap: 7px;
+  width: fit-content;
+  min-height: 44px;
+  color: var(--pine);
+  font-weight: 730;
+  font-size: 0.935rem;
+}
+.link svg {
+  flex: none;
+}
+.link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.catalog,
+.fees,
+.banner {
+  margin-top: var(--space);
+}
+.grid,
+.fees ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+  margin-top: 30px;
+}
+.card,
+.skeleton,
+.notice {
+  background: white;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 4px 14px #294b370a;
+}
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  padding: clamp(20px, 2vw, 32px);
+  padding-bottom: 16px;
+}
+.rate {
+  display: inline-block;
+  background: #e9f5df;
+  border-radius: 8px;
+  padding: 6px 11px;
+  margin-bottom: 13px;
+  color: var(--pine);
+  font-weight: 750;
+  font-size: 0.93rem;
+  line-height: 1.4;
+}
+.content h3 {
+  font-size: clamp(1.22rem, 1.6vw, 1.44rem);
+}
+.description {
+  margin-bottom: 16px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+.content .link {
+  margin-top: auto;
+  border-top: 1px solid #e5ece4;
+  width: 100%;
+  justify-content: space-between;
+  min-height: 54px;
+  padding-top: 12px;
+}
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-top: 24px;
+  padding: 26px;
+  background: #f3f8ee;
+}
+.notice svg {
+  color: var(--pine);
+  flex: none;
+}
+.notice .link {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.skeleton {
+  height: 360px;
+  background: linear-gradient(#d9ead7 0% 50%, #f2f6ef 50%);
+}
+.fees {
+  border-top: 1px solid var(--line);
+  padding-top: var(--space);
+}
+.fees li {
+  padding-right: 3%;
+}
+.fees li > svg {
+  color: var(--leaf);
+  margin-bottom: 18px;
+}
+.banner {
+  background: var(--pine);
+  color: white;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: clamp(24px, 4vw, 62px);
+}
+.banner h2 + p,
+.banner :global(.sw-loading) {
+  color: #e0f4e7;
+}
+.banner a:global(.primary) {
+  background: var(--lime);
+  color: var(--ink);
+}
+.banner a:global(.primary):hover {
+  background: #deffa6;
+}
+.banner a:focus-visible {
+  outline-color: white;
+}
+@media (min-width: 761px) {
+  .card:only-child {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: 40% minmax(0, 1fr);
+  }
+  .card:only-child .visual {
+    position: relative;
+    min-height: 260px;
+  }
+  .card:only-child .visual > div {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+  }
+  .card:only-child .content {
+    align-self: center;
+    padding: clamp(28px, 3vw, 54px);
+  }
+  .card:only-child .description {
+    display: block;
+  }
+}
+@media (min-width: 1061px) {
+  .grid:has(> .card:nth-child(2):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1060px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hero {
+    padding: 32px;
+  }
+  .actions {
+    gap: 8px 18px;
+  }
+}
+@media (max-width: 800px) {
+  .hero,
+  .banner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero img {
+    max-width: 375px;
+  }
+  .hero h1 + p {
+    max-width: 55ch;
+  }
+  .banner a {
+    width: fit-content;
+  }
+  .fees ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .fees li {
+    display: grid;
+    column-gap: 18px;
+    grid-template-columns: auto 1fr;
+    padding: 0;
+  }
+  .fees li > svg {
+    grid-row: 1/3;
+  }
+  .fees h3 + p {
+    margin-top: 5px;
+  }
+}
+@media (max-width: 620px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero,
+  .banner {
+    padding: 26px 20px;
+  }
+  .hero :global(.kicker) {
+    letter-spacing: 0.08em;
+    font-size: 0.68rem;
+  }
+  .skeleton:not(:first-of-type) {
+    display: none;
+  }
+  .hero img {
+    max-width: 340px;
+  }
+  .page a:global(.btn) {
+    font-size: 0.9rem;
+    padding: 0 12px;
+    white-space: normal;
+    min-height: 50px;
+    height: auto;
+  }
+}
+@media (max-width: 520px) {
+  .actions {
+    flex-direction: column;
+  }
+  .page a:global(.btn) {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card img,
+  .link svg {
+    transition: transform 0.22s ease;
+  }
+  .card:is(:hover, :focus-within) img {
+    transform: scale(1.035);
+  }
+  .link:hover svg {
+    transform: translate(2px, -2px);
+  }
+  .skeleton {
+    animation: fade 1.25s ease-in-out infinite alternate;
+  }
+}
+@keyframes fade {
+  to {
+    opacity: 0.5;
+  }
+}

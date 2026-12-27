@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" fill="none">
+  <defs>
+    <pattern id="windows" width="15" height="18" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="6" height="9" rx="1" fill="#aedbbe"/></pattern>
+    <g id="tree">
+      <path d="M35 172V76" stroke="#246544" stroke-width="8"/>
+      <path fill="currentColor" d="M35 0C14 0-4 60 2 98c6 39 59 39 66 0C74 61 57 0 35 0"/>
+      <path d="M35 134V51m0 50 17-16m-18-5L20 65" stroke="#246544" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <g id="bin">
+      <rect x="19" y="146" width="19" height="34" rx="8" fill="#103d30"/>
+      <rect x="92" y="146" width="19" height="34" rx="8" fill="#103d30"/>
+      <path d="M7 30h116l-9 130q0 8-8 8H24q-8 0-8-8z" fill="currentColor"/>
+      <path d="m101 32-8 136h13q8 0 8-8l9-128zM8 30h114l-1 19H9z" fill="#0a3a2c" opacity=".2"/>
+      <path d="M12 24 23 7q2-4 9-4h66q6 0 9 4l11 17Z" fill="currentColor"/>
+      <rect y="18" width="130" height="18" rx="6" fill="currentColor"/>
+      <rect x="43" y="9" width="44" height="6" rx="3" fill="#092f29" opacity=".55"/>
+      <path d="M18 26h78M21 52l6 100" stroke="white" stroke-opacity=".32" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <g id="loop" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m-12-12 8-14q4-7 8 0l10 17M2-12l12 3 3-12M19 0l8 14q4 7-4 7H4m9-9-9 9 9 9m-20-9h-16q-8 0-4-7l10-17m3 12-3-12-12 4"/>
+    </g>
+  </defs>
+  <circle cx="363" cy="106" r="85" fill="#ffd16d"/>
+  <path d="M95 99q6-17 26-13c6-34 60-38 68-1q22-3 26 14zm290-25q4-13 21-11c7-27 47-27 54 0q15-4 23 11z" fill="#fffef9"/>
+  <path d="M129 268V144h47v32h20V89h42v55h25v-24h40v70h44v-74h48v36h23v-41h35v49h26v108" fill="#bddfc6"/>
+  <path d="M199 91h36v92h-36zm68 32h32v73h-32zm83-4h43v58h-43zm72-5h27v93h-27z" fill="url(#windows)"/>
+  <path d="M35 258Q82 127 254 204T550 207l12 78H35" fill="#92cb75"/>
+  <path d="M26 264q77-83 202-23 79 55 201-31t140 74H26Z" fill="#57ac69"/>
+  <use href="#tree" transform="translate(69 99) scale(1.04)" color="#38945b"/>
+  <use href="#tree" transform="translate(469 69) scale(1.22)" color="#62ae4d"/>
+  <use href="#tree" transform="translate(531 162) scale(.7)" color="#21855c"/>
+  <ellipse cx="300" cy="286" rx="284" ry="38" fill="#aed674"/>
+  <ellipse cx="296" cy="303" rx="222" ry="17" fill="#487a37" opacity=".45"/>
+  <use href="#bin" transform="translate(116 124)" color="#f5ac3b"/>
+  <use href="#loop" transform="translate(176 224) scale(.8)" color="#70432a"/>
+  <use href="#bin" transform="translate(354 124)" color="#349b99"/>
+  <use href="#loop" transform="translate(414 224) scale(.8)" color="#e1f8ea"/>
+  <use href="#bin" transform="translate(218 103) scale(1.2)" color="#087552"/>
+  <use href="#loop" transform="translate(291 223) scale(1.1)" color="#d3fa87"/>
+  <path d="M114 302q-41 3-55-34 40 1 55 34m0 0q-30-18-16-58 25 23 16 58m382-3q-12-29 11-51 10 26-11 51m0 0q8-30 44-31-9 27-44 31" fill="#176941"/>
+  <path d="M235 45q13-3 20 10 5-14 18-14m-9 30q10-3 14 5 4-10 12-10" stroke="#125b45" stroke-width="4" stroke-linecap="round"/>
+</svg>
