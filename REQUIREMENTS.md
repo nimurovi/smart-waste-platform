@@ -33,6 +33,12 @@ The checklist preserves the original requirement IDs. A repeated workflow check 
 | [11 · UI design requirements](#req-11) | 24 |
 | **Total** | **508** |
 
+## Step 28 review · 27 December 2026
+
+The [sorting and completion test record](./STEP_28.md) covers the assigned Operator queue, exact weight checks, centers, staff notes, completion and Customer notification. This package adds 29 verified checkpoints for recycling and the request lifecycle. The Step 27 sandbox evidence supports 10 further checks. The package checklist now has 320 of 508 verified (62.99%) and 188 remaining. These counts measure checkpoint coverage. Step 28 installation on Windows and a Git commit remain pending.
+
+The owner confirmed Step 27 including the checkout path correction at `2cd3316e9ec542b97c89149f85051eb793b978d5` on local main and origin/main. The sandbox verified a BDT 500.00 payment. The owner confirmed the request, history, notification and dashboard total. Provider-declared failure, cancellation, retry after those outcomes and duplicate settlement acceptance remain open. Earlier reviews describe their original release dates.
+
 ## Step 27 review · 27 December 2026
 
 The owner selected SSLCommerz. See the [sandbox setup and verification record](./STEP_27.md) for payment history, checkout and confirmation. Local verification adds 22 checkpoints. Tests used simulated provider responses. The 14 gateway-dependent checks remain open until the real SSLCommerz sandbox is exercised. Step 27 installation on Windows and its Git commit are pending.
@@ -105,7 +111,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [ ] `REQ-1.03` Let businesses request collection.
 - [ ] `REQ-1.04` Let the waste management company manage collection.
 - [ ] `REQ-1.05` Support waste sorting activities.
-- [ ] `REQ-1.06` Support recycling activities.
+- [x] `REQ-1.06` Support recycling activities.
 - [ ] `REQ-1.07` Make collection easier for customers.
 - [ ] `REQ-1.08` Encourage recycling.
 - [ ] `REQ-1.09` Help reduce improper waste disposal.
@@ -334,7 +340,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [x] `REQ-5.1.59` Show payment status.
 - [x] `REQ-5.1.60` Show collection status.
 - [x] `REQ-5.1.61` Show collection notes.
-- [ ] `REQ-5.1.62` **In progress** · Show recycling summary.
+- [x] `REQ-5.1.62` Show recycling summary.
 - [x] `REQ-5.1.63` Show a simple status timeline.
 - [x] `REQ-5.1.64` Enforce ownership on request access.
 - [x] `REQ-5.1.65` Allow cancellation only in REQUESTED, APPROVED or SCHEDULED and only before collection starts.
@@ -342,7 +348,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### D. Payment history
 
-- [ ] `REQ-5.1.67` **In progress** · Allow Customers to pay collection fees.
+- [x] `REQ-5.1.67` Allow Customers to pay collection fees.
 - [x] `REQ-5.1.68` Show own payment records only at /dashboard/payments.
 - [x] `REQ-5.1.69` Show request number.
 - [x] `REQ-5.1.70` Show transaction ID.
@@ -420,21 +426,21 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### E. Waste sorting and recycling
 
-- [ ] `REQ-5.2.45` Implement /operator/recycling.
-- [ ] `REQ-5.2.46` Only allow recycling records after verified payment.
-- [ ] `REQ-5.2.47` Record actual collected weight per category from the collection record.
-- [ ] `REQ-5.2.48` Record recyclable weight per category.
-- [ ] `REQ-5.2.49` Record non-recyclable weight per category.
-- [ ] `REQ-5.2.50` **In progress** · Allow an optional active recycling center per category where applicable.
-- [ ] `REQ-5.2.51` Record processing notes per category.
-- [ ] `REQ-5.2.52` Require recyclable kg + non-recyclable kg = actual collected kg for each category.
-- [ ] `REQ-5.2.53` Save validated recycling information.
-- [ ] `REQ-5.2.54` Use only PENDING and PROCESSED as category processing statuses.
-- [ ] `REQ-5.2.55` Update each category's processing status.
-- [ ] `REQ-5.2.56` Show recycling information to Admin.
-- [ ] `REQ-5.2.57` Show recycling information to the corresponding Customer.
-- [ ] `REQ-5.2.58` Prevent completion while any selected category is pending.
-- [ ] `REQ-5.2.59` Let the assigned Operator mark the request COMPLETED once every selected category is processed.
+- [x] `REQ-5.2.45` Implement /operator/recycling.
+- [x] `REQ-5.2.46` Only allow recycling records after verified payment.
+- [x] `REQ-5.2.47` Record actual collected weight per category from the collection record.
+- [x] `REQ-5.2.48` Record recyclable weight per category.
+- [x] `REQ-5.2.49` Record non-recyclable weight per category.
+- [x] `REQ-5.2.50` Allow an optional active recycling center per category where applicable.
+- [x] `REQ-5.2.51` Record processing notes per category.
+- [x] `REQ-5.2.52` Require recyclable kg + non-recyclable kg = actual collected kg for each category.
+- [x] `REQ-5.2.53` Save validated recycling information.
+- [x] `REQ-5.2.54` Use only PENDING and PROCESSED as category processing statuses.
+- [x] `REQ-5.2.55` Update each category's processing status.
+- [x] `REQ-5.2.56` Show recycling information to Admin.
+- [x] `REQ-5.2.57` Show recycling information to the corresponding Customer.
+- [x] `REQ-5.2.58` Prevent completion while any selected category is pending.
+- [x] `REQ-5.2.59` Let the assigned Operator mark the request COMPLETED once every selected category is processed.
 
 > Example: 20 kg plastic = 15 kg recyclable + 5 kg non-recyclable. Complicated batch management, automated transportation and external recycling-center integration are outside the required scope.
 
@@ -559,31 +565,31 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [x] `REQ-6.17` Calculate and save final fee using the formula in REQ-5.2.39.
 - [x] `REQ-6.18` Set AWAITING_PAYMENT when confirmed and notify Customer.
 - [x] `REQ-6.19` Step 6. Customer sees final fee and selects Pay Now.
-- [ ] `REQ-6.20` **In progress** · Express creates payment session and directs Customer to gateway.
-- [ ] `REQ-6.21` **In progress** · Handle gateway response, verify with gateway and save transaction.
-- [ ] `REQ-6.22` **In progress** · Only after successful verification set both request and payment to PAID.
+- [x] `REQ-6.20` Express creates payment session and directs Customer to gateway.
+- [x] `REQ-6.21` Handle gateway response, verify with gateway and save transaction.
+- [x] `REQ-6.22` Only after successful verification set both request and payment to PAID.
 - [x] `REQ-6.23` Notify Customer of successful payment.
-- [ ] `REQ-6.24` Step 7. Assigned Operator opens paid request for recycling.
-- [ ] `REQ-6.25` Record recyclable and non-recyclable quantities and optional recycling center.
-- [ ] `REQ-6.26` Validate category totals against actual quantities.
-- [ ] `REQ-6.27` Save recycling information and update category processing status.
-- [ ] `REQ-6.28` Step 8. Operator can mark COMPLETED only when all categories are processed.
-- [ ] `REQ-6.29` Notify Customer of completion.
-- [ ] `REQ-6.30` Show recycling results to Customer and Admin.
+- [x] `REQ-6.24` Step 7. Assigned Operator opens paid request for recycling.
+- [x] `REQ-6.25` Record recyclable and non-recyclable quantities and optional recycling center.
+- [x] `REQ-6.26` Validate category totals against actual quantities.
+- [x] `REQ-6.27` Save recycling information and update category processing status.
+- [x] `REQ-6.28` Step 8. Operator can mark COMPLETED only when all categories are processed.
+- [x] `REQ-6.29` Notify Customer of completion.
+- [x] `REQ-6.30` Show recycling results to Customer and Admin.
 
 ### 6.2 Payment integration
 
 - [x] `REQ-6.31` Use exactly one gateway, SSLCommerz or Stripe.
-- [ ] `REQ-6.32` **In progress** · Create payment sessions in Express.
-- [ ] `REQ-6.33` **In progress** · Redirect Customers to gateway.
-- [ ] `REQ-6.34` **In progress** · Handle successful payments.
+- [x] `REQ-6.32` Create payment sessions in Express.
+- [x] `REQ-6.33` Redirect Customers to gateway.
+- [x] `REQ-6.34` Handle successful payments.
 - [ ] `REQ-6.35` **In progress** · Handle failed payments.
 - [ ] `REQ-6.36` **In progress** · Handle cancelled payments.
-- [ ] `REQ-6.37` **In progress** · Verify responses via the selected gateway's server-side verification mechanism.
+- [x] `REQ-6.37` Verify responses via the selected gateway's server-side verification mechanism.
 - [x] `REQ-6.38` Store transaction records in MongoDB.
 - [x] `REQ-6.39` Show payment results to Customers.
 - [x] `REQ-6.40` Never rely on the frontend success page as proof.
-- [ ] `REQ-6.41` Only verified payments can become PAID.
+- [x] `REQ-6.41` Only verified payments can become PAID.
 - [x] `REQ-6.42` Prevent repeated processing of a transaction.
 - [x] `REQ-6.43` Failed payments must never mark the request paid.
 - [ ] `REQ-6.44` **In progress** · Allow retry after failed or cancelled payment.
@@ -591,12 +597,12 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### 6.3 Request and payment status management
 
-- [ ] `REQ-6.46` Request statuses are exactly REQUESTED, APPROVED, REJECTED, SCHEDULED, COLLECTED, AWAITING_PAYMENT, PAID, COMPLETED and CANCELLED.
-- [ ] `REQ-6.47` Normal order: REQUESTED → APPROVED → SCHEDULED → COLLECTED → AWAITING_PAYMENT → PAID → COMPLETED.
+- [x] `REQ-6.46` Request statuses are exactly REQUESTED, APPROVED, REJECTED, SCHEDULED, COLLECTED, AWAITING_PAYMENT, PAID, COMPLETED and CANCELLED.
+- [x] `REQ-6.47` Normal order: REQUESTED → APPROVED → SCHEDULED → COLLECTED → AWAITING_PAYMENT → PAID → COMPLETED.
 - [x] `REQ-6.48` Admin rejection before collection sets REJECTED.
 - [x] `REQ-6.49` Customer or Admin cancellation before collection sets CANCELLED. Apply the Customer limits in REQ-5.1.65.
 - [x] `REQ-6.50` Payment statuses are exactly UNPAID, PENDING, PAID and FAILED.
-- [ ] `REQ-6.51` **In progress** · Keep requestStatus and paymentStatus independent. Examples: AWAITING_PAYMENT / UNPAID, PAID / PAID, COMPLETED / PAID. Category processing status is separate again.
+- [x] `REQ-6.51` Keep requestStatus and paymentStatus independent. Examples: AWAITING_PAYMENT / UNPAID, PAID / PAID, COMPLETED / PAID. Category processing status is separate again.
 
 <a id="req-7"></a>
 
@@ -693,7 +699,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [x] `REQ-8.27` Validate category creation.
 - [x] `REQ-8.28` Validate pricing management.
 - [x] `REQ-8.29` Validate Operator creation.
-- [ ] `REQ-8.30` Validate recycling records.
+- [x] `REQ-8.30` Validate recycling records.
 - [x] `REQ-8.31` Validate payment information.
 
 ### 8.6 Responsive design
@@ -721,7 +727,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [x] `REQ-9.05` Implement secure JWT verification in Express.
 - [x] `REQ-9.06` Implement role-based Express middleware.
 - [ ] `REQ-9.07` **In progress** · Enforce Customer ownership of personal resources.
-- [ ] `REQ-9.08` **In progress** · Enforce Operator assignment on access to requests and related operations.
+- [x] `REQ-9.08` Enforce Operator assignment on access to requests and related operations.
 
 ### Challenge 3. Advanced MongoDB dashboard aggregation pipelines
 
@@ -738,7 +744,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 - [ ] `REQ-9.17` **In progress** · Prevent duplicate successful payments.
 - [x] `REQ-9.18` Prevent duplicate transaction processing.
-- [ ] `REQ-9.19` **In progress** · Verify transaction details with payment gateway.
+- [x] `REQ-9.19` Verify transaction details with payment gateway.
 - [x] `REQ-9.20` Validate actual collected quantities.
 
 <a id="req-10"></a>

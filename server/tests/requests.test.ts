@@ -1322,3 +1322,97 @@ test("Fee confirmation cannot alter a calculation and failed notification leaves
     /14\.04/,
   );
 });
+
+// Step 28 follows one pickup from submission to completion. Only the provider is simulated.
+test("One request follows the full paid collection and recycling lifecycle", async () => {
+  const id = await startedPickup();
+  await ok(collect(id, weights()));
+  await ok(collect(id, confirmFee));
+  const order = await customerView(id);
+  assert.equal(order.requestStatus, "AWAITING_PAYMENT");
+  assert.equal(order.paymentStatus, "UNPAID");
+  const original = process.env;
+  const network = globalThis.fetch;
+  const key = secret();
+  let ref = "";
+  try {
+    process.env = {
+      ...original,
+      SSLCOMMERZ_SANDBOX_STORE_ID: "test",
+      SSLCOMMERZ_SANDBOX_STORE_PASSWORD: secret(),
+      SSLCOMMERZ_CALLBACK_ORIGIN: "https://callback.example.test",
+    };
+    globalThis.fetch = async (input, init) => {
+      const url = new URL(String(input));
+      if (url.origin === base) return network(input, init);
+      assert.equal(url.origin, "https://sandbox.sslcommerz.com");
+      if (url.pathname === "/gwprocess/v4/api.php") {
+        assert.ok(init?.body instanceof URLSearchParams);
+        ref = init.body.get("tran_id")!;
+        return Response.json({
+          status: "SUCCESS",
+          sessionkey: key,
+          GatewayPageURL: url.origin + "/checkout/test",
+        });
+      }
+      return Response.json({
+        status: "VALID",
+        APIConnect: "DONE",
+        sessionkey: key,
+        tran_id: ref,
+        currency: "BDT",
+        amount: (order.finalFeeMinor / 100).toFixed(2),
+        risk_level: "0",
+        val_id: "v" + ref,
+        bank_tran_id: "b" + ref,
+      });
+    };
+    const attempt = await ok(api("/payments/checkout/" + id, "POST", { postcode: "1230" }));
+    assert.equal(
+      (await ok(api("/payments/" + attempt.attemptId + "/check", "POST", {}))).status,
+      "PAID",
+    );
+  } finally {
+    globalThis.fetch = network;
+    process.env = original;
+  }
+  const view = await assignedView(id);
+  assert.equal(view.requestStatus, "PAID");
+  assert.equal(view.paymentStatus, "PAID");
+  const patch = (body: object) => ok(api("/operator/recycling/" + id, "PATCH", body, staff));
+  const first = await patch({
+    action: "process",
+    version: view.recyclingVersion,
+    categoryId: paper,
+    recyclableKg: "1.5",
+    nonRecyclableKg: "0.005",
+  });
+  const second = await patch({
+    action: "process",
+    version: first.version,
+    categoryId: glass,
+    recyclableKg: "2",
+    nonRecyclableKg: "0.005",
+  });
+  await patch({ action: "complete", version: second.version });
+  const result = await customerView(id);
+  assert.equal(result.paymentStatus, "PAID");
+  assert.equal(result.requestStatus, "COMPLETED");
+  assert.equal(result.finalFeeMinor, order.finalFeeMinor);
+  assert.deepEqual(
+    [...new Set(result.history.map((event: { to: string }) => event.to))],
+    ["REQUESTED", "APPROVED", "SCHEDULED", "COLLECTED", "AWAITING_PAYMENT", "PAID", "COMPLETED"],
+  );
+  const { CollectionRequest } = await import("../src/app/modules/requests/request.model.js");
+  assert.deepEqual([...CollectionRequest.schema.path("requestStatus").options.enum].sort(), [
+    "APPROVED",
+    "AWAITING_PAYMENT",
+    "CANCELLED",
+    "COLLECTED",
+    "COMPLETED",
+    "PAID",
+    "REJECTED",
+    "REQUESTED",
+    "SCHEDULED",
+  ]);
+});

@@ -151,6 +151,16 @@ The backend generates a new attemptId for each checkout and sends it as tran_id.
 
 A callback only requests a reconciliation. Express queries the stored session, validates successful payments with the provider and compares both responses with the saved attempt. The pickup must still point to this attempt and have the same fee, currency, owner and payable state at settlement. Unresolved responses and high-risk results stay pending. Do not release those attempts for a new charge without checking the provider.
 
+### Step 28 · Sorting and completion
+
+An assigned Operator can process a paid pickup only when its receipt has a verification time, a transaction ID and a validation ID. The receipt must match the attempt, pickup, request number, Customer, BDT currency and final fee. A checkout failure, pending attempt or zero fee cannot substitute for verified payment.
+
+Each item starts PENDING. A single confirmed save sets PROCESSED and embeds the two non-negative integer gram values, processedAt, processedBy, optional centerId and centerName snapshot, and optional notes. The original actualGrams never changes during sorting. A zero-weight line explicitly records two zeros. The assigned Operator and Admin see staff notes in their own detail routes. Shared views omit notes and actor identifiers.
+
+The same transaction increments processingUses on any selected active center so concurrent edits or removals cause a retry. Catalog removal deactivates referenced centers. Historical summaries retain the recorded name. Use processed items for analytics.
+
+Completion rechecks all saved weights, processing markers and payment. A transaction records completedAt, completedBy, a history entry and one Customer notification. The request becomes COMPLETED and payment remains PAID. Each write checks the assignment and decisionVersion, then advances the version. No migration or additional collection is needed.
+
 ## 7. Reporting without double counting
 
 First filter by role. Admin sees platform records, Operator sees current assignments, Customer sees own records. Use a consistent reporting time zone and group by year and month together.
@@ -168,7 +178,7 @@ First filter by role. Admin sees platform records, Operator sees current assignm
 ## 8. Questions for the relevant implementation steps
 
 - How should a confirmed zero fee be settled without marking a payment as verified?
-- Who maintains active recycling centers? An initial seed is enough for development if no management page is required.
+- Admins maintain recycling centers at /admin/centers. Operators can omit the center for a material.
 - Should a reassigned scheduled pickup retain its time slot? What counts as a new assignment?
 - How will live merchant approval and reconciliation be handled before production? The test environment uses BDT, Dhaka time and SSLCommerz.
 

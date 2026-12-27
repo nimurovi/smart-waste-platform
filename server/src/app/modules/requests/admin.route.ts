@@ -24,7 +24,7 @@ adminRequestRoutes.get("/:id", async (req, res) => {
   sendResponse(res, {
     statusCode: 200,
     message: "Request review",
-    data: await requestDetails(principal(res), req.params.id),
+    data: await requestDetails(principal(res), req.params.id, "staff"),
   });
 });
 adminRequestRoutes.patch("/:id/decision", async (req, res) => {

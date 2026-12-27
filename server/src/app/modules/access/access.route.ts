@@ -1,3 +1,4 @@
+import { recyclingRoutes } from "../requests/recycling.route.js";
 import { paymentRoutes } from "../payments/payment.route.js";
 import { assignedRoutes } from "../requests/assigned.route.js";
 import { adminRequestRoutes } from "../requests/admin.route.js";
@@ -48,6 +49,7 @@ export function registerAccessRoutes(auth: Auth) {
   });
   protectedRoutes.use("/payments", paymentRoutes);
   protectedRoutes.use("/operator/requests", assignedRoutes);
+  protectedRoutes.use("/operator/recycling", recyclingRoutes);
   protectedRoutes.use("/admin/requests", adminRequestRoutes);
   protectedRoutes.use("/notifications", notificationRoutes);
   protectedRoutes.use("/admin/operators", operatorRoutes);

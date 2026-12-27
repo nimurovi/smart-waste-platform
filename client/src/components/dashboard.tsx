@@ -3,6 +3,7 @@ import { Payments, type PaymentPage } from "./payments/pages";
 import { price } from "./catalog/types";
 import { CreditCard } from "lucide-react";
 import "./assignments/assignments.css";
+import "./recycling/recycling.css";
 import { Assignments, type AssignmentPage } from "./assignments/pages";
 import "./review/review.css";
 import { ReviewDirectory } from "./review/directory";
@@ -18,6 +19,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
+  Recycle,
   CalendarDays,
   Truck,
   CircleCheckBig,
@@ -138,6 +140,7 @@ async function Protected({
   const { token, viewer } = await requireUser(role);
   const params = await query;
   const { welcome, saved } = params;
+  const recycling = assigned === "recycling" || (assigned && params.from === "recycling");
   const title = payments
     ? payments === "history"
       ? "Payments"
@@ -145,7 +148,9 @@ async function Protected({
     : assigned
       ? assigned === "list"
         ? "Assigned requests"
-        : "Manage pickup"
+        : assigned === "recycling"
+          ? "Recycling"
+          : "Manage pickup"
       : requests
         ? params.review
           ? "Review pickup"
@@ -182,10 +187,18 @@ async function Protected({
             Overview
           </Link>
           {role === "OPERATOR" && (
-            <Link href="/operator/requests" aria-current={assigned ? "page" : undefined}>
-              <ClipboardList size={18} />
-              Assigned requests
-            </Link>
+            <>
+              <Link
+                href="/operator/requests"
+                aria-current={assigned && !recycling ? "page" : undefined}
+              >
+                <ClipboardList size={18} />
+                Assigned requests
+              </Link>
+              <Link href="/operator/recycling" aria-current={recycling ? "page" : undefined}>
+                <Recycle size={18} /> Recycling
+              </Link>
+            </>
           )}
           {role === "ADMIN" && (
             <Link href="/admin/requests" aria-current={requests ? "page" : undefined}>

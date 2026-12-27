@@ -1,3 +1,5 @@
+import { RecyclingQueue } from "../recycling/queue";
+import { SortingForm, type Center } from "../recycling/sorting-form";
 import { CollectionForm, type CollectionOptions } from "./collection-form";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -14,10 +16,11 @@ import { AccessError, privateApi, privateEnvelope } from "@/lib/access";
 import { RequestDetails, type Details } from "../pickup/pages";
 import { ScheduleForm, type ScheduleOptions } from "./schedule-form";
 
-export type AssignmentPage = "list" | Promise<{ id: string }>;
+export type AssignmentPage = "list" | "recycling" | Promise<{ id: string }>;
 type Query = Record<string, string | string[] | undefined>;
 type Assigned = Details & {
   customerSnapshot?: { name: string; phone?: string };
+  recyclingVersion?: number;
   collectionOptions?: CollectionOptions;
   scheduleOptions?: ScheduleOptions;
   createdAt: string;
@@ -68,17 +71,27 @@ export async function Assignments({
   params: Query;
 }) {
   const query = filters(params);
+  if (page === "recycling") return <RecyclingQueue token={token} query={query} />;
   if (page === "list") return <Directory token={token} query={query} />;
   const { id } = await page;
   if (!/^[a-f0-9]{24}$/i.test(id)) notFound();
   const data = await privateApi<Assigned>(path + "/" + id, token).catch(handle);
+  const centers =
+    data.recyclingVersion !== undefined &&
+    data.items?.some((item) => item.processingStatus === "PENDING")
+      ? await privateApi<Center[]>("/catalog/centers", token).catch(handle)
+      : [];
+  const fromQueue = params.from === "recycling";
   const contact = data.customerSnapshot;
   const pickup = data.pickup;
   return (
     <div className="review-page assignment-detail">
-      <Link className="catalog-link" href={directoryUrl(query)}>
+      <Link
+        className="catalog-link"
+        href={fromQueue ? "/operator/recycling?" + query : directoryUrl(query)}
+      >
         <ArrowLeft size={16} />
-        Assigned requests
+        {fromQueue ? "Recycling" : "Assigned requests"}
       </Link>
       <section className="panel assignment-contact">
         <div>
@@ -127,6 +140,27 @@ export async function Assignments({
           data={data}
           options={data.collectionOptions}
         />
+      )}
+      {data.recyclingVersion !== undefined && (
+        <SortingForm
+          key={id + "-" + data.recyclingVersion}
+          id={id}
+          number={data.requestNumber}
+          version={data.recyclingVersion}
+          items={data.items ?? []}
+          centers={centers}
+        />
+      )}
+      {data.requestStatus === "COMPLETED" && (
+        <div className="assignment-confirmed" role="status">
+          <div>
+            <h2>Recycling completed</h2>
+            <p>All materials have been processed. The Customer can view the summary.</p>
+          </div>
+          <Link href="/operator/recycling" className="btn outline-btn">
+            Back to recycling
+          </Link>
+        </div>
       )}
       <RequestDetails data={data} operatorView />
     </div>

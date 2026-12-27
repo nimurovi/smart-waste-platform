@@ -16,7 +16,7 @@ assignedRoutes.get("/", async (req, res) => {
   sendResponse(res, { statusCode: 200, message: "Your assigned pickups", ...result });
 });
 assignedRoutes.get("/:id", async (req, res) => {
-  const data = await requestDetails(principal(res), req.params.id);
+  const data = await requestDetails(principal(res), req.params.id, "staff");
   sendResponse(res, { statusCode: 200, message: "Assigned pickup", data });
 });
 assignedRoutes.patch("/:id/schedule", async (req, res) => {

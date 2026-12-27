@@ -151,8 +151,10 @@ const provider: typeof fetch = async (input, init) => {
       status: "SUCCESS",
       sessionkey: "s" + id,
       GatewayPageURL:
-        target + (initMode === "alternate" ? "/checkout/test" : "/gwprocess/v4/gw.php") +
-        "?SESSIONKEY=s" + id,
+        target +
+        (initMode === "alternate" ? "/checkout/test" : "/gwprocess/v4/gw.php") +
+        "?SESSIONKEY=s" +
+        id,
     });
   }
   const validation = url.pathname === "/validator/api/validationserverAPI.php";
@@ -339,7 +341,9 @@ test("A provider-selected sandbox path works for both new and resumed checkout",
     const first = await ok(checkout(id));
     const expected = "https://sandbox.sslcommerz.com/checkout/test?SESSIONKEY=s" + first.attemptId;
     assert.equal(first.url, expected);
-    const resumed = await ok(api("/payments/" + first.attemptId + "/resume", customer.token, "POST", {}));
+    const resumed = await ok(
+      api("/payments/" + first.attemptId + "/resume", customer.token, "POST", {}),
+    );
     assert.equal(resumed.url, expected);
     assert.equal(sessions.size, before + 1);
     assert.equal((await pickup(id))?.paymentStatus, "PENDING");
@@ -360,7 +364,8 @@ test("Checkout permits only HTTPS sandbox URLs without embedded credentials", ()
     "//sandbox.sslcommerz.com/checkout",
     "/checkout",
     "javascript:alert(1)",
-  ]) assert.equal(validCheckout(url), false, url);
+  ])
+    assert.equal(validCheckout(url), false, url);
 });
 test("Opening timeout or unsafe checkout URL never grants payment and permits a fresh attempt", async () => {
   for (const mode of ["timeout", "wrong"]) {
@@ -528,4 +533,272 @@ test("History pagination, private transaction details and verified dashboard tot
     total * 9505,
   );
   assert.equal((await ok(api("/dashboards/customer", other.token))).totalPaidMinor, 0);
+});
+
+// Recycling uses a payment settled through the simulated SSLCommerz endpoints above.
+const recycle = "/operator/recycling";
+const paper = new mongoose.Types.ObjectId();
+const glass = new mongoose.Types.ObjectId();
+async function sortingFixture(paid = true, second = 2000) {
+  const id = await fixture({
+    operatorId: operator.id,
+    decisionVersion: 0,
+    items: [
+      { categoryId: paper, categoryName: "Paper", actualGrams: 3001, processingStatus: "PENDING" },
+      {
+        categoryId: glass,
+        categoryName: "Glass",
+        actualGrams: second,
+        processingStatus: "PENDING",
+      },
+    ],
+  });
+  if (paid) {
+    const { attemptId } = await ok(checkout(id));
+    assert.equal((await ok(check(attemptId))).status, "PAID");
+  }
+  return id;
+}
+const processPaper = {
+  action: "process",
+  version: 2,
+  categoryId: String(paper),
+  recyclableKg: "3",
+  nonRecyclableKg: "0.001",
+};
+const processGlass = {
+  action: "process",
+  version: 3,
+  categoryId: String(glass),
+  recyclableKg: "0",
+  nonRecyclableKg: "2",
+};
+const finish = { action: "complete", version: 4 };
+const sorting = (id: string, body: object, token = operator.token) =>
+  api(recycle + "/" + id, token, "PATCH", body);
+const assignedDetail = (id: string) => ok(api("/operator/requests/" + id, operator.token));
+const forOwner = (id: string) => ok(api("/requests/" + id, customer.token));
+const centerStore = () => db().collection("recyclingCenters");
+const queueFor = (id: string, status = "PAID") =>
+  ok(api(recycle + "?search=" + id + "&status=" + status, operator.token));
+
+test("Only the assigned Operator can open the queue and sort or complete a pickup", async () => {
+  const id = await sortingFixture();
+  const different = await actor("OPERATOR");
+  for (const [token, status] of [
+    ["", 401],
+    [customer.token, 403],
+    [admin.token, 403],
+    [different.token, 404],
+  ] as const) {
+    for (const cmd of [processPaper, finish])
+      assert.equal((await sorting(id, cmd, token)).status, status);
+    if (status !== 404) assert.equal((await api(recycle, token)).status, status);
+  }
+  assert.deepEqual(await ok(api(recycle, different.token)), []);
+  assert.equal((await api(recycle + "?operatorId=" + operator.id, operator.token)).status, 400);
+  assert.equal((await api(recycle + "?status=COLLECTED", operator.token)).status, 400);
+  assert.equal((await api("/requests/" + id, other.token)).status, 404);
+  assert.equal((await assignedDetail(id)).recyclingVersion, 2);
+  const [row] = await queueFor(id);
+  assert.equal(row._id, id);
+  assert.doesNotMatch(
+    JSON.stringify(row),
+    /transactionId|validationId|customerSnapshot|receipt|paymentAttemptId/,
+  );
+  assert.equal((await forOwner(id)).recyclingVersion, undefined);
+});
+test("Unpaid, pending and inconsistent payment records cannot enable recycling", async () => {
+  const id = await sortingFixture(false);
+  assert.equal((await sorting(id, { ...processPaper, version: 0 })).status, 409);
+  const { attemptId } = await ok(checkout(id));
+  assert.equal((await sorting(id, { ...processPaper, version: 1 })).status, 409);
+  await ok(check(attemptId));
+  for (const change of [
+    { amountMinor: 1 },
+    { validationId: "" },
+    { requestId: paper },
+    { status: "FAILED" },
+    { customerId: other.id },
+    { currency: "USD" },
+  ]) {
+    const original = await payments().findOne({ attemptId });
+    await payments().updateOne({ attemptId }, { $set: change });
+    assert.equal((await sorting(id, processPaper)).status, 409);
+    assert.deepEqual(await queueFor(id), []);
+    assert.equal((await assignedDetail(id)).recyclingVersion, undefined);
+    await payments().replaceOne({ attemptId }, original!);
+  }
+});
+test("Reject invalid weights, categories, status overrides and client-supplied collection facts", async () => {
+  const id = await sortingFixture();
+  for (const change of [
+    { recyclableKg: "-1" },
+    { nonRecyclableKg: "0.0011" },
+    { recyclableKg: 3 },
+    { recyclableKg: "1e0" },
+    { actualGrams: 3001 },
+    { processingStatus: "OTHER" },
+    { processedBy: other.id },
+    { notes: "x".repeat(601) },
+    { action: "skip" },
+    { version: -1 },
+  ]) {
+    assert.equal((await sorting(id, { ...processPaper, ...change })).status, 400);
+  }
+  for (const change of [
+    { recyclableKg: "3.001" },
+    { recyclableKg: "2.999" },
+    { categoryId: String(new mongoose.Types.ObjectId()) },
+  ])
+    assert.equal((await sorting(id, { ...processPaper, ...change })).status, 422);
+  assert.equal((await pickup(id))?.decisionVersion, 2);
+});
+test("Inactive or missing centers fail. A saved center name survives edits and staff notes stay private", async () => {
+  const id = await sortingFixture();
+  const _id = new mongoose.Types.ObjectId();
+  const body = { ...processPaper, centerId: String(_id), notes: "  Internal note  " };
+  assert.equal((await sorting(id, body)).status, 422);
+  await centerStore().insertOne({
+    _id,
+    nameKey: "north",
+    name: "North",
+    active: false,
+    revision: 1,
+  });
+  assert.equal((await sorting(id, body)).status, 422);
+  await centerStore().updateOne({ _id }, { $set: { active: true } });
+  await ok(sorting(id, body));
+  await centerStore().updateOne({ _id }, { $set: { active: false, name: "Renamed" } });
+  const view = await forOwner(id);
+  const review = await ok(api("/admin/requests/" + id, admin.token));
+  const detail = await assignedDetail(id);
+  for (const data of [view, review, detail]) {
+    const p = data.items[0].processing;
+    assert.equal(data.items[0].processingStatus, "PROCESSED");
+    assert.equal(p.centerName, "North");
+    assert.equal(p.recyclableGrams, 3000);
+    assert.equal(p.nonRecyclableGrams, 1);
+    assert.ok(p.processedAt);
+    assert.equal(p.processedBy, undefined);
+    assert.equal(data.items[1].processingStatus, "PENDING");
+  }
+  assert.equal(view.items[0].processing.notes, undefined);
+  for (const token of [admin.token, operator.token]) {
+    const shared = await ok(api("/requests/" + id, token));
+    assert.equal(shared.items[0].processing.notes, undefined);
+    assert.equal(shared.recyclingVersion, undefined);
+  }
+  assert.equal(review.items[0].processing.notes, "Internal note");
+  assert.equal(detail.items[0].processing.notes, "Internal note");
+  assert.equal((await centerStore().findOne({ _id }))?.processingUses, 1);
+});
+test("Pending materials block completion and saved weights cannot be overwritten", async () => {
+  const id = await sortingFixture();
+  assert.equal((await sorting(id, { ...finish, version: 2 })).status, 409);
+  await ok(sorting(id, processPaper));
+  assert.equal((await sorting(id, { ...finish, version: 3 })).status, 409);
+  assert.equal((await sorting(id, { ...processPaper, version: 3 })).status, 409);
+  assert.equal((await sorting(id, { ...processGlass, version: 2 })).status, 409);
+  assert.equal((await pickup(id))?.requestStatus, "PAID");
+});
+test("Zero collected grams must be processed explicitly and a center is optional", async () => {
+  const id = await sortingFixture(true, 0);
+  await ok(sorting(id, processPaper));
+  assert.equal((await sorting(id, processGlass)).status, 422);
+  await ok(sorting(id, { ...processGlass, nonRecyclableKg: "0" }));
+  const row = await pickup(id);
+  assert.equal(row?.items[1].processing.centerId, undefined);
+  assert.equal(row?.items[1].processing.nonRecyclableGrams, 0);
+  await ok(sorting(id, finish));
+});
+test("Concurrent sorting and completion save once, retain the receipt and notify only the owner", async () => {
+  const id = await sortingFixture();
+  const initial = await pickup(id);
+  for (const cmd of [processPaper, processGlass, finish]) {
+    const results = await Promise.all([sorting(id, cmd), sorting(id, cmd)]);
+    assert.deepEqual(results.map((r) => r.status).sort(), [200, 409]);
+  }
+  const detail = await assignedDetail(id);
+  assert.equal(detail.recyclingVersion, undefined);
+  assert.equal(detail.paymentStatus, "PAID");
+  assert.equal(detail.requestStatus, "COMPLETED");
+  assert.equal(detail.history.at(-1).event, "Recycling completed");
+  assert.equal(
+    detail.history.filter((h: { event: string }) => h.event.startsWith("Sorted ")).length,
+    2,
+  );
+  const final = await pickup(id);
+  assert.equal(final?.completedBy, operator.id);
+  assert.ok(final?.completedAt instanceof Date);
+  assert.equal(final?.paymentAttemptId, initial?.paymentAttemptId);
+  assert.equal(final?.finalFeeMinor, initial?.finalFeeMinor);
+  assert.equal((await ok(read(initial?.paymentAttemptId))).status, "PAID");
+  assert.deepEqual(await queueFor(id), []);
+  assert.equal((await queueFor(id, "COMPLETED"))[0]._id, id);
+  assert.equal((await sorting(id, { ...finish, version: 5 })).status, 409);
+  const notices = await db()
+    .collection("notifications")
+    .find({ eventKey: id + ":recycling-completed" })
+    .toArray();
+  assert.deepEqual(
+    notices.map((n) => n.userId),
+    [customer.id],
+  );
+});
+test("Completion rechecks the receipt, actual grams and all processed records", async () => {
+  const id = await sortingFixture();
+  await ok(sorting(id, processPaper));
+  await ok(sorting(id, processGlass));
+  const row = await pickup(id);
+  for (const change of [
+    { paymentAttemptId: "unknown" },
+    { "items.1.processing.recyclableGrams": 1 },
+    { "items.1.actualGrams": -1 },
+    { "items.0.processingStatus": "OTHER" },
+    { items: [] },
+  ]) {
+    await pickups().updateOne({ _id: oid(id) }, { $set: change });
+    assert.equal((await sorting(id, finish)).status, 409);
+    await pickups().replaceOne({ _id: oid(id) }, row!);
+  }
+});
+test("If the completion notification fails, the entire transition rolls back", async (t) => {
+  const id = await sortingFixture();
+  await ok(sorting(id, processPaper));
+  await ok(sorting(id, processGlass));
+  const { Notification } = await import("../src/app/modules/notifications/notification.service.js");
+  const fail = t.mock.method(Notification, "insertMany", async () => {
+    throw Error("Test rollback");
+  });
+  try {
+    assert.equal((await sorting(id, finish)).status, 500);
+  } finally {
+    fail.mock.restore();
+  }
+  assert.equal((await pickup(id))?.requestStatus, "PAID");
+  await ok(sorting(id, finish));
+});
+
+test("Sorting queue supports scoped search, stable order, pagination and empty results", async () => {
+  const first = await sortingFixture(),
+    second = await sortingFixture();
+  const now = new Date();
+  await pickups().updateMany(
+    { _id: { $in: [oid(first), oid(second)] } },
+    { $set: { "pickup.areaName": "Test (Center)", paidAt: now } },
+  );
+  const search = (order: string, n: number) =>
+    api(
+      recycle + "?limit=1&search=Test%20%28Center%29&sortOrder=" + order + "&page=" + n,
+      operator.token,
+    );
+  const ascending = await search("asc", 1);
+  const { data, meta } = await ascending.json();
+  assert.equal(meta.total, 2);
+  assert.equal(data[0]._id, first);
+  assert.equal((await ok(search("asc", 2)))[0]._id, second);
+  assert.equal((await ok(search("desc", 1)))[0]._id, second);
+  assert.deepEqual(await ok(search("asc", 3)), []);
+  assert.deepEqual(await ok(api(recycle + "?search=missing-area", operator.token)), []);
 });

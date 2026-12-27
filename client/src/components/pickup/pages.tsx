@@ -21,6 +21,7 @@ export type Details = {
   collectionNotes?: string;
   collectionStartedAt?: string;
   collectedAt?: string;
+  completedAt?: string;
   feeConfirmedAt?: string;
   proofUrl?: string;
   operator?: { name: string; phone?: string };
@@ -32,7 +33,13 @@ export type Details = {
     finalLineMinor?: number;
     photoUrl?: string;
     processingStatus?: string;
-    processing?: { recyclableGrams: number; nonRecyclableGrams: number };
+    processing?: {
+      recyclableGrams: number;
+      nonRecyclableGrams: number;
+      notes?: string;
+      processedAt?: string;
+      centerName?: string;
+    };
   })[];
 };
 const status = (s: string) => s.replaceAll("_", " ").toLowerCase();
@@ -100,6 +107,10 @@ export function RequestDetails({
   operatorView?: boolean;
 }) {
   const { pickup, operator } = data;
+  const processed =
+    data.items?.filter((i) => i.processingStatus === "PROCESSED" && i.processing) ?? [];
+  const recovered = processed.reduce((n, i) => n + (i.processing?.recyclableGrams ?? 0), 0);
+  const other = processed.reduce((n, i) => n + (i.processing?.nonRecyclableGrams ?? 0), 0);
   const closed = ["CANCELLED", "REJECTED"].includes(data.requestStatus);
   return (
     <div className="pickup-detail">
@@ -152,10 +163,20 @@ export function RequestDetails({
                 </a>
               )}
               {item.processingStatus === "PROCESSED" && item.processing ? (
-                <p>
-                  Recyclable · {kg(item.processing.recyclableGrams)} · Non-recyclable ·{" "}
-                  {kg(item.processing.nonRecyclableGrams)}
-                </p>
+                <div className="sorting-record">
+                  <strong>Processed</strong>
+                  <p>
+                    Recyclable · {kg(item.processing.recyclableGrams)} · Non-recyclable ·{" "}
+                    {kg(item.processing.nonRecyclableGrams)}
+                  </p>
+                  {item.processing.centerName && <p>Center · {item.processing.centerName}</p>}
+                  {item.processing.processedAt && (
+                    <p>{date.format(new Date(item.processing.processedAt))} (Dhaka)</p>
+                  )}
+                  {(admin || operatorView) && item.processing.notes && (
+                    <p>Staff notes · {item.processing.notes}</p>
+                  )}
+                </div>
               ) : (
                 !closed && <p>Recycling summary pending</p>
               )}
@@ -186,6 +207,30 @@ export function RequestDetails({
         </div>
         {!admin && !operatorView && <Checkout data={data} />}
       </section>
+      {processed.length > 0 && (
+        <section className="panel sorting-summary">
+          <div className="review-top">
+            <h3>
+              <Recycle size={18} /> Recycling summary
+            </h3>
+            <span className="pickup-badge">
+              {processed.length} of {data.items?.length} processed
+            </span>
+          </div>
+          <div className="sorting-stats">
+            <div>
+              Sorted so far<strong>{kg(recovered + other)}</strong>
+            </div>
+            <div>
+              Recyclable<strong>{kg(recovered)}</strong>
+            </div>
+            <div>
+              Non-recyclable<strong>{kg(other)}</strong>
+            </div>
+          </div>
+          {data.completedAt && <p>Completed · {date.format(new Date(data.completedAt))} (Dhaka)</p>}
+        </section>
+      )}
       <div className="pickup-fields">
         <section className="panel pickup-stack">
           <h3>

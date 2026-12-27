@@ -1,3 +1,4 @@
+import { verifiedPickup } from "./recycling.service.js";
 import { Payment } from "../payments/payment.model.js";
 import { collectionAction } from "./collection.service.js";
 import { Types } from "mongoose";
@@ -115,7 +116,11 @@ export async function listRequests(actor: Principal, input: unknown) {
   return { data, meta: { page, limit, total, totalPages: Math.ceil(total / limit) } };
 }
 
-export async function requestDetails(actor: Principal, id: string) {
+export async function requestDetails(
+  actor: Principal,
+  id: string,
+  view: "shared" | "staff" = "shared",
+) {
   const missing = () => new AppError(404, "Collection request not found.");
   if (!/^[a-f\d]{24}$/i.test(id)) throw missing();
   const record = await requestView
@@ -148,6 +153,10 @@ export async function requestDetails(actor: Principal, id: string) {
         "items.note": 1,
         "items.wasteImage": 1,
         "items.processingStatus": 1,
+        completedAt: 1,
+        "items.processing.processedAt": 1,
+        "items.processing.centerName": 1,
+        ...(view === "staff" && actor.role !== "CUSTOMER" ? { "items.processing.notes": 1 } : {}),
         "items.processing.recyclableGrams": 1,
         "items.processing.nonRecyclableGrams": 1,
         "customerSnapshot.name": 1,
@@ -179,6 +188,12 @@ export async function requestDetails(actor: Principal, id: string) {
   const action = actor.role === "OPERATOR" ? collectionAction(record) : undefined;
   return {
     ...rest,
+    ...(view === "staff" &&
+    actor.role === "OPERATOR" &&
+    record.requestStatus === "PAID" &&
+    (await verifiedPickup(actor.id, record._id))
+      ? { recyclingVersion: decisionVersion ?? 0 }
+      : {}),
     ...(action ? { collectionOptions: { action, version: decisionVersion ?? 0 } } : {}),
     proofUrl: privatePhoto(collectionProof),
     operator,
