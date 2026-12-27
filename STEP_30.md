@@ -83,7 +83,7 @@ The server passed typecheck and build. Of 218 tests, 216 passed and two optional
 
 ## Windows acceptance through Step 30.6.14
 
-The owner configured Gemini privately and tested EcoBot in the Customer dashboard. These results add 14 verified checklist items. Section 7 now has 24 of 24 verified. REQ-10.16 is counted in Section 10. The Step 30 Git commit remains pending.
+The owner configured Gemini privately and tested EcoBot in the Customer dashboard. These results add 14 verified checklist items. Section 7 now has 24 of 24 verified. REQ-10.16 is counted in Section 10. The owner confirmed Step 30 at `61bd111` on main and origin/main.
 
 | Requirements | Observed result |
 |---|---|

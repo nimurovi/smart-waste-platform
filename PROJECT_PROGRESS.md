@@ -1,21 +1,21 @@
 # Smart Waste Collection & Recycling Platform
 
-**27 December 2026 · Step 30.6.14 tested · Step 30 Git checkpoint pending**
+**27 December 2026 · Step 31.9 · Navbar verified · Footer next**
 
 [Repository](https://github.com/nimurovi/smart-waste-platform) · [Master checklist](./REQUIREMENTS.md) · [Database design](./DATABASE_DESIGN.md) · [EcoBot evidence](./STEP_30.md)
 
 ## Where to resume
 
-Review the Windows working tree and prepare the Step 30 commit. The last confirmed Git baseline is Step 29, `ac6a55d8648bdc7959470c8801604215a5c24c55`. The Step 30 commit and push are unconfirmed. Keep the current Windows source when changing accounts.
+The last confirmed commit on main and origin/main is [61bd111](https://github.com/nimurovi/smart-waste-platform/commit/61bd111) for Step 30. The owner confirmed the Step 31 navbar walkthrough. Check the working tree and log before assuming the navbar has been committed. The next feature is the shared public footer.
 
-**374 of 508 checks verified · 134 open.** These figures measure coverage of the checklist. The checklist also contains 345 proposed scenarios. The original counts in older step notes are historical.
+**393 of 508 checks verified · 115 open.** These figures measure coverage of the checklist. The checklist also contains 345 proposed scenarios. The original counts in older step notes are historical.
 
 ## Progress by section
 
 | Section | Verified | Open | Total |
 |---|---:|---:|---:|
 | 1 · Project overview | 2 | 11 | 13 |
-| 2 · Layout and page structure | 0 | 30 | 30 |
+| 2 · Layout and page structure | 19 | 11 | 30 |
 | 3 · Authentication system | 27 | 5 | 32 |
 | 4 · Public website | 15 | 33 | 48 |
 | 5.1 · Customer Dashboard | 77 | 0 | 77 |
@@ -27,7 +27,35 @@ Review the Windows working tree and prepare the Step 30 commit. The last confirm
 | 9 · Challenge requirements | 14 | 6 | 20 |
 | 10 · Technology stack | 18 | 2 | 20 |
 | 11 · UI design requirements | 3 | 21 | 24 |
-| **Total** | **374** | **134** | **508** |
+| **Total** | **393** | **115** | **508** |
+
+## Step 31.9 · Public navbar verification
+
+All 19 navbar checks passed. The owner reported completing installation and each Windows walkthrough for guests, Customers, Operators and Admins. The production build, ESLint and TypeScript checks passed on the review copy. Automated Chromium checks used simulated accounts and sample catalog data. No screenshot from the owner's Windows browser was supplied.
+
+| Requirement | Verified behavior |
+|---|---|
+| REQ-2.01 | The shared header keeps the brand, active page and account actions visible on desktop. |
+| REQ-2.02 | The compact menu opens on narrow screens. Escape, outside clicks and link selection close it. Guest checks covered 320 to 1440 CSS pixels, including both sides of the 960-pixel breakpoint. |
+| REQ-2.03 | The leaf logo links home. |
+| REQ-2.04 | The header displays SmartWaste. |
+| REQ-2.05 | Home opens `/`. |
+| REQ-2.06 | About Us opens `/about`. |
+| REQ-2.07 | Services opens `/services`. |
+| REQ-2.08 | Categories opens `/waste-categories`. |
+| REQ-2.09 | Guests can open `/login`. |
+| REQ-2.10 | Guests can open `/register`. |
+| REQ-2.11 | Guests can visit all four current public destinations without signing in. Repeat this check for future public pages. |
+| REQ-2.12 | Login and Register disappear after sign-in. |
+| REQ-2.13 | A signed-in user can open Dashboard from the desktop or mobile menu. |
+| REQ-2.14 | The avatar opens a menu with the signed-in user's name and email. |
+| REQ-2.15 | Profile opens the Customer editor at `/dashboard/profile` or the Admin or Operator read-only profile dialog. |
+| REQ-2.16 | Log out ends the session and guest actions return on the home page. |
+| REQ-2.17 | Admin Dashboard opens `/admin/dashboard`. |
+| REQ-2.18 | Operator Dashboard opens `/operator/dashboard`. |
+| REQ-2.19 | Customer Dashboard opens `/dashboard`. |
+
+The navigation source is in `client/src/lib/public-navigation.ts` and `client/src/components/public/`. The initial About Us and Services pages provide working destinations. Services and Categories share the catalog endpoint. This review covers navigation only. It does not close the separate homepage, service content, upload or site-wide responsive checks.
 
 ## Step 30 test record
 
@@ -47,9 +75,9 @@ Review the Windows working tree and prepare the Step 30 commit. The last confirm
 | 27–29 | SSLCommerz sandbox, transaction history, recycling, completion and dashboard reports. Keep request, payment and processing statuses separate. |
 | 30 | EcoBot chat and server integration. Fixes cover recycling steps, booking versus tracking, and counted household tips. The Customer page is `/dashboard/assistant`. |
 
-## After the Git checkpoint
+## Next feature
 
-The proposed next development step is to review the public layout in Section 2, beginning with the responsive navbar and authentication states. Build the footer, remaining public pages and Services from the existing Admin catalog. Follow the unchecked items in REQUIREMENTS.md.
+Review REQ-2.20 through REQ-2.30. Prepare a public footer with the brand, platform description, quick links, current waste category links, contact information, social links, Privacy Policy, Terms and Conditions and copyright. Confirm the actual public contact details and URLs before publishing. Do not invent company information.
 
 Other open verification includes live Cloudinary uploads, Customer profile images, responsive layouts and SSLCommerz failure, cancellation, retry and duplicate settlement. A sandbox success was previously reported. Resolve fees outside the supported checkout range, including zero, before production. Preserve gateway verification.
 
@@ -57,7 +85,7 @@ Other open verification includes live Cloudinary uploads, Customer profile image
 
 Attach the current progress file, requirements, Step 30 record and design proposal, or the combined handoff. Provide the latest project source separately if needed. Exclude secrets and personal records.
 
-> Continue Smart Waste on Windows from Step 30.6.14. First check the latest Git status and log. Prepare the Step 30 checkpoint if pending. All 24 AI requirements have passed. After the checkpoint, begin Step 31 with the public navigation bar. Work in simple English, one step at a time, with separate PowerShell commands and full contents of each changed file. Preserve the modular Express and Next.js structure. Never request credentials, environment files or tokens. Do not repeat Admin setup. Wait for my result between steps.
+> Continue Smart Waste on Windows at Step 31.9. All 19 navbar checks passed. Check whether the navbar documentation and source have been committed. The next feature is the shared footer. Work in simple English, one step at a time, with separate PowerShell commands and full contents of each changed file. Preserve the modular Express and Next.js structure. Never request credentials, environment files or tokens. Do not repeat Admin setup. Wait for my result between steps.
 
 ## Windows development
 

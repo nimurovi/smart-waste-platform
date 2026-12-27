@@ -33,11 +33,15 @@ The checklist preserves the original requirement IDs. A repeated workflow check 
 | [11 · UI design requirements](#req-11) | 24 |
 | **Total** | **508** |
 
+## Step 31.9 · Public navigation · 27 December 2026
+
+The [navbar test record](./PROJECT_PROGRESS.md#step-319--public-navbar-verification) covers REQ-2.01 through REQ-2.19. All 19 passed. **393 of 508 checks are verified (77.36%)** and 115 remain open. The 11 footer checks remain open. The last confirmed Git commit is `61bd111`. The navbar commit is unconfirmed.
+
 ## Step 30 review · 27 December 2026
 
 The owner confirmed a clean Step 29 checkout at `ac6a55d8648bdc7959470c8801604215a5c24c55` on main and origin/main and selected Google Gemini for Step 30.
 
-The [EcoBot verification record](./STEP_30.md) includes the owner’s live checks through Step 30.6.14 and the isolated regression results. The owner confirmed setup, replies and recovery. Fourteen additional checks passed. The live item match confirms REQ-7.03. All 24 Section 7 requirements are verified. This brings the total to **374 of 508 verified (73.62%)** with 134 open. The Step 30 Git commit is pending.
+The [EcoBot verification record](./STEP_30.md) includes the owner’s live checks through Step 30.6.14 and the isolated regression results. The owner confirmed setup, replies and recovery. Fourteen additional checks passed. The live item match confirms REQ-7.03. All 24 Section 7 requirements are verified. This brings the total to **374 of 508 verified (73.62%)** with 134 open. The owner confirmed Step 30 at `61bd111` on main and origin/main.
 
 ## Step 29 review · 27 December 2026
 
@@ -139,25 +143,25 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### 2.1 Navbar
 
-- [ ] `REQ-2.01` Create a modern professional navbar.
-- [ ] `REQ-2.02` Make the navbar responsive.
-- [ ] `REQ-2.03` **In progress** · Show the website logo.
-- [ ] `REQ-2.04` **In progress** · Show the brand name.
-- [ ] `REQ-2.05` **In progress** · Link Home.
-- [ ] `REQ-2.06` Link About Us.
-- [ ] `REQ-2.07` Link Services.
-- [ ] `REQ-2.08` Link Categories.
-- [ ] `REQ-2.09` **In progress** · Show Login when logged out.
-- [ ] `REQ-2.10` **In progress** · Show Register when logged out.
-- [ ] `REQ-2.11` **In progress** · Make public pages accessible to guests.
-- [ ] `REQ-2.12` **In progress** · Hide Login and Register after login.
-- [ ] `REQ-2.13` **In progress** · Show Dashboard after login.
-- [ ] `REQ-2.14` **In progress** · Show signed-in user profile information.
-- [ ] `REQ-2.15` **In progress** · Include Profile in the profile dropdown.
-- [ ] `REQ-2.16` **In progress** · Include a working Logout option in the dropdown.
-- [ ] `REQ-2.17` **In progress** · Direct Admin to /admin/dashboard.
-- [ ] `REQ-2.18` **In progress** · Direct Operator to /operator/dashboard.
-- [ ] `REQ-2.19` **In progress** · Direct Customer to /dashboard.
+- [x] `REQ-2.01` Create a modern professional navbar.
+- [x] `REQ-2.02` Make the navbar responsive.
+- [x] `REQ-2.03` Show the website logo.
+- [x] `REQ-2.04` Show the brand name.
+- [x] `REQ-2.05` Link Home.
+- [x] `REQ-2.06` Link About Us.
+- [x] `REQ-2.07` Link Services.
+- [x] `REQ-2.08` Link Categories.
+- [x] `REQ-2.09` Show Login when logged out.
+- [x] `REQ-2.10` Show Register when logged out.
+- [x] `REQ-2.11` Make public pages accessible to guests.
+- [x] `REQ-2.12` Hide Login and Register after login.
+- [x] `REQ-2.13` Show Dashboard after login.
+- [x] `REQ-2.14` Show signed-in user profile information.
+- [x] `REQ-2.15` Include Profile in the profile dropdown.
+- [x] `REQ-2.16` Include a working Logout option in the dropdown.
+- [x] `REQ-2.17` Direct Admin to /admin/dashboard.
+- [x] `REQ-2.18` Direct Operator to /operator/dashboard.
+- [x] `REQ-2.19` Direct Customer to /dashboard.
 
 ### 2.2 Footer
 
