@@ -1,37 +1,112 @@
 # Smart Waste Collection & Recycling Platform
 
-**28 December 2026 · Step 34 · Services page reviewed in isolation**
+**28 December 2026 · Step 35.3 · Verification records**
 
 [Repository](https://github.com/nimurovi/smart-waste-platform) · [Master checklist](./REQUIREMENTS.md) · [Database design](./DATABASE_DESIGN.md) · [EcoBot evidence](./STEP_30.md)
 
 ## Where to resume
 
-The owner confirmed that Windows main and GitHub main both pointed to [324b196](https://github.com/nimurovi/smart-waste-platform/commit/324b19666eac2419d4d6851680da1a2a0e6128cd) with a clean working tree after Step 33. The Step 34 package is based on that commit. Continue with the [Step 34 Windows checks](./STEP_34.md#windows-checks) at the first unfinished step. Windows installation, verification, commit and push are pending for Step 34.
+Step 34 was verified and pushed at `ac8029a`. This update records the Step 35.2 results. Confirm the three documentation files on Windows, check the diff and verify the documentation commit against GitHub main. Once synchronized, wait for the owner to approve Step 35.4. No collection fee policy has changed.
 
-**437 of 508 checks verified in earlier steps or on the review copy · 71 open (86.02%).** The checklist includes 345 proposed scenarios. These figures describe requirement coverage. They do not measure time spent or count executed tests.
+**462 of 508 verified · 46 open · 90.94% coverage.** Step 35.2 added 25 verified checkpoints to the Step 34 total of 437. The 345 proposed scenarios are separate from this count.
 
 ## Progress by section
 
 | Section | Verified | Open | Total |
 |---|---:|---:|---:|
-| 1 · Project overview | 2 | 11 | 13 |
+| 1 · Project overview | 9 | 4 | 13 |
 | 2 · Layout and page structure | 30 | 0 | 30 |
-| 3 · Authentication system | 27 | 5 | 32 |
+| 3 · Authentication system | 31 | 1 | 32 |
 | 4 · Public website | 48 | 0 | 48 |
 | 5.1 · Customer Dashboard | 77 | 0 | 77 |
 | 5.2 · Operator Dashboard | 58 | 1 | 59 |
 | 5.3 · Admin Dashboard | 74 | 0 | 74 |
 | 6 · Collection and payment workflow | 46 | 5 | 51 |
 | 7 · Mandatory AI integration | 24 | 0 | 24 |
-| 8 · Additional submission expectations | 16 | 20 | 36 |
-| 9 · Challenge requirements | 14 | 6 | 20 |
-| 10 · Technology stack | 18 | 2 | 20 |
-| 11 · UI design requirements | 3 | 21 | 24 |
-| **Total** | **437** | **71** | **508** |
+| 8 · Additional submission expectations | 21 | 15 | 36 |
+| 9 · Challenge requirements | 19 | 1 | 20 |
+| 10 · Technology stack | 19 | 1 | 20 |
+| 11 · UI design requirements | 6 | 18 | 24 |
+| **Total** | **462** | **46** | **508** |
+
+## Step 35.3 verification record
+
+The owner supplied a clean Windows working tree on `main`. Local HEAD, origin/main and the GitHub main reference matched [ac8029a](https://github.com/nimurovi/smart-waste-platform/commit/ac8029a5e6d096610f56c6f9bb515880c5ae882d). That commit is the tested source for every row below. Step 35.3 changes documentation only.
+
+The Step 35.2 review used a production Next.js build in Chromium, the Express API, temporary MongoDB 7.0.24 data and test accounts. The directory and workflow suites passed 121 tests, the identity and access group passed 61, and the upload middleware passed 12. These were focused runs. Browser checks and test counts do not each correspond to a separate requirement. The 201 compared application files were unchanged after the review.
+
+### Directory controls
+
+The owner reported that Recycling Centers, Admin Requests, Operator Assigned Requests and Operator Recycling worked on Windows. The isolated browser checks used those four pages with 11 matching records per list. Run the catalog tests together. A single filtered search test failed without the service area set up by an earlier test. The complete catalog file passed all 16 tests.
+
+| Original ID | Observed result |
+|---|---|
+| REQ-9.01 | Searches matched a district, customer name, material and area, including mixed case. The API treated search text literally. |
+| REQ-9.02 | Switching sort direction changed the displayed order. The API also sorted prices numerically. |
+| REQ-9.03 | Combined search and status filters returned matching rows. Additional filters and no-match states worked. |
+| REQ-9.04 | Next and Previous showed eight then three matches and returned to the first page with the search and filters intact. |
+| REQ-11.18 | The search, filter and reset controls worked on all four pages. This does not settle table layout under REQ-11.17. |
+
+### Authentication and ownership
+
+| Original ID | Observed result |
+|---|---|
+| REQ-3.12 | Email signup and successful sign-in showed the Customer welcome state. |
+| REQ-3.13 | Duplicate email and incorrect password produced feedback. Simulated unavailable, blocked and rate-limited responses allowed recovery. |
+| REQ-3.20 | All 90 browser checks passed across 18 dashboard routes. Guests and expired sessions reached login. Each role reached its allowed pages and received access denied elsewhere. |
+| REQ-3.21 | All 57 tested private API method and path combinations rejected anonymous and signed-out requests. The tests also checked 103 wrong-role denials. |
+| REQ-8.24 | The form and API rejected malformed registration data. Valid signup created a Customer. Duplicate signup was rejected. |
+| REQ-8.25 | Malformed email, missing or blank passwords and incorrect credentials were rejected. Valid email sign-in and logout worked. |
+| REQ-9.07 | Two Customers had separate requests, cancellations, payment actions, receipts, notices and profile data. Direct links did not expose the other account’s records. |
+
+### Forms, images and account controls
+
+| Original ID | Observed result |
+|---|---|
+| REQ-8.04 | Login, registration, profile and workflow actions showed a pending state and disabled submission. Simulated failures restored the controls. |
+| REQ-8.22 | Upload tests accepted JPEG, PNG and WebP signatures and refused unsupported, empty and mismatched images. Browser checks rejected invalid Operator photos and proofs. |
+| REQ-8.23 | The middleware accepted exactly 5 MiB and rejected one byte more. The Operator photo and collection proof forms blocked oversized files. |
+| REQ-10.05 | The Motion button on login and registration scaled to 0.985 on press and returned to 1. With reduced motion it stayed at 1. No Google login was needed. |
+| REQ-11.19 | Admin and Operator profile dialogs showed the correct name, email and role. A Customer edited name and phone, retained the read-only email and saw changes after reload. The other account was unchanged. |
+| REQ-11.21 | Dismissing confirmations left records unchanged. Confirmation applied the intended action once for pickup cancellation, rejection, unused center and Operator deletion, photo removal and sorting. Referenced records were protected. |
+
+### Project overview
+
+The household used a 390 CSS pixel viewport and the business used 1366 CSS pixels. Both used the Customer form to submit. The review continued through the API with separate Admin and Operator sessions. The payment provider returned simulated responses. The application checked each payment and stored the result.
+
+| Original ID | Observed result |
+|---|---|
+| REQ-1.02 | A household submitted dry newspapers with a home address. The estimate used 2 kg. The final 2.25 kg cost BDT 67.50. |
+| REQ-1.03 | A business submitted office paper with a business address. The estimate used 6 kg. The final 5.75 kg cost BDT 172.50. |
+| REQ-1.04 | Both pickups went through review, assignment, scheduling, collection, fee confirmation, payment and completion. All three roles saw matching histories. |
+| REQ-1.05 | Incorrect weight splits failed. The two accepted records totalled 7 kg recyclable and 1 kg non-recyclable at the selected center. |
+| REQ-1.10 | The declared and stored roles were exactly CUSTOMER, OPERATOR and ADMIN. Both customer types used CUSTOMER and reached the same dashboard. |
+| REQ-1.11 | Admin checks covered Operators, categories, service areas, recycling centers, request decisions and reporting. The dashboard reconciled two completed pickups, 8 kg and BDT 240.00. |
+| REQ-1.12 | The assigned Operator scheduled, collected and sorted both pickups. A second Operator could neither open nor schedule them and saw zero assigned completions. |
+
+### Evidence still needed
+
+- REQ-1.07, REQ-1.08 and REQ-1.09 remain open. The public category examples, reuse and sorting guidance, six checklist items and reset worked. A first-time user still needs to identify an accepted item, select its category and submit a test pickup without coaching. Record where help was needed and what the user understood about recycling and disposal. No environmental impact was measured.
+- A live first-time Google registration, live Cloudinary delivery and cleanup, and SSLCommerz failure, cancellation, retry and duplicate settlement still need separate evidence. This review used simulated provider responses where applicable. File header checks do not fully decode images.
+- Browser viewport checks cover only the tested screens. Site-wide device coverage, dashboard tables, loading states, error handling and design consistency remain open.
+
+### Step 35 sequence
+
+| Step | Remaining work |
+|---|---|
+| 35.4 | Decide how to handle zero fees and fees outside the supported checkout range before changing collection or payment rules. |
+| 35.5 | Implement the optional Customer profile image. |
+| 35.6 | Verify Cloudinary uploads, authorized access and cleanup. |
+| 35.7 | Complete remaining authentication checks, including a new Google signup. Reuse the existing ownership evidence. |
+| 35.8 | Verify SSLCommerz failure, cancellation, retry and duplicate handling in the sandbox. |
+| 35.9 | Finish loading indicators and error handling. |
+| 35.10 | Review dashboard and report tables, including pagination. |
+| 35.11 | Verify layout and interaction across screen sizes and devices. |
+| 35.12 | Finish outstanding user checks, run end-to-end workflows and reconcile all 508 IDs. |
 
 ## Step 34 · Public collection services
 
-[Services evidence](./STEP_34.md) covers REQ-4.29–4.36. Guests can see current collection options, rates and accepted examples. Both pickup links respect the current role. The page uses the same active catalog as the category guide. The review used the existing public Express route with temporary MongoDB data and simulated accounts. Section 4 has evidence for all 48 items. Wider responsive checks remain open.
+[Services evidence](./STEP_34.md) covers REQ-4.29–4.36. Guests can see current collection options, rates and accepted examples. Both pickup links respect the current role. The page uses the same active catalog as the category guide. The review used the existing public Express route with temporary MongoDB data and simulated accounts. The owner confirmed the Windows review and pushed the change at `ac8029a`. Section 4 has evidence for all 48 items. Wider responsive checks remain open.
 
 ## Step 33 · Seven-section homepage
 
@@ -91,7 +166,8 @@ The navigation source is in `client/src/lib/public-navigation.ts` and `client/sr
 | 31 | Public navigation, role-based account menus, About Us and Services. |
 | 32 | Shared footer, linked category cards, public contact links and two policy pages. |
 | 33 | Seven-section homepage, pushed at `324b196`. |
-| 34 | Services, pricing guide and role-aware pickup links. Windows checks pending. |
+| 34 | Services, pricing guide and role-aware pickup links. Windows verification reported and push confirmed at `ac8029a`. |
+| 35.1–35.3 | Remaining requirements audit, targeted verification and evidence update. No application changes. |
 
 ## Remaining verification
 
@@ -103,7 +179,7 @@ Other open verification includes live Cloudinary uploads, Customer profile image
 
 Attach the current progress file, requirements, Step 34 record and design proposal, or the combined handoff. Provide the latest project source separately if needed. Exclude secrets and personal records.
 
-> Continue Smart Waste on Windows at Step 34. The Services page passed review-copy checks. Confirm the last completed Windows step before continuing. Compare local and remote Git history before resuming. Work in simple English, one step at a time, with separate PowerShell commands and full contents of each changed file. Preserve the modular Express and Next.js structure. Never request credentials, environment files or tokens. Do not repeat Admin setup. Wait for my result between steps.
+> Continue Smart Waste on Windows from Step 35.3. Confirm the documentation commit and push before moving to the next approved step. Keep all 508 requirement IDs and leave first-time user checks pending until tested. Do not start Step 36 without approval. Compare local and remote Git history before resuming. Work in simple English, one step at a time, with separate PowerShell commands and full contents of each changed file. Preserve the modular Express and Next.js structure. Never request credentials, environment files or tokens. Do not repeat Admin setup. Wait for my result between steps.
 
 ## Windows development
 

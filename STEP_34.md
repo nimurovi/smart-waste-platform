@@ -29,18 +29,16 @@ The new service cards reuse the public catalog read and the existing homepage im
 - Chromium checked horizontal fit and row alignment at 320, 375, 430, 520, 620, 621, 760, 761, 768, 800, 801, 821, 960, 1024, 1060, 1061, 1280 and 1440 CSS pixels.
 - Additional checks covered keyboard navigation to pricing, an unavailable category link, zero rates, empty results, delayed loading, timeout, an HTTP error, retry and navigation from the seven-section homepage.
 - Temporary records used the existing Express router with MongoDB 7.0.24 on local TCP. Images, account responses and API failures were test fixtures. Real user accounts, live uploads, physical devices, payment processing and the full backend suite were outside this review.
-- The eight new checks bring Section 4 to 48 of 48. The project has 437 of 508 verified checkpoints and 71 open. The 345 proposed scenarios remain a separate test plan.
+- The eight new checks bring Section 4 to 48 of 48. At the end of Step 34 the project had 437 of 508 verified checkpoints and 71 open. The 345 proposed scenarios remain a separate test plan.
 
 ## Windows checks
 
-Complete one step at a time. Keep private credentials out of the report.
+The owner reported completing Step 34 on Windows, including verification, commit and push. The evidence below separates that report from the results obtained on the isolated copy.
 
-- [ ] Extract the ZIP outside the repository and confirm that the read-only installer lists nine files.
-- [ ] After approval, apply the package. Keep the backup location and inspect Git status and whitespace.
-- [ ] Run client lint, TypeScript and the production build. Record the results.
-- [ ] Open /services signed out. Compare the active categories, descriptions and per-kilogram prices with the Admin catalog. Try the pricing link, an accepted-examples link and both guest pickup actions.
-- [ ] Check the Customer pickup destination and both staff dashboard links using existing accounts.
-- [ ] Review phone, tablet and desktop layouts and keyboard navigation. Recheck the homepage and category guide.
-- [ ] Update the evidence. Review staged files and whitespace before committing. After the push, compare local HEAD with remote main and confirm a clean working tree.
+| Check | Evidence |
+|---|---|
+| Installation and frontend verification | The owner confirmed completion. The detailed lint, TypeScript and build results above belong to the isolated review. Separate Windows logs were not supplied. |
+| Services walkthrough | The owner reported checking the responsive Services page and pickup destinations for guests, Customers, Operators and Admins. No Windows screenshots or per-device measurements were supplied. |
+| Git publication | The owner’s PowerShell output showed a clean `main` tracking `origin/main`. Both `git rev-parse HEAD` and `git ls-remote origin refs/heads/main` returned [ac8029a5e6d096610f56c6f9bb515880c5ae882d](https://github.com/nimurovi/smart-waste-platform/commit/ac8029a5e6d096610f56c6f9bb515880c5ae882d). |
 
-Wait for confirmation before beginning another project step.
+Step 34 closed with 437 verified requirements. The later [Step 35.3 evidence](./PROJECT_PROGRESS.md#step-353-verification-record) adds 25. Separate homepage keyboard and role checks for Step 33 and the wider responsive review remain open.

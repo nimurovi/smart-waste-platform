@@ -33,9 +33,15 @@ The checklist preserves the original requirement IDs. A repeated workflow check 
 | [11 · UI design requirements](#req-11) | 24 |
 | **Total** | **508** |
 
+## Step 35.3 · Verification update · 28 December 2026
+
+**462 of 508 verified (90.94%) · 46 open.** The [Step 35.2 results](./PROJECT_PROGRESS.md#step-353-verification-record) document 25 additional checks against commit `ac8029a`. These include seven overview checks, four authentication checks, five form and validation checks, five search and ownership checks, one technology check and three UI checks. The 345 proposed scenarios are unchanged.
+
+REQ-1.07, REQ-1.08 and REQ-1.09 await a first-time user review. Automation confirmed the controls and guidance. The review did not measure ease of use or environmental impact.
+
 ## Step 34 · Collection services · 28 December 2026
 
-[Services review](./STEP_34.md) covers REQ-4.29–4.36 and adds eight verified items. Section 4 now has coverage for 48 of 48 items. The total is **437 of 508 (86.02%)** with 71 open. The Step 34 Windows checks and Git publication are pending.
+[Services review](./STEP_34.md) covers REQ-4.29–4.36 and adds eight verified items. Section 4 now has coverage for 48 of 48 items. Step 34 closed at **437 of 508 (86.02%)** with 71 open. The owner confirmed Windows verification and publication. Local and GitHub main matched at `ac8029a`.
 
 ## Step 33 · Public homepage · 28 December 2026
 
@@ -135,17 +141,17 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 ## 1  Project overview
 
 - [ ] `REQ-1.01` Build a complete Smart Waste Collection & Recycling Platform.
-- [ ] `REQ-1.02` Let households request collection.
-- [ ] `REQ-1.03` Let businesses request collection.
-- [ ] `REQ-1.04` Let the waste management company manage collection.
-- [ ] `REQ-1.05` Support waste sorting activities.
+- [x] `REQ-1.02` Let households request collection.
+- [x] `REQ-1.03` Let businesses request collection.
+- [x] `REQ-1.04` Let the waste management company manage collection.
+- [x] `REQ-1.05` Support waste sorting activities.
 - [x] `REQ-1.06` Support recycling activities.
-- [ ] `REQ-1.07` Make collection easier for customers.
-- [ ] `REQ-1.08` Encourage recycling.
-- [ ] `REQ-1.09` Help reduce improper waste disposal.
-- [ ] `REQ-1.10` Support exactly three roles. Households and businesses both use Customer.
-- [ ] `REQ-1.11` Admin manages the entire platform.
-- [ ] `REQ-1.12` **In progress** · Operator manages assigned collection requests.
+- [ ] `REQ-1.07` **Implemented, awaiting test** · Make collection easier for customers.
+- [ ] `REQ-1.08` **Implemented, awaiting test** · Encourage recycling.
+- [ ] `REQ-1.09` **Implemented, awaiting test** · Help reduce improper waste disposal.
+- [x] `REQ-1.10` Support exactly three roles. Households and businesses both use Customer.
+- [x] `REQ-1.11` Admin manages the entire platform.
+- [x] `REQ-1.12` Operator manages assigned collection requests.
 - [x] `REQ-1.13` Customer requests waste collection services.
 
 <a id="req-2"></a>
@@ -207,8 +213,8 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [x] `REQ-3.09` Store passwords securely as password hashes.
 - [x] `REQ-3.10` Support email and password login.
 - [x] `REQ-3.11` Support Google login.
-- [ ] `REQ-3.12` **In progress** · Show appropriate success messages.
-- [ ] `REQ-3.13` **In progress** · Show appropriate error messages.
+- [x] `REQ-3.12` Show appropriate success messages.
+- [x] `REQ-3.13` Show appropriate error messages.
 - [ ] `REQ-3.14` **In progress** · Create only Customer accounts through public registration, including new public Google sign-ups.
 - [x] `REQ-3.15` Do not allow public selection of Admin or Operator.
 - [x] `REQ-3.16` Create Admin accounts through a secure initial setup.
@@ -218,8 +224,8 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 ### 3.2 Authentication and role-based access control
 
 - [x] `REQ-3.19` Implement role-based authorization for all three roles.
-- [ ] `REQ-3.20` **In progress** · Protect every dashboard page.
-- [ ] `REQ-3.21` **In progress** · Protect every private backend API endpoint.
+- [x] `REQ-3.20` Protect every dashboard page.
+- [x] `REQ-3.21` Protect every private backend API endpoint.
 - [x] `REQ-3.22` Block Customer access to Admin dashboards.
 - [x] `REQ-3.23` Block Customer access to Operator dashboards.
 - [x] `REQ-3.24` Block Operator access to Admin dashboards.
@@ -686,7 +692,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [ ] `REQ-8.01` **In progress** · Show initial application loading.
 - [x] `REQ-8.02` Show dashboard data loading.
 - [ ] `REQ-8.03` **In progress** · Show table data loading.
-- [ ] `REQ-8.04` **In progress** · Show form submission state.
+- [x] `REQ-8.04` Show form submission state.
 - [ ] `REQ-8.05` **In progress** · Show image upload progress or loading.
 - [x] `REQ-8.06` Show payment processing state.
 - [x] `REQ-8.07` Show AI response loading.
@@ -716,13 +722,13 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [ ] `REQ-8.19` **In progress** · Support optional Operator profile image.
 - [ ] `REQ-8.20` **In progress** · Support optional waste images.
 - [ ] `REQ-8.21` **In progress** · Support optional collection proof images.
-- [ ] `REQ-8.22` **In progress** · Validate image file type.
-- [ ] `REQ-8.23` **In progress** · Validate image file size.
+- [x] `REQ-8.22` Validate image file type.
+- [x] `REQ-8.23` Validate image file size.
 
 ### 8.5 Form validation on BOTH frontend and backend
 
-- [ ] `REQ-8.24` Validate registration.
-- [ ] `REQ-8.25` Validate login.
+- [x] `REQ-8.24` Validate registration.
+- [x] `REQ-8.25` Validate login.
 - [x] `REQ-8.26` Validate collection requests.
 - [x] `REQ-8.27` Validate category creation.
 - [x] `REQ-8.28` Validate pricing management.
@@ -745,16 +751,16 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### Challenge 1. Relevant Admin and Operator pages
 
-- [ ] `REQ-9.01` **In progress** · Implement advanced search.
-- [ ] `REQ-9.02` **In progress** · Implement sorting.
-- [ ] `REQ-9.03` **In progress** · Implement filtering.
-- [ ] `REQ-9.04` **In progress** · Implement pagination.
+- [x] `REQ-9.01` Implement advanced search.
+- [x] `REQ-9.02` Implement sorting.
+- [x] `REQ-9.03` Implement filtering.
+- [x] `REQ-9.04` Implement pagination.
 
 ### Challenge 2. JWT verification and resource ownership
 
 - [x] `REQ-9.05` Implement secure JWT verification in Express.
 - [x] `REQ-9.06` Implement role-based Express middleware.
-- [ ] `REQ-9.07` **In progress** · Enforce Customer ownership of personal resources.
+- [x] `REQ-9.07` Enforce Customer ownership of personal resources.
 - [x] `REQ-9.08` Enforce Operator assignment on access to requests and related operations.
 
 ### Challenge 3. Advanced MongoDB dashboard aggregation pipelines
@@ -786,7 +792,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [x] `REQ-10.02` Use TypeScript or JavaScript.
 - [x] `REQ-10.03` Use ShadCN UI, DaisyUI or HeroUI.
 - [x] `REQ-10.04` Use Tailwind CSS.
-- [ ] `REQ-10.05` **In progress** · Use Framer Motion or Motion.
+- [x] `REQ-10.05` Use Framer Motion or Motion.
 
 ### Authentication and authorization
 
@@ -842,10 +848,10 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [x] `REQ-11.15` Show summary cards.
 - [x] `REQ-11.16` Show charts and graphs.
 - [ ] `REQ-11.17` **In progress** · Include paginated tables.
-- [ ] `REQ-11.18` **In progress** · Provide search and filter controls.
-- [ ] `REQ-11.19` **In progress** · Include a user profile section.
+- [x] `REQ-11.18` Provide search and filter controls.
+- [x] `REQ-11.19` Include a user profile section.
 - [x] `REQ-11.20` Provide the notification interface.
-- [ ] `REQ-11.21` **In progress** · Show confirmation dialogs for destructive actions.
+- [x] `REQ-11.21` Show confirmation dialogs for destructive actions.
 
 ### Entire application
 
