@@ -34,7 +34,8 @@ const price = z
   .transform((value) => {
     const [whole, fraction = ""] = value.split(".");
     return Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
-  });
+  })
+  .refine((minor) => minor > 0, "Enter a positive price per kg.");
 const examples = z
   .string()
   .max(1638)

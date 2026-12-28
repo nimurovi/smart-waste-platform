@@ -18,6 +18,7 @@ export type Details = {
   paymentAttemptId?: string;
   estimatedFeeMinor?: number;
   finalFeeMinor?: number;
+  feeReview?: boolean;
   collectionNotes?: string;
   collectionStartedAt?: string;
   collectedAt?: string;
@@ -196,7 +197,15 @@ export function RequestDetails({
             {closed && data.finalFeeMinor == null ? "Not applicable" : amount(data.finalFeeMinor)}
           </strong>
         </div>
-        {data.requestStatus === "COLLECTED" && (
+        {data.feeReview && (
+          <p className="notice bad" role="status">
+            <strong>Fee requires Admin review.</strong>{" "}
+            {admin
+              ? "This recorded amount is outside the checkout range. Contact the Customer and escalate for review. Keep the original measurements and payment record."
+              : "Checkout is unavailable for this recorded amount. Contact the Admin team with your pickup number. Do not make another payment."}
+          </p>
+        )}
+        {!data.feeReview && data.requestStatus === "COLLECTED" && (
           <p>The Operator will confirm the calculated fee before payment.</p>
         )}
         {data.feeConfirmedAt && (

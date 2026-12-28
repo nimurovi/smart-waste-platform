@@ -210,7 +210,9 @@ test("Bad prices, empty fields, bad statuses, duplicate examples and unexpected 
     { role: "ADMIN" },
     { acceptedExamples: "" },
     { acceptedExamples: "one, ONE" },
-    ...["-8", "1.015", "NaN", "1e2", "1,000", ""].map((pricePerKg) => ({ pricePerKg })),
+    ...["0", "00.00", "0.0", "-8", "1.015", "NaN", "1e2", "1,000", ""].map((pricePerKg) => ({
+      pricePerKg,
+    })),
   ]) {
     assert.equal((await api(root, "POST", category(input))).status, 400);
   }
@@ -382,7 +384,10 @@ test("Recycling references in processing history prevent permanent center deleti
   const item = await success(center, "POST", { name: "East depot", active: true });
   await db()
     .collection("collectionRequests")
-    .insertOne({ requestNumber: "SW-CATALOG-CENTER", items: [{ processing: { centerId: oid(item.id) } }] });
+    .insertOne({
+      requestNumber: "SW-CATALOG-CENTER",
+      items: [{ processing: { centerId: oid(item.id) } }],
+    });
   assert.equal(
     (await success(center + "/" + item.id, "DELETE", { revision: 1 })).action,
     "deactivated",
@@ -432,19 +437,19 @@ test("Conflicting center edits have one winner. Invalid IDs and stale status cha
   assert.equal((await api(path, "DELETE", {})).status, 400);
 });
 
-test("A free category can be edited with all 20 examples and multiline descriptions", async () => {
+test("A positive-rate category can be edited with all 20 examples and multiline descriptions", async () => {
   const examples = Array.from({ length: 20 }, (_, i) => String(i).padEnd(80, "a"));
   const item = await success(
     root,
     "POST",
     category({
       name: "Packaging",
-      pricePerKg: "0",
+      pricePerKg: "0.01",
       acceptedExamples: examples.join("\n"),
       description: "X".repeat(598) + "\nY",
     }),
   );
-  assert.equal(item.pricePerKgMinor, 0);
+  assert.equal(item.pricePerKgMinor, 1);
   assert.deepEqual(item.acceptedExamples, examples);
   const edit = await success(
     root + "/" + item.id,
@@ -452,7 +457,7 @@ test("A free category can be edited with all 20 examples and multiline descripti
     category(
       {
         name: item.name,
-        pricePerKg: "0.00",
+        pricePerKg: "0.02",
         acceptedExamples: examples.join(", "),
         description: item.description,
         revision: 1,
@@ -462,4 +467,26 @@ test("A free category can be edited with all 20 examples and multiline descripti
   );
   assert.deepEqual(edit.acceptedExamples, examples);
   assert.equal(edit.description.length, 600);
+});
+
+test("Legacy free categories stay visible to Admin but require a positive rate before use", async () => {
+  const item = await success(root, "POST", category({ name: "Legacy fee" }));
+  const path = root + "/" + item.id;
+  assert.equal(
+    (await api(path, "PATCH", category({ revision: 1, pricePerKg: "0.00" }, false))).status,
+    400,
+  );
+  await db()
+    .collection("wasteCategories")
+    .updateOne({ _id: oid(item.id) }, { $set: { pricePerKgMinor: 0 } });
+  assert.equal((await success(path)).pricePerKgMinor, 0);
+  assert.ok(!(await success("/catalog/categories")).some((r: { id: string }) => r.id === item.id));
+  await success(path + "/status", "PATCH", { active: false, revision: 1 });
+  assert.equal((await api(path + "/status", "PATCH", { active: true, revision: 2 })).status, 409);
+  const repaired = await success(
+    path,
+    "PATCH",
+    category({ name: item.name, revision: 2, pricePerKg: "0.01" }, false),
+  );
+  assert.equal(repaired.pricePerKgMinor, 1);
 });

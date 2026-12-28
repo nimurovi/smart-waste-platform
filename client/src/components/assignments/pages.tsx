@@ -135,11 +135,7 @@ export async function Assignments({
         )
       )}
       {data.collectionOptions && (
-        <CollectionForm
-          key={id + "-" + data.collectionOptions.version}
-          data={data}
-          options={data.collectionOptions}
-        />
+        <CollectionForm key={id} data={data} options={data.collectionOptions} />
       )}
       {data.recyclingVersion !== undefined && (
         <SortingForm

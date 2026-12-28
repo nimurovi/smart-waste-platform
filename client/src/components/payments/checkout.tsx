@@ -1,4 +1,5 @@
 "use client";
+import { minFeeMinor, maxFeeMinor } from "@/lib/fee-policy";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -90,7 +91,7 @@ function useCheckout() {
     ),
   };
 }
-export function PendingActions({ id }: { id: string }) {
+export function PendingActions({ id, amount }: { id: string; amount: number }) {
   const { run, busy, feedback } = useCheckout();
   return (
     <div className="pay-actions">
@@ -98,9 +99,13 @@ export function PendingActions({ id }: { id: string }) {
         <RefreshCw size={17} />
         {busy === "check" ? "Checking…" : "Check status"}
       </button>
-      <button className="btn outline-btn" disabled={!!busy} onClick={() => run("resume", id)}>
-        {busy === "resume" ? "Opening…" : "Resume checkout"}
-      </button>
+      {amount >= minFeeMinor && amount <= maxFeeMinor ? (
+        <button className="btn outline-btn" disabled={!!busy} onClick={() => run("resume", id)}>
+          {busy === "resume" ? "Opening…" : "Resume checkout"}
+        </button>
+      ) : (
+        <p role="status">Outside the checkout range. Check the status and contact an Admin.</p>
+      )}
       {feedback}
     </div>
   );
@@ -127,7 +132,8 @@ export function Checkout({ data }: { data: Details }) {
         </Link>
       </div>
     );
-  if (fee < 1000 || fee > 50000000)
+  if (data.feeReview) return null;
+  if (fee < minFeeMinor || fee > maxFeeMinor)
     return (
       <div className="payment-box">
         <h3>{fee === 0 ? "No charge due" : "Checkout unavailable"}</h3>

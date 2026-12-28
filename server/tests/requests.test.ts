@@ -834,8 +834,9 @@ test("Strict schedule payload rejects invented slots, invalid days, overrides an
   assert.equal((await assignedView(id)).requestStatus, "APPROVED");
 });
 test("Dhaka boundaries use the local day and exclude slots at their start time", async () => {
-  const { futureSlot, localClock } =
-    await import("../src/app/modules/requests/request.validation.js");
+  const { futureSlot, localClock } = await import(
+    "../src/app/modules/requests/request.validation.js"
+  );
   const midnight = new Date("2027-01-01T18:00:00.000Z");
   assert.deepEqual(localClock(midnight), { today: "2027-01-02", hour: 0 });
   assert.throws(() => futureSlot("2027-01-01", "evening", midnight));
@@ -991,7 +992,14 @@ test("Notification failure rolls back schedule, history and decision version", a
 // Step 26 uses scheduled pickups from the normal Customer and Admin APIs.
 const collect = (id: string, body: object, token = staff) =>
   api(assignments + "/" + id + "/collection", "PATCH", body, token);
-const start = { action: "start", version: 2 };
+const start = {
+  action: "start",
+  version: 2,
+  items: [
+    { categoryId: paper, actualKg: "1" },
+    { categoryId: glass, actualKg: "2" },
+  ],
+};
 const confirmFee = { action: "confirm", version: 4 };
 const weights = (first = "1.505", second = "2.005") => ({
   action: "record",
@@ -1057,7 +1065,7 @@ test("Start requires an unpaid scheduled pickup and current assignment version",
 });
 test("Start preserves SCHEDULED and locks cancellation, rejection and reassignment", async () => {
   const id = await scheduledPickup();
-  assert.deepEqual((await assignedView(id)).collectionOptions, start);
+  assert.deepEqual((await assignedView(id)).collectionOptions, { action: "start", version: 2 });
   assert.equal((await customerView(id)).canCancel, true);
   await ok(collect(id, start));
   const row = await stored(id);
@@ -1196,11 +1204,11 @@ test("Historical pricing survives a catalog edit and produces exact rounded tota
 });
 test("A missing material can have a measured zero and optional notes and proof can be omitted", async () => {
   const id = await startedPickup();
-  await ok(collect(id, weights("0", "1")));
+  await ok(collect(id, weights("0", "2")));
   const row = await stored(id);
   assert.equal(row?.items[0].actualGrams, 0);
   assert.equal(row?.items[0].finalLineMinor, 0);
-  assert.equal(row?.finalFeeMinor, 700);
+  assert.equal(row?.finalFeeMinor, 1400);
   assert.equal(row?.collectionNotes, undefined);
   assert.equal(row?.collectionProof, undefined);
 });
@@ -1209,10 +1217,10 @@ test("No charge never implies paid and missing historical prices block collectio
   await records().updateOne({ _id: oid(id) }, { $unset: { "items.1.savedUnitPriceMinor": 1 } });
   assert.equal((await collect(id, weights())).status, 409);
   await records().updateOne({ _id: oid(id) }, { $set: { "items.1.savedUnitPriceMinor": 0 } });
-  await ok(collect(id, weights("0", "1")));
-  await ok(collect(id, confirmFee));
+  assert.equal((await collect(id, weights("0", "1"))).status, 422);
+  assert.equal((await collect(id, confirmFee)).status, 409);
   const row = await stored(id);
-  assert.equal(row?.finalFeeMinor, 0);
+  assert.equal(row?.finalFeeMinor, undefined);
   assert.equal(row?.paymentStatus, "UNPAID");
 });
 test("Proof uses authenticated storage, scoped signed links and no raw provider metadata", async () => {
@@ -1415,4 +1423,110 @@ test("One request follows the full paid collection and recycling lifecycle", asy
     "REQUESTED",
     "SCHEDULED",
   ]);
+});
+
+// Step 35.4. A test rate of BDT 10/kg maps one gram to one poisha.
+test("Quote and submission enforce inclusive limits, including changed and legacy zero rates", async () => {
+  const key = { _id: oid(paper) };
+  const old = await materials().findOne(key);
+  const rate = (n: number) => materials().updateOne(key, { $set: { pricePerKgMinor: n } });
+  const one = (estimatedKg: string) => ({ ...form(), items: [{ categoryId: paper, estimatedKg }] });
+  try {
+    await rate(1000);
+    for (const kg of ["0.999", "50000.001"]) assert.equal((await quote(one(kg))).status, 422);
+    for (const [kg, expected] of [
+      ["1", 1000],
+      ["50000", 50000000],
+    ] as const) {
+      const draft = one(kg);
+      const { review } = await ok(quote(draft));
+      const receipt = await ok(create({ draft, review, submissionId: randomUUID() }));
+      assert.equal(receipt.estimatedFeeMinor, expected);
+    }
+    const draft = one("1");
+    const { review } = await ok(quote(draft));
+    const count = await records().countDocuments();
+    for (const price of [999, 0, 50000001]) {
+      await rate(price);
+      assert.equal((await create({ draft, review, submissionId: randomUUID() })).status, 422);
+    }
+    assert.equal(await records().countDocuments(), count);
+  } finally {
+    await rate(old!.pricePerKgMinor);
+  }
+});
+test("An unpayable measurement cannot lock cancellation or trigger a proof upload", async () => {
+  const id = await scheduledPickup();
+  const before = await stored(id);
+  const invalid = weights("0", "1").items;
+  assert.equal((await collect(id, { action: "start", version: 2 })).status, 400);
+  for (const items of [invalid, weights("99999", "0").items])
+    assert.equal((await collect(id, { ...start, items })).status, 422);
+  assert.deepEqual(await stored(id), before);
+  assert.equal((await customerView(id)).canCancel, true);
+  await ok(collect(id, start));
+  const locked = await stored(id);
+  const count = uploads.length;
+  for (const body of [weights("0", "1"), weights("99999", "0")]) {
+    assert.equal((await collect(id, withProof(body))).status, 422);
+    assert.equal((await collect(id, body)).status, 422);
+  }
+  assert.equal(uploads.length, count);
+  assert.deepEqual(await stored(id), locked);
+  await ok(collect(id, weights()));
+  await ok(collect(id, confirmFee));
+  assert.equal((await customerView(id)).requestStatus, "AWAITING_PAYMENT");
+});
+test("Actual weights use original prices, exact rounding and the two inclusive boundaries", async () => {
+  const { calculateCollection } = await import(
+    "../src/app/modules/requests/collection.validation.js"
+  );
+  const calc = (kg: string, rate = 1000) =>
+    calculateCollection(
+      [{ categoryId: paper, savedUnitPriceMinor: rate }],
+      [{ categoryId: paper, actualKg: kg }],
+    );
+  assert.equal(calc("1").finalFeeMinor, 1000);
+  assert.equal(calc("50000").finalFeeMinor, 50000000);
+  assert.equal(calc("0.5", 1999).finalFeeMinor, 1000);
+  for (const kg of ["0.999", "50000.001"]) assert.throws(() => calc(kg));
+  assert.throws(() => calc("1", 0));
+});
+test("Historic unsupported fees are flagged without modifying the request or enabling payment or recycling", async () => {
+  const id = await startedPickup();
+  await ok(collect(id, weights()));
+  for (const [requestStatus, finalFeeMinor] of [
+    ["COLLECTED", 0],
+    ["AWAITING_PAYMENT", 999],
+    ["AWAITING_PAYMENT", 50000001],
+  ] as const) {
+    await records().updateOne(
+      { _id: oid(id) },
+      {
+        $set: {
+          requestStatus,
+          finalFeeMinor,
+          ...(requestStatus === "AWAITING_PAYMENT" ? { feeConfirmedAt: new Date() } : {}),
+        },
+      },
+    );
+    const before = await stored(id);
+    const row = await assignedView(id);
+    assert.equal(row.feeReview, true);
+    assert.equal(row.collectionOptions, undefined);
+    assert.equal(row.recyclingVersion, undefined);
+    assert.equal((await customerView(id)).feeReview, true);
+    const items = await ok(getAs(queue + "?feeReview=1&search=" + before!.requestNumber));
+    assert.equal(items.length, 1);
+    assert.equal(items[0].feeReview, true);
+    assert.equal((await getAs(root + "?feeReview=1", customer)).status, 403);
+    assert.equal((await getAs(assignments + "?feeReview=1", staff)).status, 403);
+    if (requestStatus === "COLLECTED") assert.equal((await collect(id, confirmFee)).status, 422);
+    else
+      assert.equal(
+        (await api("/payments/checkout/" + id, "POST", { postcode: "1230" })).status,
+        422,
+      );
+    assert.deepEqual(await stored(id), before);
+  }
 });

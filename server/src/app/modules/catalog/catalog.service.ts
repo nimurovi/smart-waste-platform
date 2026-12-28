@@ -61,7 +61,10 @@ async function cleanup(publicId?: string) {
 }
 
 export async function available(kind: Kind) {
-  const rows = await catalogs[kind].find({ active: true }).sort({ name: 1, _id: 1 }).lean();
+  const rows = await catalogs[kind]
+    .find({ active: true, ...(kind === "categories" ? { pricePerKgMinor: { $gt: 0 } } : {}) })
+    .sort({ name: 1, _id: 1 })
+    .lean();
   return rows.map(view);
 }
 
@@ -173,7 +176,11 @@ export async function setActive(kind: Kind, id: string, raw: unknown) {
   const _id = objectId(id);
   const row = await catalogs[kind]
     .findOneAndUpdate(
-      { _id, revision },
+      {
+        _id,
+        revision,
+        ...(active && kind === "categories" ? { pricePerKgMinor: { $gt: 0 } } : {}),
+      },
       { $set: { active }, $inc: { revision: 1 } },
       { returnDocument: "after" },
     )

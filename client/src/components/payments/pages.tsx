@@ -85,7 +85,7 @@ function Result({ entry: e }: { entry: Entry }) {
           {paid
             ? "Your test payment was verified. No real funds were transferred."
             : pending
-              ? "Check the status if you’ve paid. Resume only if you haven’t finished checkout."
+              ? "Check the payment status before taking any further action."
               : cancelled
                 ? "Your pickup is still active. You can try again from the pickup details."
                 : e.reason === "initialization"
@@ -122,7 +122,7 @@ function Result({ entry: e }: { entry: Entry }) {
             </div>
           )}
         </dl>
-        {pending && <PendingActions id={e.attemptId} />}
+        {pending && <PendingActions id={e.attemptId} amount={e.amountMinor} />}
         <Link prefetch={false} className="catalog-link" href={"/dashboard/requests/" + e.requestId}>
           View pickup <ArrowUpRight size={16} />
         </Link>

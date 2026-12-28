@@ -97,7 +97,10 @@ Use MongoDB ObjectIds for application document references. Add createdAt and upd
 - Estimate per line = round(estimatedGrams × savedUnitPriceMinor / 1000).
 - Final per line = round(actualGrams × savedUnitPriceMinor / 1000).
 - After verified payment, require recyclableGrams + nonRecyclableGrams = actualGrams for every item. Both quantities must be non-negative.
-- Reject missing, non-numeric, negative or duplicate category quantities. Preserve the distinction between a missing measurement and a measured zero. Step 26 accepts zero for one material if the total is positive. A zero fee remains unpaid pending a settlement policy.
+- Reject missing, non-numeric, negative or duplicate category quantities. Preserve the distinction between a missing measurement and a measured zero. A zero measurement is valid for a missing material when the total charge remains payable.
+- Step 35.4 requires a positive integer price per kg in poisha for new category writes. Historical zero rates stay stored. Public pickup choices and EcoBot omit those categories until an Admin sets a positive rate.
+- Enforce 1,000 to 50,000,000 poisha inclusive on the sum of rounded lines. Validate estimates at review and submission. Validate measured weights at start and record using the saved prices. Only the record action persists measurements. Reject an unsupported saved total at fee confirmation.
+- The Admin directory derives the fee review flag for unpaid or unresolved COLLECTED and AWAITING_PAYMENT records with unsupported totals. No status, collection, index, migration or synthetic receipt is added.
 
 At submission, load current category prices on the server. If an estimate has changed since review, show the new amount before accepting the request. Never accept a Customer-supplied price or Operator-entered final amount.
 
@@ -179,7 +182,7 @@ Cards and distributions cover all time. The year selector affects only monthly c
 
 ## 8. Questions for the relevant implementation steps
 
-- How should a confirmed zero fee be settled without marking a payment as verified?
+- Any old unsupported balance needs separate case review. Do not change saved rates or bypass gateway verification.
 - Admins maintain recycling centers at /admin/centers. Operators can omit the center for a material.
 - A reassigned scheduled pickup retains its time slot. Reports follow the current Operator.
 - How will live merchant approval and reconciliation be handled before production? The test environment uses BDT, Dhaka time and SSLCommerz.

@@ -1,5 +1,7 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { feePreview, feeRange, feeWarning } from "@/lib/fee-policy";
 import { useRef, useState, type FormEvent } from "react";
 import { CheckCheck, Scale, Truck } from "lucide-react";
 import { accessToken, AccessError, privateApi } from "@/lib/access";
@@ -14,7 +16,7 @@ const stages = {
     button: "Start collection",
     confirm: "Yes, start collection",
     icon: Truck,
-    hint: "Start when you arrive for pickup. This closes cancellation, rejection and reassignment.",
+    hint: "Weigh the waste before taking it. Enter each measurement in kg, or 0 for a missing material. Starting locks cancellation and assignment.",
     warning:
       "The Customer and Admin will no longer be able to cancel this pickup. The assigned Operator will also be locked.",
   },
@@ -42,13 +44,20 @@ function feedback(e: unknown) {
   if ([401, 403, 404].includes(status)) return accessMessage(e);
   if (status === 409)
     return "This pickup has changed or a saved price is missing. Refresh the page and check the request.";
-  if (status === 400 || status === 422) return "Check the weight for every material and try again.";
+  if (status === 400 || status === 422)
+    return "Check the measured weights and the allowed fee range. Do not change accurate weights to meet a limit.";
   if (status === 413 || status === 415) return "Use a valid JPEG, PNG or WebP image up to 5 MiB.";
   if (status === 502) return "Proof upload failed. Try again or remove the image.";
   return "We couldn’t confirm the result. Refresh the pickup before trying again.";
 }
 export function CollectionForm({ data, options }: { data: Details; options: CollectionOptions }) {
-  const { action } = options;
+  const router = useRouter();
+  const [started, setStarted] = useState<number>();
+  const current: CollectionOptions =
+    options.action === "start" && started != null
+      ? { action: "record", version: started }
+      : options;
+  const { action } = current;
   const stage = stages[action];
   const Icon = stage.icon;
   const items = data.items ?? [];
@@ -60,14 +69,20 @@ export function CollectionForm({ data, options }: { data: Details; options: Coll
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const fee = data.finalFeeMinor;
+  const total = feePreview(
+    items.map((item, i) => ({ kg: weights[i], rate: item.savedUnitPriceMinor })),
+  );
   function review(e: FormEvent) {
     e.preventDefault();
     setError("");
-    if (action === "record") {
+    if (action !== "confirm") {
       if (!weights.every((w) => /^\d{1,5}(?:\.\d{1,3})?$/.test(w.trim())))
         return setError("Enter 0 to 99999.999 kg for each material. Use a decimal point.");
       if (!weights.some((w) => Number(w) > 0))
         return setError("The total collected weight must be greater than zero.");
+      if (total == null) return setError("Missing saved rate. Contact an Admin.");
+      const warning = feeWarning(total, true);
+      if (warning) return setError(warning);
       if (
         proof &&
         (!["image/jpeg", "image/png", "image/webp"].includes(proof.type) ||
@@ -82,11 +97,11 @@ export function CollectionForm({ data, options }: { data: Details; options: Coll
     if (busy) return;
     setBusy(true);
     try {
-      let body: object = options;
-      if (action === "record") {
+      let body: object = current;
+      if (action !== "confirm") {
         body = {
-          ...options,
-          notes: notes.trim(),
+          ...current,
+          ...(action === "record" ? { notes: notes.trim() } : {}),
           items: items.map((item, i) => ({
             categoryId: item.categoryId,
             actualKg: weights[i].trim(),
@@ -99,8 +114,17 @@ export function CollectionForm({ data, options }: { data: Details; options: Coll
           body = form;
         }
       }
-      await privateApi("/operator/requests/" + data._id + "/collection", await accessToken(), body);
-      window.location.reload();
+      const result = await privateApi<{ version: number }>(
+        "/operator/requests/" + data._id + "/collection",
+        await accessToken(),
+        body,
+      );
+      if (action === "start") {
+        dialog.current?.close();
+        setStarted(result.version);
+        setBusy(false);
+        router.refresh();
+      } else window.location.reload();
     } catch (e) {
       setBusy(false);
       dialog.current?.close();
@@ -115,8 +139,9 @@ export function CollectionForm({ data, options }: { data: Details; options: Coll
       </h2>
       <form className="pickup-stack" onSubmit={review}>
         <p>{stage.hint}</p>
-        {action === "record" && (
+        {action !== "confirm" && (
           <>
+            <p>Allowed total per pickup · {feeRange}</p>
             <div className="pickup-fields">
               {items.map((item, i) => (
                 <div className="collection-weight" key={item.categoryId}>
@@ -145,6 +170,15 @@ export function CollectionForm({ data, options }: { data: Details; options: Coll
                 </div>
               ))}
             </div>
+            {total != null && (
+              <div className="pickup-total" aria-live="polite">
+                Measured fee <strong>{price(total)}</strong>
+              </div>
+            )}
+          </>
+        )}
+        {action === "record" && (
+          <>
             <label>
               Collection notes (optional)
               <textarea
@@ -230,7 +264,7 @@ export function CollectionForm({ data, options }: { data: Details; options: Coll
           {action === "record" ? "Save collected weights?" : stage.button + "?"}
         </h2>
         <p>{data.requestNumber}</p>
-        {action === "record" && (
+        {action !== "confirm" && (
           <>
             {items.map((item, i) => (
               <div className="pickup-line" key={i}>
@@ -238,6 +272,11 @@ export function CollectionForm({ data, options }: { data: Details; options: Coll
                 <span>{weights[i]} kg</span>
               </div>
             ))}
+            {total != null && (
+              <div className="pickup-total">
+                Measured fee <strong>{price(total)}</strong>
+              </div>
+            )}
             {notes.trim() && <p>Notes · {notes}</p>}
             {proof && <p>Proof · {proof.name}</p>}
           </>

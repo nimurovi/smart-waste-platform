@@ -1,3 +1,4 @@
+import { requirePayable } from "./fee-policy.js";
 import { Notification, notify, notifyAdmins } from "../notifications/notification.service.js";
 import { createHash, randomBytes } from "node:crypto";
 import mongoose, { Types, type ClientSession } from "mongoose";
@@ -45,7 +46,7 @@ async function estimate(actor: Principal, draft: Draft, session?: ClientSession)
       !entry ||
       entry.pricePerKgMinor === undefined ||
       !Number.isSafeInteger(entry.pricePerKgMinor) ||
-      entry.pricePerKgMinor < 0
+      entry.pricePerKgMinor <= 0
     )
       throw new AppError(422, "A material is unavailable. Check your selection.");
     const estimatedGrams = grams(input.estimatedKg);
@@ -62,8 +63,7 @@ async function estimate(actor: Principal, draft: Draft, session?: ClientSession)
     };
   });
   const estimatedFeeMinor = items.reduce((total, i) => total + i.estimatedLineMinor, 0);
-  if (!Number.isSafeInteger(estimatedFeeMinor))
-    throw new AppError(422, "This total is too large. Split your request.");
+  requirePayable(estimatedFeeMinor);
   const customerSnapshot = { name: actor.name, email: actor.email, phone: actor.phone };
   const pickup = {
     ...draft.pickup,

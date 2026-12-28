@@ -1,3 +1,4 @@
+import { requirePayable } from "./fee-policy.js";
 import { z } from "zod";
 import AppError from "../../errors/AppError.js";
 import { grams, lineFee } from "./request.validation.js";
@@ -11,7 +12,11 @@ const measurement = z.strictObject({
     .regex(/^\d{1,5}(?:\.\d{1,3})?$/),
 });
 const command = z.discriminatedUnion("action", [
-  z.strictObject({ action: z.literal("start"), version }),
+  z.strictObject({
+    action: z.literal("start"),
+    version,
+    items: z.array(measurement).min(1).max(50),
+  }),
   z.strictObject({
     action: z.literal("record"),
     version,
@@ -59,5 +64,6 @@ export function calculateCollection(saved: Snapshot[], entries: z.infer<typeof m
     return { actualGrams, finalLineMinor };
   });
   if (!totalGrams) throw new AppError(422, "The total weight must be greater than zero.");
+  requirePayable(finalFeeMinor);
   return { lines, finalFeeMinor };
 }

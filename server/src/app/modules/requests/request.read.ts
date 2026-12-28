@@ -1,3 +1,4 @@
+import { maxFeeMinor, minFeeMinor, needsFeeReview } from "./fee-policy.js";
 import { verifiedPickup } from "./recycling.service.js";
 
 import { collectionAction } from "./collection.service.js";
@@ -51,6 +52,7 @@ const assignedFields = {
 const querySchema = baseQuerySchema
   .pick({ page: true, limit: true, search: true, sortOrder: true })
   .extend({
+    feeReview: z.literal("1").optional(),
     payment: z.enum(["UNPAID", "PENDING", "PAID", "FAILED"]).optional(),
     status: z
       .enum([
@@ -68,9 +70,10 @@ const querySchema = baseQuerySchema
   });
 
 export async function listRequests(actor: Principal, input: unknown) {
-  const { page, limit, search, sortOrder, status, payment } = querySchema.parse(input);
+  const { page, limit, search, sortOrder, status, payment, feeReview } = querySchema.parse(input);
   const admin = actor.role === "ADMIN";
   const operator = actor.role === "OPERATOR";
+  if (feeReview && !admin) throw new AppError(403, "Admin access required.");
   if (payment && !admin)
     throw new AppError(400, "Payment filtering is available on the Admin directory.");
   const keyword = search
@@ -93,6 +96,22 @@ export async function listRequests(actor: Principal, input: unknown) {
           ],
         }
       : {}),
+    ...(feeReview
+      ? {
+          $and: [
+            {
+              requestStatus: { $in: ["COLLECTED" as const, "AWAITING_PAYMENT" as const] },
+              paymentStatus: { $ne: "PAID" as const },
+            },
+            {
+              $or: [
+                { finalFeeMinor: { $lt: minFeeMinor } },
+                { finalFeeMinor: { $gt: maxFeeMinor } },
+              ],
+            },
+          ],
+        }
+      : {}),
     ...(payment ? { paymentStatus: payment } : {}),
     ...(status ? { requestStatus: status } : {}),
   };
@@ -104,7 +123,7 @@ export async function listRequests(actor: Principal, input: unknown) {
         operator
           ? assignedFields
           : admin
-            ? { ...listFields, "customerSnapshot.name": 1 }
+            ? { ...listFields, "customerSnapshot.name": 1, finalFeeMinor: 1 }
             : listFields,
       )
       .sort({ createdAt: sort, _id: sort })
@@ -113,7 +132,14 @@ export async function listRequests(actor: Principal, input: unknown) {
       .lean(),
     requestView.countDocuments(filter),
   ]);
-  return { data, meta: { page, limit, total, totalPages: Math.ceil(total / limit) } };
+  const rows = admin
+    ? data.map((row) => {
+        if (!("finalFeeMinor" in row)) return row;
+        const { finalFeeMinor, ...item } = row;
+        return needsFeeReview({ ...item, finalFeeMinor }) ? { ...item, feeReview: true } : item;
+      })
+    : data;
+  return { data: rows, meta: { page, limit, total, totalPages: Math.ceil(total / limit) } };
 }
 
 export async function requestDetails(
@@ -188,6 +214,7 @@ export async function requestDetails(
   const action = actor.role === "OPERATOR" ? collectionAction(record) : undefined;
   return {
     ...rest,
+    ...(needsFeeReview(record) ? { feeReview: true } : {}),
     ...(view === "staff" &&
     actor.role === "OPERATOR" &&
     record.requestStatus === "PAID" &&

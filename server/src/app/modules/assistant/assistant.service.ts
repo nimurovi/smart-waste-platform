@@ -282,7 +282,10 @@ export async function replyTo(input: Input): Promise<Reply> {
   const direct = local(input.question) ?? pickupGuide(input.question);
   if (direct) return direct;
   const choices = await catalogs.categories
-    .find({ active: true }, { _id: 0, name: 1, acceptedExamples: 1, pricePerKgMinor: 1 })
+    .find(
+      { active: true, pricePerKgMinor: { $gt: 0 } },
+      { _id: 0, name: 1, acceptedExamples: 1, pricePerKgMinor: 1 },
+    )
     .sort({ name: 1, _id: 1 })
     .limit(100)
     .lean();

@@ -1,3 +1,4 @@
+import { needsFeeReview, payable } from "./fee-policy.js";
 import mongoose, { type ClientSession } from "mongoose";
 import AppError from "../../errors/AppError.js";
 import uploadToCloudinary from "../../utils/uploadToCloudinary.js";
@@ -24,8 +25,7 @@ export function collectionAction(row: State) {
     row.collectionStartedAt &&
     row.collectedAt &&
     row.finalFeeMinor != null &&
-    Number.isSafeInteger(row.finalFeeMinor) &&
-    row.finalFeeMinor >= 0
+    payable(row.finalFeeMinor)
   )
     return "confirm";
 }
@@ -64,6 +64,8 @@ export async function updateCollection(
   async function current(session: ClientSession | null) {
     const row = await CollectionRequest.findOne(scope).session(session).lean();
     if (!row) throw missing();
+    if (action === "confirm" && needsFeeReview(row) && row.requestStatus === "COLLECTED")
+      throw new AppError(422, "This saved fee requires Admin review.");
     if (collectionAction(row) !== action || (row.decisionVersion ?? 0) !== version) throw changed();
     return row;
   }
@@ -88,6 +90,8 @@ export async function updateCollection(
       const fields: Record<string, unknown> = { requestStatus: to };
       let fee = row.finalFeeMinor;
       if (input.action === "start") {
+        // Validate before locking cancellation, without saving provisional measurements.
+        calculateCollection(row.items, input.items);
         fields.collectionStartedAt = at;
         fields.collectionStartedBy = actor.id;
       } else if (input.action === "record") {
@@ -130,10 +134,7 @@ export async function updateCollection(
         const message =
           action === "record"
             ? "Your waste was collected. View the recorded weights and calculated fee."
-            : "Your final collection fee is ৳" +
-              amount +
-              ". " +
-              (fee === 0 ? "No charge is due." : "Payment is pending.");
+            : "Your final collection fee is ৳" + amount + ". Payment is pending.";
         await notify(session, row, "collection-" + action, [{ userId: row.customerId, message }]);
       }
       return { requestStatus: to, finalFeeMinor: fee, version: version + 1 };

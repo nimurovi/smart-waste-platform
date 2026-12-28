@@ -83,12 +83,14 @@ export async function ReviewDirectory({
   params: Record<string, string | string[] | undefined>;
 }) {
   const read = (key: string) => (typeof params[key] === "string" ? params[key].trim() : "");
+  const feeReview = read("feeReview") === "1";
   const search = read("search").slice(0, 100);
   const status = states.includes(read("status")) ? read("status") : "";
   const payment = payments.includes(read("payment")) ? read("payment") : "";
   const sortOrder = read("sortOrder") === "asc" ? "asc" : "desc";
   const page = /^[1-9]\d{0,4}$/.test(read("page")) ? Number(read("page")) : 1;
   const query = new URLSearchParams({ page: String(page), sortOrder });
+  if (feeReview) query.set("feeReview", "1");
   if (search) query.set("search", search);
   if (status) query.set("status", status);
   if (payment) query.set("payment", payment);
@@ -99,7 +101,7 @@ export async function ReviewDirectory({
     return path + "?" + q;
   }
   if (read("review")) return <ReviewPage token={token} id={read("review")} back={href(page)} />;
-  const { data, meta } = await privateEnvelope<Pickup[]>(
+  const { data, meta } = await privateEnvelope<(Pickup & { feeReview?: boolean })[]>(
     path + "?" + query + "&limit=8",
     token,
   ).catch(handle);
@@ -109,8 +111,12 @@ export async function ReviewDirectory({
     <section className="panel review-directory">
       <div className="review-top">
         <h2>
+          {feeReview && "Fee review · "}
           {meta?.total ?? 0} {meta?.total === 1 ? "request" : "requests"}
         </h2>
+        <Link className="catalog-link" href={feeReview ? path : path + "?feeReview=1"}>
+          {feeReview ? "Exit fee review" : "Review unsupported fees"}
+        </Link>
         <Link
           className="catalog-link"
           href={status === "REQUESTED" ? path : path + "?status=REQUESTED"}
@@ -119,6 +125,7 @@ export async function ReviewDirectory({
         </Link>
       </div>
       <form className="filters" action={path} method="get" key={query.toString()}>
+        {feeReview && <input type="hidden" name="feeReview" value="1" />}
         <label className="field">
           <Search />
           <input
@@ -169,6 +176,7 @@ export async function ReviewDirectory({
               <span>
                 <strong>{r.requestNumber}</strong>
                 <small>{date.format(new Date(r.createdAt))}</small>
+                {r.feeReview && <strong>Fee review required</strong>}
               </span>
               <span>
                 <strong>{r.customerSnapshot?.name ?? "Customer"}</strong>

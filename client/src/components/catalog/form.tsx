@@ -79,8 +79,10 @@ export function CatalogForm({ kind, item, busy, submit }: Props) {
     setError("");
     if (category) {
       const amount = read("pricePerKg");
-      if (!/^\d{1,8}(?:\.\d{1,2})?$/.test(amount)) {
-        setError("Enter a non-negative price with up to eight digits and two decimal places.");
+      if (!/^\d{1,8}(?:\.\d{1,2})?$/.test(amount) || Number(amount) <= 0) {
+        setError(
+          "Enter a price of at least ৳0.01 with up to eight whole digits and two decimal places.",
+        );
         return;
       }
       const list = read("acceptedExamples")
@@ -173,7 +175,7 @@ export function CatalogForm({ kind, item, busy, submit }: Props) {
                 name="pricePerKg"
                 required
                 inputMode="decimal"
-                placeholder="0.00"
+                placeholder="0.01"
                 defaultValue={
                   item?.pricePerKgMinor !== undefined ? (item.pricePerKgMinor / 100).toFixed(2) : ""
                 }

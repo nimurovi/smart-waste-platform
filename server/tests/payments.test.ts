@@ -802,3 +802,15 @@ test("Sorting queue supports scoped search, stable order, pagination and empty r
   assert.deepEqual(await ok(search("asc", 3)), []);
   assert.deepEqual(await ok(api(recycle + "?search=missing-area", operator.token)), []);
 });
+
+test("An unsupported historic pending amount cannot resume or issue another checkout URL", async () => {
+  const { id, a } = await open();
+  const before = sessions.size;
+  await payments().updateOne({ attemptId: a }, { $set: { amountMinor: 999 } });
+  await pickups().updateOne({ _id: oid(id) }, { $set: { finalFeeMinor: 999 } });
+  const response = await api("/payments/" + a + "/resume", customer.token, "POST", {});
+  assert.equal(response.status, 409);
+  assert.equal(sessions.size, before);
+  assert.equal((await ok(read(a))).status, "PENDING");
+  assert.equal((await pickup(id))?.paymentStatus, "PENDING");
+});

@@ -1,3 +1,4 @@
+import { payable } from "../requests/fee-policy.js";
 import { randomBytes } from "node:crypto";
 import mongoose from "mongoose";
 import AppError from "../../errors/AppError.js";
@@ -165,7 +166,7 @@ export async function checkout(actor: Principal, id: string, postcode: string) {
       !Number.isSafeInteger(amountMinor)
     )
       throw changed();
-    if (amountMinor < 1000 || amountMinor > 50000000)
+    if (!payable(amountMinor))
       throw new AppError(422, "Fee outside the SSLCommerz checkout range.");
     sandbox();
     if (row.paymentStatus === "PENDING" && row.paymentAttemptId) {
@@ -248,11 +249,14 @@ export async function checkout(actor: Principal, id: string, postcode: string) {
 }
 export async function resume(actor: Principal, attemptId: string) {
   const view = await details(actor, attemptId);
-  if (view.status !== "PENDING" || (await reconcile(attemptId))) return { attemptId };
+  if (view.status !== "PENDING") return { attemptId };
+  if (!payable(view.amountMinor)) throw changed();
+  if (await reconcile(attemptId)) return { attemptId };
   const attempt = await Payment.findOne({ customerId: actor.id, attemptId, status: "PENDING" })
     .select("+hostedUrl")
     .lean();
   if (!attempt?.hostedUrl || !validCheckout(attempt.hostedUrl)) return { attemptId };
+  if (attempt.amountMinor !== view.amountMinor) throw changed();
   const eligible = await CollectionRequest.exists({
     _id: attempt.requestId,
     customerId: actor.id,

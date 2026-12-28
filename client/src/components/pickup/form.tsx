@@ -2,6 +2,7 @@
 import { useState, useRef, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, CircleCheckBig } from "lucide-react";
+import { feePreview, feeWarning, feeRange } from "@/lib/fee-policy";
 import { AccessError, accessToken, privateEnvelope } from "@/lib/access";
 import { accessMessage } from "../request-list";
 import { price } from "../catalog/types";
@@ -36,6 +37,12 @@ function validateItems(items: Material[]) {
 export function PickupForm({ options }: { options: Options }) {
   const [step, setStep] = useState(0);
   const [items, setItems] = useState<Material[]>([]);
+  const total = feePreview(
+    items.map((i) => ({
+      kg: i.estimatedKg,
+      rate: options.categories.find((c) => c.id === i.categoryId)?.pricePerKgMinor,
+    })),
+  );
   const [pickup, setPickup] = useState<Location>(emptyLocation);
   const [review, setReview] = useState<{ estimate: Estimate; submissionId: string }>();
   const [receipt, setReceipt] = useState<Receipt>();
@@ -58,6 +65,9 @@ export function PickupForm({ options }: { options: Options }) {
     if (step === 1) {
       const message = validateItems(items);
       if (message) return setError(message);
+      if (total == null) return setError("Check the weights and reload if a rate is missing.");
+      const warning = feeWarning(total);
+      if (warning) return setError(warning);
     }
     if (step < 2) return go(step + 1);
     if (!pickup.address.trim()) return setError("Enter your pickup address.");
@@ -102,7 +112,7 @@ export function PickupForm({ options }: { options: Options }) {
       else if (status === 422)
         go(
           2,
-          "Check the date and choose a future slot. If the area or category is unavailable, reload for current options.",
+          "Check the date, slot and area. Reload to see current rates. The total must be ৳10 to ৳500,000.",
         );
       else if (status === 413 || status === 415)
         go(1, "Replace invalid photos with JPEG, PNG or WebP images up to 5 MiB.");
@@ -166,7 +176,15 @@ export function PickupForm({ options }: { options: Options }) {
               <Choose categories={options.categories} items={items} change={setItems} />
             )}
             {step === 1 && (
-              <Weights categories={options.categories} items={items} update={update} />
+              <>
+                <p>Both the estimate and the measured fee must be {feeRange} per pickup.</p>
+                <Weights categories={options.categories} items={items} update={update} />
+                {total != null && (
+                  <div className="pickup-total" aria-live="polite">
+                    Estimated fee <strong>{price(total)}</strong>
+                  </div>
+                )}
+              </>
             )}
             {step === 2 && <Address options={options} pickup={pickup} change={setPickup} />}
             {step === 3 && review && <Review estimate={review.estimate} items={items} />}

@@ -203,6 +203,7 @@ test("Chat uses a fixed Gemini host, header authentication, active examples and 
         nameKey: "plastic",
         internal: "privateField",
       },
+      { active: true, name: "LegacyFree", nameKey: "free", pricePerKgMinor: 0 },
       { active: false, name: "InactivePaper", nameKey: "paper", pricePerKgMinor: 9999 },
     ]);
   mock("catalog", [], "Fake ৳40,000");
@@ -233,13 +234,13 @@ test("Chat uses a fixed Gemini host, header authentication, active examples and 
 test("A follow-up carries bounded context and uses the updated rate once despite duplicate and unknown choices", async () => {
   await db()
     .collection("wasteCategories")
-    .updateOne({ name: "Plastic" }, { $set: { pricePerKgMinor: 0 } });
+    .updateOne({ name: "Plastic" }, { $set: { pricePerKgMinor: 1700 } });
   mock("suggest", [0, 0, 65]);
   const data = await ask("What about bottles?", customer, [
     { question: "Which category?", answer: "What kind of item?" },
   ]);
   assert.equal(data.materials?.length, 1);
-  assert.equal(data.materials?.[0]?.priceMinor, 0);
+  assert.equal(data.materials?.[0]?.priceMinor, 1700);
   assert.match(calls.at(-1)!.body, /What kind of item/);
 });
 test("Inactive or unknown materials never become platform offerings", async () => {

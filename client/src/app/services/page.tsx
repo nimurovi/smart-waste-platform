@@ -25,7 +25,7 @@ const fees = [
   {
     Icon: ClipboardList,
     title: "Estimate your pickup",
-    text: "Enter the estimated weight of each material. Review the estimated fee before you submit.",
+    text: "Enter each weight. Both the estimate and the measured fee must be ৳10 to ৳500,000 per pickup. Combine small loads or split larger ones.",
   },
   {
     Icon: Scale,

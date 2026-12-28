@@ -97,7 +97,11 @@ function Rows({
             <Thumb row={row} kind={kind} />
             <span>
               <strong>{row.name}</strong>
-              <small>{row.description || row.cityOrDistrict}</small>
+              <small>
+                {row.pricePerKgMinor === 0
+                  ? "Rate required before booking"
+                  : row.description || row.cityOrDistrict}
+              </small>
             </span>
           </span>
           <span>
@@ -283,6 +287,12 @@ export function CatalogActions({ kind, items }: { kind: Kind; items?: Entry[] })
                   </ul>
                 </>
               )}
+              {item.pricePerKgMinor === 0 && (
+                <p className="notice bad">
+                  Hidden from new pickups. Edit the price to at least ৳0.01 per kg. Existing
+                  requests keep their saved rates.
+                </p>
+              )}
               {item.pricePerKgMinor !== undefined && (
                 <p className="catalog-rate">{price(item.pricePerKgMinor)} per kg</p>
               )}
@@ -296,7 +306,10 @@ export function CatalogActions({ kind, items }: { kind: Kind; items?: Entry[] })
                   <Pencil size={16} />
                   Edit
                 </button>
-                <button onClick={() => change("status")}>
+                <button
+                  disabled={!item.active && item.pricePerKgMinor === 0}
+                  onClick={() => change("status")}
+                >
                   <CirclePower size={16} />
                   {status}
                 </button>

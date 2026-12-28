@@ -33,6 +33,10 @@ The checklist preserves the original requirement IDs. A repeated workflow check 
 | [11 · UI design requirements](#req-11) | 24 |
 | **Total** | **508** |
 
+## Step 35.4 · Strict fee limits · 29 December 2026
+
+[Option A and evidence](./STEP_35_4.md) apply to REQ-1.01, REQ-5.1.31, REQ-5.2.36–46 and REQ-6.15–24. Both estimated and measured totals must be ৳10 to ৳500,000 inclusive per pickup. Do not round a fee up to the minimum or cap it at the maximum. The approved policy leaves historical rates and the verified payment requirement intact. REQ-1.01 remains open. Coverage stays at **462 of 508 (90.94%)** with 46 open.
+
 ## Step 35.3 · Verification update · 28 December 2026
 
 **462 of 508 verified (90.94%) · 46 open.** The [Step 35.2 results](./PROJECT_PROGRESS.md#step-353-verification-record) document 25 additional checks against commit `ac8029a`. These include seven overview checks, four authentication checks, five form and validation checks, five search and ownership checks, one technology check and three UI checks. The 345 proposed scenarios are unchanged.
@@ -131,7 +135,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - Keep the Next.js client and the modular Express server in one repository. Use TypeScript on both sides. The current server mounts business routes at `/api/v1`. Run the projects from their own directories.
 - Preserve exactly three roles. Keep collection, payment and per-category processing statuses separate.
 - Use SSLCommerz as the sole payment provider. The first integration uses the sandbox. Use Google Gemini through Express for the Customer assistant.
-- Step 22 stores accepted examples with each category and lets Admins maintain recycling centers. Step 23 uses collectionStartedAt for the collection-start boundary. Step 26 accepts zero for an individual material if the total is positive. Zero-fee settlement remains open. Verified cancellation permits a new payment attempt. A cancelled checkout must keep the collection request active and eligible for retry.
+- Step 22 stores accepted examples with each category and lets Admins maintain recycling centers. Step 23 uses collectionStartedAt for the collection-start boundary. A missing material may weigh zero if the total meets the Step 35.4 limits. Historical unsupported fees require Admin review and cannot be marked paid manually. Verified cancellation permits a new payment attempt. A cancelled checkout must keep the collection request active and eligible for retry.
 - For the next database design step, use the saved unit-price rules in Sections 5.1 and 5.2 and the transition rules in Section 6.
 
 ## Requirements
