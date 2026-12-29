@@ -130,7 +130,9 @@ const sessions = new Map<string, URLSearchParams>();
 let initMode = "ok",
   queryChange: Record<string, unknown> = {},
   validationChange: Record<string, unknown> = {},
-  validations = 0;
+  validations = 0,
+  transactionStatus = "FAILED",
+  transactionQueries = 0;
 const provider: typeof fetch = async (input, init) => {
   const url = new URL(String(input));
   if (url.origin === base) return network(input, init);
@@ -159,11 +161,31 @@ const provider: typeof fetch = async (input, init) => {
   }
   const validation = url.pathname === "/validator/api/validationserverAPI.php";
   if (!validation) assert.equal(url.pathname, "/validator/api/merchantTransIDvalidationAPI.php");
+  if (!validation && params.has("tran_id")) {
+    assert.equal(params.has("sessionkey"), false);
+    const attemptId = params.get("tran_id")!;
+    const original = sessions.get(attemptId);
+    assert.ok(original);
+    transactionQueries++;
+    return Response.json({
+      APIConnect: "DONE",
+      no_of_trans_found: 1,
+      element: [
+        {
+          status: transactionStatus,
+          tran_id: attemptId,
+          amount: original.get("total_amount"),
+          currency: "BDT",
+        },
+      ],
+    });
+  }
   const id = params.get(validation ? "val_id" : "sessionkey")!.slice(1);
   assert.ok(sessions.has(id));
   const amount = sessions.get(id)!.get("total_amount");
   if (validation) validations++;
   return Response.json({
+    APIConnect: "DONE",
     status: validation ? "VALIDATED" : "VALID",
     sessionkey: "s" + id,
     tran_id: id,
@@ -459,6 +481,78 @@ for (const state of ["FAILED", "EXPIRED", "CANCELLED"]) {
     assert.equal(await payments().countDocuments({ requestId: oid(id), status: "PAID" }), 1);
   });
 }
+test("A FAILED session with CANCELLED transaction closes unpaid once and permits retry", async () => {
+  const { id, a } = await open();
+  const prior = transactionQueries;
+  queryChange = { status: "FAILED" };
+  transactionStatus = "CANCELLED";
+  try {
+    const results = await Promise.all([back(a, "cancel"), ipn(a), check(a)]);
+    assert.deepEqual(results.map((r) => r.status), [303, 200, 200]);
+    assert.equal((await ipn(a)).status, 200);
+    assert.equal(transactionQueries, prior + 1);
+    const entry = await ok(read(a));
+    assert.equal(entry.status, "UNPAID");
+    assert.equal(entry.reason, "cancelled");
+    assert.ok(!entry.paidAt && !entry.transactionId);
+    const row = await pickup(id);
+    assert.equal(row?.requestStatus, "AWAITING_PAYMENT");
+    assert.equal(row?.paymentStatus, "UNPAID");
+    assert.equal(row?.history.length, 1);
+    assert.equal(row?.history[0].event, "Checkout cancelled");
+    assert.equal(await db().collection("notifications").countDocuments({ requestId: oid(id) }), 0);
+  } finally {
+    queryChange = {};
+    transactionStatus = "FAILED";
+  }
+  const retry = await ok(checkout(id));
+  assert.notEqual(retry.attemptId, a);
+  await back(a, "success");
+  assert.equal((await pickup(id))?.paymentAttemptId, retry.attemptId);
+  assert.equal((await ok(check(retry.attemptId))).status, "PAID");
+  assert.equal(await payments().countDocuments({ requestId: oid(id), status: "PAID" }), 1);
+});
+
+test("A cancel return cannot override a verified failure", async () => {
+  const { id, a } = await open();
+  const prior = transactionQueries;
+  queryChange = { status: "FAILED" };
+  try {
+    assert.equal((await back(a, "cancel")).status, 303);
+    const entry = await ok(read(a));
+    assert.equal(entry.status, "FAILED");
+    assert.equal(entry.reason, "failed");
+    assert.equal((await pickup(id))?.history[0].event, "Checkout failed");
+    assert.equal(transactionQueries, prior + 1);
+  } finally {
+    queryChange = {};
+  }
+});
+
+test("Conflicting lookups preserve the pending session for a later confirmed cancellation", async () => {
+  const { id, a } = await open();
+  const before = validations;
+  queryChange = { status: "FAILED" };
+  transactionStatus = "VALID";
+  try {
+    assert.equal((await check(a)).status, 502);
+    assert.equal(validations, before);
+    const row = await pickup(id);
+    assert.equal(row?.paymentStatus, "PENDING");
+    assert.equal(row?.history.length, 0);
+    const record = await payments().findOne({ attemptId: a });
+    assert.ok(record?.sessionKey && record.hostedUrl);
+    assert.ok(!record.closedAt && !record.paidAt);
+    assert.equal(await db().collection("notifications").countDocuments({ requestId: oid(id) }), 0);
+    transactionStatus = "CANCELLED";
+    assert.equal((await ok(check(a))).reason, "cancelled");
+    assert.equal((await pickup(id))?.history.length, 1);
+  } finally {
+    queryChange = {};
+    transactionStatus = "FAILED";
+  }
+});
+
 test("Concurrent IPN, browser return and status checks settle once and notify only the owner", async () => {
   const { id, a } = await open();
   const results = await Promise.all([ipn(a), back(a), check(a), ipn(a)]);

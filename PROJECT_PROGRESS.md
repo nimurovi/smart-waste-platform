@@ -1,14 +1,14 @@
 # Smart Waste Collection & Recycling Platform
 
-**Step 35.7 · Authentication and ownership**
+**Step 35.8 · SSLCommerz sandbox verification**
 
 [Repository](https://github.com/nimurovi/smart-waste-platform) · [Master checklist](./REQUIREMENTS.md) · [Database design](./DATABASE_DESIGN.md) · [EcoBot evidence](./STEP_30.md)
 
 ## Where to resume
 
-The owner supplied a clean Windows working tree and matching local and GitHub main at [423d9e2](https://github.com/nimurovi/smart-waste-platform/commit/423d9e20ddef5cf61f8a44cd2eafd9836722df75). That commit contains the Step 35.6 Cloudinary evidence. Complete the Step 35.7 evidence commit and confirm synchronization. Wait for approval before Step 35.8.
+The owner confirmed clean Windows main and matching GitHub main at [a11b7ab](https://github.com/nimurovi/smart-waste-platform/commit/a11b7abb35a5fa2c5fa66fbf3418ad4902c538c1). This includes Step 35.7. Commit the Step 35.8 evidence and confirm synchronization. Wait for approval before Step 35.9.
 
-**471 of 508 verified · 37 open · 92.72% coverage.** The 345 proposed scenarios are separate from the checkpoint count.
+**476 of 508 verified · 32 open · 93.70% coverage.** The 345 proposed scenarios are separate from the checkpoint count.
 
 ## Progress by section
 
@@ -21,13 +21,17 @@ The owner supplied a clean Windows working tree and matching local and GitHub ma
 | 5.1 · Customer Dashboard | 77 | 0 | 77 |
 | 5.2 · Operator Dashboard | 59 | 0 | 59 |
 | 5.3 · Admin Dashboard | 74 | 0 | 74 |
-| 6 · Collection and payment workflow | 47 | 4 | 51 |
+| 6 · Collection and payment workflow | 51 | 0 | 51 |
 | 7 · Mandatory AI integration | 24 | 0 | 24 |
 | 8 · Additional submission expectations | 26 | 10 | 36 |
-| 9 · Challenge requirements | 19 | 1 | 20 |
+| 9 · Challenge requirements | 20 | 0 | 20 |
 | 10 · Technology stack | 20 | 0 | 20 |
 | 11 · UI design requirements | 6 | 18 | 24 |
-| **Total** | **471** | **37** | **508** |
+| **Total** | **476** | **32** | **508** |
+
+## Step 35.8 · SSLCommerz sandbox verification
+
+[Verification record](./STEP_35_8.md) for the Step 35.8F changes on top of `a11b7ab`. All 41 payment and recycling tests passed at 2026-12-29T22:29:04.383Z. The revised simulated retry sequence passed at 2026-12-29T22:29:08.379Z. Sandbox verification passed at 2026-12-29T22:35:41.927Z. One pickup retained a failed attempt, a cancelled attempt and one verified payment. Replayed callbacks left one payment notification. REQ-6.35, REQ-6.36, REQ-6.44, REQ-6.45 and REQ-9.17 are newly checked.
 
 ## Step 35.7 · Authentication and ownership
 
@@ -105,7 +109,7 @@ The household used a 390 CSS pixel viewport and the business used 1366 CSS pixel
 ### Evidence still needed
 
 - REQ-1.07, REQ-1.08 and REQ-1.09 remain open. The public category examples, reuse and sorting guidance, six checklist items and reset worked. A first-time user still needs to identify an accepted item, select its category and submit a test pickup without coaching. Record where help was needed and what the user understood about recycling and disposal. No environmental impact was measured.
-- SSLCommerz failure, cancellation, retry and duplicate settlement still need separate evidence. This review used simulated provider responses where applicable. File header checks do not fully decode images.
+- Step 35.8 records the separate sandbox and callback replay evidence. This review used simulated provider responses where applicable. File header checks do not fully decode images.
 - Browser viewport checks cover only the tested screens. Site-wide device coverage, dashboard tables, loading states, error handling and design consistency remain open.
 
 ### Step 35 sequence
@@ -115,8 +119,8 @@ The household used a 390 CSS pixel viewport and the business used 1366 CSS pixel
 | 35.4 | Option A pushed at `1640d30`. Remaining manual fee checks are listed above. |
 | 35.5 | Customer photo UI confirmed on Windows and pushed at `86c28bf`. |
 | 35.6 | Cloudinary verification pushed at `423d9e2`. |
-| 35.7 | First Google signup and ownership checks completed. Record the evidence commit. |
-| 35.8 | Verify SSLCommerz failure, cancellation, retry and duplicate handling in the sandbox. |
+| 35.7 | First Google signup and ownership checks pushed at `a11b7ab`. |
+| 35.8 | Sandbox retry sequence and duplicate checks passed. Record the evidence commit. |
 | 35.9 | Finish loading indicators and error handling. |
 | 35.10 | Review dashboard and report tables, including pagination. |
 | 35.11 | Verify layout and interaction across screen sizes and devices. |
@@ -193,13 +197,13 @@ The navigation source is in `client/src/lib/public-navigation.ts` and `client/sr
 
 The owner confirmed the [Windows checks](./STEP_32.md#windows-checks) for the footer. Keep broader site-wide responsive and content checks open until each page has been reviewed.
 
-Other open verification includes responsive layouts and SSLCommerz failure, cancellation, retry and duplicate settlement. A sandbox success was previously reported. Review any existing unsupported balances with the Admin team before production. Preserve gateway verification.
+Other open verification includes responsive layouts and loading states. Review any existing unsupported balances with the Admin team before production. Preserve gateway verification.
 
 ## Continuing from another account
 
 Attach the current progress file, requirements, Step 34 record and design proposal, or the combined handoff. Provide the latest project source separately if needed. Exclude secrets and personal records.
 
-> Continue Smart Waste on Windows from Step 35.7. Check the evidence commit and preserve pending fee checks. Wait for confirmation before Step 35.8. Keep all 508 requirement IDs and leave first-time user checks pending until tested. Do not start Step 36 without approval. Compare local and remote Git history before resuming. Work in simple English, one step at a time, with separate PowerShell commands and full contents of each changed file. Preserve the modular Express and Next.js structure. Never request credentials, environment files or tokens. Do not repeat Admin setup. Wait for my result between steps.
+> Continue Smart Waste on Windows from Step 35.8. Check the evidence commit and preserve pending fee checks. Wait for confirmation before Step 35.9. Keep all 508 requirement IDs and leave first-time user checks pending until tested. Do not start Step 36 without approval. Compare local and remote Git history before resuming. Work in simple English, one step at a time, with separate PowerShell commands and full contents of each changed file. Preserve the modular Express and Next.js structure. Never request credentials, environment files or tokens. Do not repeat Admin setup. Wait for my result between steps.
 
 ## Windows development
 

@@ -33,6 +33,10 @@ The checklist preserves the original requirement IDs. A repeated workflow check 
 | [11 · UI design requirements](#req-11) | 24 |
 | **Total** | **508** |
 
+## Step 35.8 · SSLCommerz sandbox verification
+
+[Terminal evidence](./STEP_35_8.md) for Step 35.8F on top of `a11b7ab` covers failed and cancelled checkouts, retry after each, one verified settlement and duplicate callback handling. REQ-6.35, REQ-6.36, REQ-6.44, REQ-6.45 and REQ-9.17 are the five newly verified checkpoints. **476 verified (93.70%) · 32 open.**
+
 ## Step 35.7 · Authentication and ownership
 
 [Terminal evidence](./STEP_35_7.md) at `423d9e2` covers public email registration, first-time Google registration and the role assigned to each. REQ-3.14 is the only newly verified checkpoint. The existing ownership checks were repeated and counted once. **471 verified (92.72%) · 37 open.**
@@ -633,8 +637,8 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [x] `REQ-6.32` Create payment sessions in Express.
 - [x] `REQ-6.33` Redirect Customers to gateway.
 - [x] `REQ-6.34` Handle successful payments.
-- [ ] `REQ-6.35` **In progress** · Handle failed payments.
-- [ ] `REQ-6.36` **In progress** · Handle cancelled payments.
+- [x] `REQ-6.35` Handle failed payments.
+- [x] `REQ-6.36` Handle cancelled payments.
 - [x] `REQ-6.37` Verify responses via the selected gateway's server-side verification mechanism.
 - [x] `REQ-6.38` Store transaction records in MongoDB.
 - [x] `REQ-6.39` Show payment results to Customers.
@@ -642,8 +646,8 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [x] `REQ-6.41` Only verified payments can become PAID.
 - [x] `REQ-6.42` Prevent repeated processing of a transaction.
 - [x] `REQ-6.43` Failed payments must never mark the request paid.
-- [ ] `REQ-6.44` **In progress** · Allow retry after failed or cancelled payment.
-- [ ] `REQ-6.45` **In progress** · Never create multiple successful payments for one collection request.
+- [x] `REQ-6.44` Allow retry after failed or cancelled payment.
+- [x] `REQ-6.45` Never create multiple successful payments for one collection request.
 
 ### 6.3 Request and payment status management
 
@@ -792,7 +796,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### Challenge 4. Payment and processing validation
 
-- [ ] `REQ-9.17` **In progress** · Prevent duplicate successful payments.
+- [x] `REQ-9.17` Prevent duplicate successful payments.
 - [x] `REQ-9.18` Prevent duplicate transaction processing.
 - [x] `REQ-9.19` Verify transaction details with payment gateway.
 - [x] `REQ-9.20` Validate actual collected quantities.

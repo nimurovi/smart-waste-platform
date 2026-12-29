@@ -130,16 +130,52 @@ type Result =
   | { status: "PAID"; transactionId: string; validationId: string; method: string };
 export type PaymentOutcome = Exclude<Result, { status: "PENDING" }>;
 
+const transactionQueryPath = "/validator/api/merchantTransIDvalidationAPI.php";
+
+// A sandbox session can say FAILED for either a decline or a cancellation.
+// Only a unique matching server response can close an ambiguous attempt.
+async function resolveFailedSession(
+  order: Order,
+  sessionKey: string,
+  auth: { store_id: string; store_passwd: string; format: string },
+): Promise<Result> {
+  const detail = await send(transactionQueryPath, { ...auth, tran_id: order.attemptId });
+  const count = detail.no_of_trans_found;
+  if (
+    detail.APIConnect !== "DONE" ||
+    (detail.store_id !== undefined && detail.store_id !== auth.store_id) ||
+    (count !== undefined && count !== 1 && count !== "1") ||
+    !Array.isArray(detail.element) ||
+    detail.element.length !== 1
+  )
+    throw unavailable();
+  const parsed = data.safeParse(detail.element[0]);
+  if (!parsed.success) throw unavailable();
+  const tx = parsed.data;
+  if (
+    !matches(tx, order) ||
+    (tx.sessionkey !== undefined && tx.sessionkey !== sessionKey) ||
+    (tx.store_id !== undefined && tx.store_id !== auth.store_id) ||
+    (tx.APIConnect !== undefined && tx.APIConnect !== "DONE")
+  )
+    throw unavailable();
+  if (tx.status === "CANCELLED") return { status: "UNPAID", reason: "cancelled" };
+  if (tx.status === "FAILED") return { status: "FAILED", reason: "failed" };
+  // Conflicting or incomplete evidence leaves the saved session available for a later recheck.
+  throw unavailable();
+}
+
 // Callbacks only trigger this lookup. No callback field determines the amount or outcome.
 export async function verifySession(order: Order, sessionKey: string): Promise<Result> {
   const { store_id, store_passwd } = sandbox();
   const auth = { store_id, store_passwd, format: "json" };
-  const query = await send("/validator/api/merchantTransIDvalidationAPI.php", {
+  const query = await send(transactionQueryPath, {
     ...auth,
     sessionkey: sessionKey,
   });
   if (
     (query.APIConnect !== undefined && query.APIConnect !== "DONE") ||
+    (query.store_id !== undefined && query.store_id !== store_id) ||
     query.sessionkey !== sessionKey ||
     query.tran_id !== order.attemptId
   )
@@ -147,8 +183,11 @@ export async function verifySession(order: Order, sessionKey: string): Promise<R
   if (query.status === "PENDING" || query.status === "UNATTEMPTED") return { status: "PENDING" };
   if (!matches(query, order)) throw unavailable();
   if (query.status === "CANCELLED") return { status: "UNPAID", reason: "cancelled" };
-  if (query.status === "FAILED" || query.status === "EXPIRED")
-    return { status: "FAILED", reason: query.status === "EXPIRED" ? "expired" : "failed" };
+  if (query.status === "EXPIRED") return { status: "FAILED", reason: "expired" };
+  if (query.status === "FAILED") {
+    if (query.APIConnect !== "DONE") throw unavailable();
+    return resolveFailedSession(order, sessionKey, auth);
+  }
   if (!successful(query)) throw unavailable();
   const validationId = reference(query.val_id);
   const r = await send("/validator/api/validationserverAPI.php", { ...auth, val_id: validationId });
@@ -157,7 +196,6 @@ export async function verifySession(order: Order, sessionKey: string): Promise<R
     !matches(r, order) ||
     r.val_id !== validationId ||
     (r.store_id !== undefined && r.store_id !== store_id) ||
-    (query.store_id !== undefined && query.store_id !== store_id) ||
     (r.sessionkey !== undefined && r.sessionkey !== sessionKey) ||
     (r.risk_level !== 0 && r.risk_level !== "0") ||
     (query.risk_level !== undefined && query.risk_level !== 0 && query.risk_level !== "0")
