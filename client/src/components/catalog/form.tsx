@@ -1,5 +1,7 @@
 "use client";
 
+import { Activity } from "../feedback/activity";
+
 import Image from "next/image";
 import { useEffect, useState, type FormEvent } from "react";
 import { ImagePlus } from "lucide-react";
@@ -12,7 +14,7 @@ type Props = {
   submit: (values: object) => void;
 };
 
-function Photo({ src }: { src?: string }) {
+function Photo({ src, busy }: { src?: string; busy: boolean }) {
   const [preview, setPreview] = useState("");
   const [error, setError] = useState("");
   useEffect(
@@ -33,6 +35,7 @@ function Photo({ src }: { src?: string }) {
         <input
           type="file"
           name="image"
+          disabled={busy}
           required={!src}
           accept="image/jpeg,image/png,image/webp"
           onChange={(event) => {
@@ -61,11 +64,13 @@ function Photo({ src }: { src?: string }) {
 
 export function CatalogForm({ kind, item, busy, submit }: Props) {
   const [error, setError] = useState("");
+  const [hasImage, setHasImage] = useState(false);
   const category = kind === "categories";
   const required = kind !== "centers";
   const noun = catalogs[kind].singular;
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     const values = new FormData(event.currentTarget);
     const read = (name: string) => String(values.get(name) ?? "").trim();
     const name = read("name"),
@@ -108,6 +113,7 @@ export function CatalogForm({ kind, item, busy, submit }: Props) {
       }
       values.set("pricePerKg", amount);
       if (item) values.set("revision", String(item.revision));
+      setHasImage(values.has("image"));
       submit(values);
     } else {
       submit({
@@ -163,7 +169,7 @@ export function CatalogForm({ kind, item, busy, submit }: Props) {
               defaultValue={item?.acceptedExamples?.join(", ")}
             />
           </label>
-          <Photo src={item?.imageUrl} />
+          <Photo src={item?.imageUrl} busy={busy} />
         </>
       )}
       <div className="catalog-pair">
@@ -197,7 +203,9 @@ export function CatalogForm({ kind, item, busy, submit }: Props) {
         </div>
       )}
       <button className="btn primary" disabled={busy}>
-        {busy ? "Saving…" : item ? "Save changes" : "Create " + noun}
+        {busy ? (
+          <Activity label={category && hasImage ? "Uploading image…" : "Saving…"} />
+        ) : item ? "Save changes" : "Create " + noun}
       </button>
     </form>
   );

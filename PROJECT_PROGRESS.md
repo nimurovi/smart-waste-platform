@@ -1,14 +1,14 @@
 # Smart Waste Collection & Recycling Platform
 
-**Step 35.8 · SSLCommerz sandbox verification**
+**Step 35.9 · Loading and error recovery**
 
 [Repository](https://github.com/nimurovi/smart-waste-platform) · [Master checklist](./REQUIREMENTS.md) · [Database design](./DATABASE_DESIGN.md) · [EcoBot evidence](./STEP_30.md)
 
 ## Where to resume
 
-The owner confirmed clean Windows main and matching GitHub main at [a11b7ab](https://github.com/nimurovi/smart-waste-platform/commit/a11b7abb35a5fa2c5fa66fbf3418ad4902c538c1). This includes Step 35.7. Commit the Step 35.8 evidence and confirm synchronization. Wait for approval before Step 35.9.
+The owner confirmed a clean Windows working tree and matching GitHub main at [38a84b0](https://github.com/nimurovi/smart-waste-platform/commit/38a84b07ff27139c853a9d781a53e89733cab2e5). Step 35.8 is complete. The Step 35.9A Windows browser checks passed. Review the 19 files, commit the implementation with its evidence and confirm GitHub synchronization. Wait for approval before starting Step 35.10.
 
-**476 of 508 verified · 32 open · 93.70% coverage.** The 345 proposed scenarios are separate from the checkpoint count.
+**481 of 508 verified · 27 open · 94.69% coverage.** The 345 proposed scenarios are separate from the checkpoint count.
 
 ## Progress by section
 
@@ -23,11 +23,15 @@ The owner confirmed clean Windows main and matching GitHub main at [a11b7ab](htt
 | 5.3 · Admin Dashboard | 74 | 0 | 74 |
 | 6 · Collection and payment workflow | 51 | 0 | 51 |
 | 7 · Mandatory AI integration | 24 | 0 | 24 |
-| 8 · Additional submission expectations | 26 | 10 | 36 |
+| 8 · Additional submission expectations | 31 | 5 | 36 |
 | 9 · Challenge requirements | 20 | 0 | 20 |
 | 10 · Technology stack | 20 | 0 | 20 |
 | 11 · UI design requirements | 6 | 18 | 24 |
-| **Total** | **476** | **32** | **508** |
+| **Total** | **481** | **27** | **508** |
+
+## Step 35.9 · Loading and error recovery
+
+[Windows browser evidence](./STEP_35_9.md) confirms REQ-8.01, REQ-8.03, REQ-8.05, REQ-8.09 and REQ-8.12. All 21 browser checks passed in the isolated client with simulated API responses. **481 of 508 verified (94.69%) · 27 open.**
 
 ## Step 35.8 · SSLCommerz sandbox verification
 
@@ -110,7 +114,7 @@ The household used a 390 CSS pixel viewport and the business used 1366 CSS pixel
 
 - REQ-1.07, REQ-1.08 and REQ-1.09 remain open. The public category examples, reuse and sorting guidance, six checklist items and reset worked. A first-time user still needs to identify an accepted item, select its category and submit a test pickup without coaching. Record where help was needed and what the user understood about recycling and disposal. No environmental impact was measured.
 - Step 35.8 records the separate sandbox and callback replay evidence. This review used simulated provider responses where applicable. File header checks do not fully decode images.
-- Browser viewport checks cover only the tested screens. Site-wide device coverage, dashboard tables, loading states, error handling and design consistency remain open.
+- Browser viewport checks cover only the tested screens. Site-wide device coverage, table pagination and design consistency remain open. Step 35.9 covers loading and error recovery.
 
 ### Step 35 sequence
 
@@ -120,8 +124,8 @@ The household used a 390 CSS pixel viewport and the business used 1366 CSS pixel
 | 35.5 | Customer photo UI confirmed on Windows and pushed at `86c28bf`. |
 | 35.6 | Cloudinary verification pushed at `423d9e2`. |
 | 35.7 | First Google signup and ownership checks pushed at `a11b7ab`. |
-| 35.8 | Sandbox retry sequence and duplicate checks passed. Record the evidence commit. |
-| 35.9 | Finish loading indicators and error handling. |
+| 35.8 | Sandbox retries and duplicate checks passed. Windows main and GitHub matched at `38a84b0`. |
+| 35.9 | The isolated Windows build and all 21 browser checks passed. The separate Windows build, type check and lint command was deferred. |
 | 35.10 | Review dashboard and report tables, including pagination. |
 | 35.11 | Verify layout and interaction across screen sizes and devices. |
 | 35.12 | Finish outstanding user checks, run end-to-end workflows and reconcile all 508 IDs. |
@@ -197,13 +201,13 @@ The navigation source is in `client/src/lib/public-navigation.ts` and `client/sr
 
 The owner confirmed the [Windows checks](./STEP_32.md#windows-checks) for the footer. Keep broader site-wide responsive and content checks open until each page has been reviewed.
 
-Other open verification includes responsive layouts and loading states. Review any existing unsupported balances with the Admin team before production. Preserve gateway verification.
+Other open verification includes responsive layouts, table pagination and design consistency. Review any existing unsupported balances with the Admin team before production. Preserve gateway verification.
 
 ## Continuing from another account
 
 Attach the current progress file, requirements, Step 34 record and design proposal, or the combined handoff. Provide the latest project source separately if needed. Exclude secrets and personal records.
 
-> Continue Smart Waste on Windows from Step 35.8. Check the evidence commit and preserve pending fee checks. Wait for confirmation before Step 35.9. Keep all 508 requirement IDs and leave first-time user checks pending until tested. Do not start Step 36 without approval. Compare local and remote Git history before resuming. Work in simple English, one step at a time, with separate PowerShell commands and full contents of each changed file. Preserve the modular Express and Next.js structure. Never request credentials, environment files or tokens. Do not repeat Admin setup. Wait for my result between steps.
+> The Windows browser suite for Step 35.9 passed. Review the working tree and check synchronization of the evidence commit before proceeding. Preserve pending fee checks. Wait for confirmation before Step 35.10. Keep all 508 requirement IDs and leave first-time user checks pending until tested. Do not start Step 36 without approval. Compare local and remote Git history before resuming. Work in simple English, one step at a time, with separate PowerShell commands and full contents of each changed file. Preserve the modular Express and Next.js structure. Never request credentials, environment files or tokens. Do not repeat Admin setup. Wait for my result between steps.
 
 ## Windows development
 

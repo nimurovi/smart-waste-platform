@@ -1,0 +1,77 @@
+/* Keep this screen independent of root layout styles. */
+.recovery {
+  display: grid;
+  min-height: 100svh;
+  box-sizing: border-box;
+  place-items: center;
+  padding: clamp(18px, 5vw, 64px);
+  background: #f6f9f1;
+  color: #102d24;
+  font-family: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+}
+.recovery section {
+  box-sizing: border-box;
+  max-width: 34rem;
+  width: 100%;
+  padding: clamp(20px, 5vw, 44px);
+  border-radius: 24px;
+  border: 1px solid #d6dfd9;
+  background: white;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  color: #0c543c;
+  font-weight: 800;
+  font-size: 1.2rem;
+  margin-bottom: 2.5rem;
+}
+.recovery h1 {
+  font-size: clamp(1.65rem, 4vw, 2.35rem);
+  letter-spacing: -.04em;
+  line-height: 1.18;
+  font-weight: 750;
+  margin: .5rem 0 1rem;
+  overflow-wrap: anywhere;
+}
+.recovery p {
+  font-size: 1rem;
+  line-height: 1.65;
+  color: #475e54;
+  margin: 0;
+}
+.recovery .label {
+  color: #086845;
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  font-weight: 750;
+}
+.actions {
+  display: flex;
+  gap: .75rem;
+  flex-wrap: wrap;
+  margin-top: 1.75rem;
+}
+.actions :is(button, a) {
+  font: inherit;
+  font-size: .95rem;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 9rem;
+  min-height: 48px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  padding: .6rem 1rem;
+  border: 1px solid #b2c9bd;
+  color: #0c543c;
+  background: white;
+  font-weight: 700;
+}
+.actions button { background: #0c543c; color: white; border-color: #0c543c; }
+.actions :is(button, a):hover { box-shadow: 0 0 0 2px #acd1bf; }
+.actions :is(button, a):focus-visible { outline: 3px solid #087953; outline-offset: 4px; }

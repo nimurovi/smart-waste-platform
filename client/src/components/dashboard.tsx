@@ -18,6 +18,7 @@ import "./operators/operators.css";
 import "./catalog/catalog.css";
 import { CatalogDirectory } from "./catalog/directory";
 import { catalogs, kinds, type Kind } from "./catalog/types";
+import { ListLoading } from "./feedback/activity";
 import { Suspense } from "react";
 import Link from "next/link";
 import { Recycle, LayoutGrid, UserRound, UsersRound } from "lucide-react";
@@ -228,29 +229,37 @@ async function Protected({
               {viewer.name}!
             </p>
           )}
-        {viewer.mustChangePassword ? (
-          <FirstPassword />
-        ) : assigned && role === "OPERATOR" ? (
-          <Assignments token={token} page={assigned} params={params} />
-        ) : requests && role === "ADMIN" ? (
-          <ReviewDirectory token={token} params={params} />
-        ) : catalog && role === "ADMIN" ? (
-          <CatalogDirectory token={token} kind={catalog} params={params} />
-        ) : operators && role === "ADMIN" ? (
-          <OperatorDirectory token={token} params={params} />
-        ) : pickup && role === "CUSTOMER" ? (
-          <PickupPageBody page={pickup} token={token} viewer={viewer} />
-        ) : payments && role === "CUSTOMER" ? (
-          <Payments page={payments} token={token} query={params.page} />
-        ) : assistant && role === "CUSTOMER" ? (
-          <EcoChat key={viewer.id} />
-        ) : profile ? (
-          <Profile viewer={viewer} key={viewer.id} />
-        ) : (
-          <Suspense fallback={<ReportLoading />}>
-            <Statistics token={token} role={role} />
-          </Suspense>
-        )}
+        <Suspense
+          key={JSON.stringify([
+            title, params.page, params.search, params.status, params.sort, params.sortOrder,
+            params.order, params.payment, params.feeReview, params.review,
+          ])}
+          fallback={<ListLoading title={title} />}
+        >
+          {viewer.mustChangePassword ? (
+            <FirstPassword />
+          ) : assigned && role === "OPERATOR" ? (
+            <Assignments token={token} page={assigned} params={params} />
+          ) : requests && role === "ADMIN" ? (
+            <ReviewDirectory token={token} params={params} />
+          ) : catalog && role === "ADMIN" ? (
+            <CatalogDirectory token={token} kind={catalog} params={params} />
+          ) : operators && role === "ADMIN" ? (
+            <OperatorDirectory token={token} params={params} />
+          ) : pickup && role === "CUSTOMER" ? (
+            <PickupPageBody page={pickup} token={token} viewer={viewer} />
+          ) : payments && role === "CUSTOMER" ? (
+            <Payments page={payments} token={token} query={params.page} />
+          ) : assistant && role === "CUSTOMER" ? (
+            <EcoChat key={viewer.id} />
+          ) : profile ? (
+            <Profile viewer={viewer} key={viewer.id} />
+          ) : (
+            <Suspense fallback={<ReportLoading />}>
+              <Statistics token={token} role={role} />
+            </Suspense>
+          )}
+        </Suspense>
       </main>
     </div>
   );

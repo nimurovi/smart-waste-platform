@@ -33,6 +33,10 @@ The checklist preserves the original requirement IDs. A repeated workflow check 
 | [11 · UI design requirements](#req-11) | 24 |
 | **Total** | **508** |
 
+## Step 35.9 · Loading and error recovery
+
+[Windows browser evidence](./STEP_35_9.md) confirms REQ-8.01, REQ-8.03, REQ-8.05, REQ-8.09 and REQ-8.12. All 21 browser checks passed in the isolated client with simulated API responses. **481 of 508 verified (94.69%) · 27 open.**
+
 ## Step 35.8 · SSLCommerz sandbox verification
 
 [Terminal evidence](./STEP_35_8.md) for Step 35.8F on top of `a11b7ab` covers failed and cancelled checkouts, retry after each, one verified settlement and duplicate callback handling. REQ-6.35, REQ-6.36, REQ-6.44, REQ-6.45 and REQ-9.17 are the five newly verified checkpoints. **476 verified (93.70%) · 32 open.**
@@ -709,21 +713,21 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### 8.1 Use skeleton loaders or suitable loading animations
 
-- [ ] `REQ-8.01` **In progress** · Show initial application loading.
+- [x] `REQ-8.01` Show initial application loading.
 - [x] `REQ-8.02` Show dashboard data loading.
-- [ ] `REQ-8.03` **In progress** · Show table data loading.
+- [x] `REQ-8.03` Show table data loading.
 - [x] `REQ-8.04` Show form submission state.
-- [ ] `REQ-8.05` **In progress** · Show image upload progress or loading.
+- [x] `REQ-8.05` Show image upload progress or loading.
 - [x] `REQ-8.06` Show payment processing state.
 - [x] `REQ-8.07` Show AI response loading.
 
 ### 8.2 Error pages
 
 - [x] `REQ-8.08` Create a custom 404 page.
-- [ ] `REQ-8.09` **In progress** · Create a custom 500 page.
+- [x] `REQ-8.09` Create a custom 500 page.
 - [x] `REQ-8.10` Create an Unauthorized Access page. Preserve the guest login redirect.
 - [x] `REQ-8.11` Create an Access Denied page.
-- [ ] `REQ-8.12` **In progress** · Use clear, user-friendly error messages.
+- [x] `REQ-8.12` Use clear, user-friendly error messages.
 
 ### 8.3 In-app notifications
 

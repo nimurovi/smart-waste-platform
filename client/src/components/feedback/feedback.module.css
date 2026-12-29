@@ -1,0 +1,53 @@
+.activity {
+  display: inline-flex;
+  gap: .6rem;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.5;
+  font-size: .9rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.spinner {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: rotate .8s linear infinite;
+}
+@keyframes rotate {
+  to { transform: rotate(360deg); }
+}
+.placeholder {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  color: var(--pine);
+  padding: clamp(16px, 3vw, 30px);
+}
+.lines { margin-top: 1.25rem; }
+.row {
+  display: grid;
+  grid-template-columns: 4fr 3fr 2fr;
+  align-items: center;
+  gap: 9%;
+  min-height: 60px;
+  border-top: 1px solid #e7eee9;
+}
+.row span {
+  height: .8rem;
+  background: #dfebe4;
+  border-radius: 10px;
+  animation: breathe 1.4s ease-in-out infinite alternate;
+}
+.row:nth-child(even) span:first-child { width: 72%; }
+.row span:last-child { height: 1.55rem; max-width: 7rem; }
+@keyframes breathe {
+  to { opacity: .4; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .row span, .spinner { animation: none; }
+}

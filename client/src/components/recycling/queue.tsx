@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowUpRight, Recycle, Search } from "lucide-react";
-import { privateEnvelope } from "@/lib/access";
+import { AccessError, privateEnvelope } from "@/lib/access";
 
 type Entry = {
   _id: string;
@@ -18,7 +18,12 @@ export async function RecyclingQueue({ token, query }: { token: string; query: U
   const status = done ? "COMPLETED" : "PAID";
   query.set("status", status);
 
-  const { data, meta } = await privateEnvelope<Entry[]>(base + "?limit=8&" + query, token);
+  const { data, meta } = await privateEnvelope<Entry[]>(base + "?limit=8&" + query, token)
+    .catch((error: unknown) => {
+      if (error instanceof AccessError && error.status === 401) redirect("/login");
+      if (error instanceof AccessError && error.status === 403) redirect("/access-denied");
+      throw error;
+    });
   const page = Number(query.get("page") ?? "1");
   const pages = Math.max(meta?.totalPages ?? 0, 1);
   function link(index: number, tab = status) {

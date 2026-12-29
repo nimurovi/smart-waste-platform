@@ -1,5 +1,7 @@
 "use client";
 
+import { Activity } from "../feedback/activity";
+
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { ChevronRight, CirclePower, Pencil, Plus, Trash2, X } from "lucide-react";
@@ -138,7 +140,7 @@ export function CatalogActions({ kind, items }: { kind: Kind; items?: Entry[] })
     setError("");
     setMode(next);
   }
-  async function run(action: () => Promise<void>) {
+  async function run(action: () => Promise<void>, uploading = false) {
     if (busy) return;
     setBusy(true);
     setError("");
@@ -172,7 +174,7 @@ export function CatalogActions({ kind, items }: { kind: Kind; items?: Entry[] })
           setError("Use a valid JPEG, PNG or WebP up to 5 MiB.");
           return;
         }
-        if (err.status === 502) {
+        if (err.status === 502 && uploading) {
           setError("Image upload failed. Check your connection and try again.");
           return;
         }
@@ -207,7 +209,7 @@ export function CatalogActions({ kind, items }: { kind: Kind; items?: Entry[] })
         item ? "PATCH" : "POST",
       );
       finish(item ? "edited" : "created");
-    });
+    }, data instanceof FormData && data.has("image"));
   }
   function confirm() {
     if (!item) return;
@@ -253,7 +255,7 @@ export function CatalogActions({ kind, items }: { kind: Kind; items?: Entry[] })
           Add {noun}
         </button>
       )}
-      {!mode && (busy ? <p role="status">Loading…</p> : alert)}
+      {!mode && (busy ? <Activity label={"Loading " + noun + " details…"} /> : alert)}
       {mode && (
         <Panel title={titles[mode]} busy={busy} close={() => change()}>
           {(mode === "create" || mode === "edit") && (

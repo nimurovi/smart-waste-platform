@@ -1,5 +1,7 @@
 "use client";
 
+import { Activity } from "../feedback/activity";
+
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
@@ -220,7 +222,8 @@ function DirectoryRows({
 
 export function DirectoryActions({ rows }: { rows?: Operator[] }) {
   const [state, setState] = useState<State | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState("");
+  const busy = Boolean(pending);
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
   const item = state?.item;
@@ -232,11 +235,11 @@ export function DirectoryActions({ rows }: { rows?: Operator[] }) {
     setState({ ...(state ?? empty), mode });
   }
 
-  async function run(task: () => Promise<void>) {
+  async function run(task: () => Promise<void>, label = "Saving changes…") {
     if (busy) return;
     setError("");
     setInfo("");
-    setBusy(true);
+    setPending(label);
     try {
       await task();
     } catch (err) {
@@ -265,14 +268,14 @@ export function DirectoryActions({ rows }: { rows?: Operator[] }) {
           setError("Use a JPEG, PNG or WebP photo up to 5 MiB.");
           return;
         }
-        if (err.status === 502) {
+        if (err.status === 502 && label === "Uploading photo…") {
           setError("Photo upload failed. Please try again.");
           return;
         }
       }
       setError("Unable to finish. Refresh the directory and check the account before retrying.");
     } finally {
-      setBusy(false);
+      setPending("");
     }
   }
 
@@ -350,9 +353,10 @@ export function DirectoryActions({ rows }: { rows?: Operator[] }) {
         file ? form : undefined,
         file ? "PUT" : "DELETE",
       );
+      setPending("Refreshing Operator details…");
       await details(item.id, state?.page);
       setInfo(file ? "Photo updated." : "Photo removed.");
-    });
+    }, file ? "Uploading photo…" : "Removing photo…");
   }
 
   function confirmAction() {
@@ -386,8 +390,8 @@ export function DirectoryActions({ rows }: { rows?: Operator[] }) {
   const notices = (
     <>
       {busy && (
-        <p className="op-message" role="status">
-          Please wait…
+        <p className="op-message">
+          <Activity label={pending} />
         </p>
       )}
       {error && (
@@ -406,7 +410,11 @@ export function DirectoryActions({ rows }: { rows?: Operator[] }) {
   return (
     <>
       {rows ? (
-        <DirectoryRows rows={rows} busy={busy} view={(id) => void run(() => details(id))} />
+        <DirectoryRows
+          rows={rows}
+          busy={busy}
+          view={(id) => void run(() => details(id), "Loading Operator details…")}
+        />
       ) : (
         <button className="btn op-add" onClick={() => change("new")}>
           <UserPlus size={18} /> Add Operator
@@ -506,7 +514,7 @@ export function DirectoryActions({ rows }: { rows?: Operator[] }) {
                   <button
                     className="btn outline-btn"
                     disabled={busy || state.page <= 1}
-                    onClick={() => run(() => details(item.id, state.page - 1))}
+                    onClick={() => run(() => details(item.id, state.page - 1), "Loading assignments…")}
                   >
                     Previous
                   </button>
@@ -516,7 +524,7 @@ export function DirectoryActions({ rows }: { rows?: Operator[] }) {
                   <button
                     className="btn outline-btn"
                     disabled={busy || state.page >= state.pages}
-                    onClick={() => run(() => details(item.id, state.page + 1))}
+                    onClick={() => run(() => details(item.id, state.page + 1), "Loading assignments…")}
                   >
                     Next
                   </button>

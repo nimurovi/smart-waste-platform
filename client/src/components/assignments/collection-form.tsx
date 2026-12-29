@@ -1,5 +1,7 @@
 "use client";
 
+import { Activity } from "../feedback/activity";
+
 import { useRouter } from "next/navigation";
 import { feePreview, feeRange, feeWarning } from "@/lib/fee-policy";
 import { useRef, useState, type FormEvent } from "react";
@@ -39,7 +41,7 @@ const stages = {
       "We’ll send the Customer the confirmed fee and move this request to Awaiting payment. Payment stays unpaid.",
   },
 };
-function feedback(e: unknown) {
+function feedback(e: unknown, uploading: boolean) {
   const status = e instanceof AccessError ? e.status : 0;
   if ([401, 403, 404].includes(status)) return accessMessage(e);
   if (status === 409)
@@ -47,7 +49,7 @@ function feedback(e: unknown) {
   if (status === 400 || status === 422)
     return "Check the measured weights and the allowed fee range. Do not change accurate weights to meet a limit.";
   if (status === 413 || status === 415) return "Use a valid JPEG, PNG or WebP image up to 5 MiB.";
-  if (status === 502) return "Proof upload failed. Try again or remove the image.";
+  if (status === 502 && uploading) return "Proof upload failed. Try again or remove the image.";
   return "We couldn’t confirm the result. Refresh the pickup before trying again.";
 }
 export function CollectionForm({ data, options }: { data: Details; options: CollectionOptions }) {
@@ -128,7 +130,7 @@ export function CollectionForm({ data, options }: { data: Details; options: Coll
     } catch (e) {
       setBusy(false);
       dialog.current?.close();
-      setError(feedback(e));
+      setError(feedback(e, Boolean(proof)));
     }
   }
   return (
@@ -296,7 +298,7 @@ export function CollectionForm({ data, options }: { data: Details; options: Coll
             Go back
           </button>
           <button className="btn primary" disabled={busy} onClick={save}>
-            {busy ? (proof ? "Uploading…" : "Saving…") : stage.confirm}
+            {busy ? <Activity label={proof ? "Uploading proof…" : "Saving…"} /> : stage.confirm}
           </button>
         </div>
       </dialog>

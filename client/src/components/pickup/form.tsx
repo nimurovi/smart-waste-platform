@@ -1,4 +1,6 @@
 "use client";
+
+import { Activity } from "../feedback/activity";
 import { useState, useRef, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, CircleCheckBig } from "lucide-react";
@@ -118,7 +120,7 @@ export function PickupForm({ options }: { options: Options }) {
         go(1, "Replace invalid photos with JPEG, PNG or WebP images up to 5 MiB.");
       else if (status === 400)
         setError("Check the weights, date, address and any photos, then try again.");
-      else if (status === 502)
+      else if (status === 502 && step === 3 && items.some((i) => i.file))
         setError("Photo upload failed. Retry or go back and remove the photo.");
       else
         setError(
@@ -200,18 +202,17 @@ export function PickupForm({ options }: { options: Options }) {
                 </button>
               )}
               <button type="submit" className="btn primary">
-                {busy
-                  ? step === 2
-                    ? "Calculating…"
-                    : items.some((i) => i.file)
-                      ? "Uploading photos…"
-                      : "Submitting…"
-                  : step === 3
-                    ? "Submit request"
-                    : step === 2
-                      ? "Review pickup"
-                      : "Continue"}{" "}
-                <ArrowRight size={17} />
+                {busy ? (
+                  <Activity
+                    label={step === 2 ? "Calculating…" : items.some((i) => i.file)
+                      ? "Uploading photos…" : "Submitting…"}
+                  />
+                ) : (
+                  <>
+                    {step === 3 ? "Submit request" : step === 2 ? "Review pickup" : "Continue"}
+                    <ArrowRight size={17} />
+                  </>
+                )}
               </button>
             </div>
           </fieldset>

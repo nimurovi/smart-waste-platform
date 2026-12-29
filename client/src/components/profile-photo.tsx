@@ -1,5 +1,7 @@
 "use client";
 
+import { Activity } from "./feedback/activity";
+
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -149,7 +151,7 @@ export function ProfilePhoto({ viewer, savingContact, onEditing }: Props) {
               onClick={save}
               disabled={disabled}
             >
-              {pending || (removing ? "Confirm removal" : "Save photo")}
+              {pending ? <Activity label={pending} /> : removing ? "Confirm removal" : "Save photo"}
             </button>
             <button type="button" className="profile-text" onClick={cancel} disabled={disabled}>
               Cancel
@@ -186,13 +188,14 @@ export function ProfilePhoto({ viewer, savingContact, onEditing }: Props) {
         )}
       </div>
       <div role="status" className="profile-feedback">
-        {pending ||
-          (notice && (
-            <>
-              <Check size={16} aria-hidden />
-              {notice}
-            </>
-          ))}
+        {pending ? (
+          <span className="sr-only">{pending}</span>
+        ) : notice && (
+          <>
+            <Check size={16} aria-hidden />
+            {notice}
+          </>
+        )}
       </div>
       {error && (
         <p className="notice bad" role="alert">

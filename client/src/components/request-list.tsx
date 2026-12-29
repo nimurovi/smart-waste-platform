@@ -1,5 +1,7 @@
 "use client";
 
+import { Activity } from "./feedback/activity";
+
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { ChevronDown, ClipboardList, Search } from "lucide-react";
@@ -68,6 +70,7 @@ export function RequestList({
 
   function filter(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     const form = new FormData(event.currentTarget);
     void load({
       page: 1,
@@ -133,7 +136,7 @@ export function RequestList({
           {error}
         </p>
       )}
-      {busy && <p role="status">Loading…</p>}
+      {busy && <Activity label="Loading requests…" />}
       {rows.length === 0 && !busy && (
         <div className="empty">
           <ClipboardList size={35} strokeWidth={1.5} />
