@@ -204,3 +204,9 @@ Cards and distributions cover all time. The year selector affects only monthly c
 - [Better Auth JWT plugin](https://better-auth.com/docs/plugins/jwt)
 - [MongoDB partial unique indexes](https://www.mongodb.com/docs/manual/core/index-partial/)
 
+
+## Step 35.5 · Optional Customer profile photo
+
+An active Customer may have one `user.customerPhoto` subdocument. It contains the authenticated Cloudinary `publicId` under `smart-waste/customer-profiles/` and a separate random UUID `version`. Its absence means the account uses an initial. No migration or new index is required. Google identity data, Operator photos and pickup records stay separate.
+
+The API reads and writes by authenticated user ID, Customer role, active status and current photo version. The first write requires the field to be absent. Replacement assigns a fresh version. Removal unsets the field. Both update `updatedAt`. Only the version travels in the account response. The [photo record](./STEP_35_5.md) describes delivery and cleanup outside MongoDB.

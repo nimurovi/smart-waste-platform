@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, ChevronDown, LayoutDashboard, Menu, UserRound, X } from "lucide-react";
+import { AccountAvatar } from "../account-avatar";
 import { Brand } from "@/components/brand";
 import { Logout } from "@/components/account-actions";
 import { guestLinks, publicLinks, type navbarAccount } from "@/lib/public-navigation";
@@ -89,7 +90,7 @@ export function PublicNavbar({ account }: { account: Account | undefined }) {
                 ref={accountButton}
                 onClick={() => setPanel(profileOpen ? null : "account")}
               >
-                <span>{Array.from(account.name.trim())[0]?.toUpperCase() || "U"}</span>
+                <span><AccountAvatar name={account.name} version={account.photoVersion} /></span>
                 <ChevronDown size={16} aria-hidden />
               </button>
               <div className="sw-popup sw-user" id={id + "-account"} hidden={!profileOpen}>

@@ -33,6 +33,10 @@ The checklist preserves the original requirement IDs. A repeated workflow check 
 | [11 · UI design requirements](#req-11) | 24 |
 | **Total** | **508** |
 
+## Step 35.5 · Customer profile photo · 29 December 2026
+
+[Photo implementation and evidence](./STEP_35_5.md) cover REQ-8.18 and scenario 8/T-26. The isolated tests used simulated storage. Keep REQ-8.18 open until Windows and live Cloudinary checks confirm upload, delivery, replacement and cleanup. The shared upload checks remain open. All 508 IDs and 345 scenarios are preserved. Coverage remains **462 of 508 (90.94%)**.
+
 ## Step 35.4 · Strict fee limits · 29 December 2026
 
 [Option A and evidence](./STEP_35_4.md) apply to REQ-1.01, REQ-5.1.31, REQ-5.2.36–46 and REQ-6.15–24. Both estimated and measured totals must be ৳10 to ৳500,000 inclusive per pickup. Do not round a fee up to the minimum or cap it at the maximum. The approved policy leaves historical rates and the verified payment requirement intact. REQ-1.01 remains open. Coverage stays at **462 of 508 (90.94%)** with 46 open.
@@ -722,7 +726,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 - [ ] `REQ-8.16` **In progress** · Use Cloudinary for hosting as specified in Section 10.
 - [x] `REQ-8.17` Require a waste category image.
-- [ ] `REQ-8.18` Support optional Customer profile image.
+- [ ] `REQ-8.18` **In progress** · Support optional Customer profile image.
 - [ ] `REQ-8.19` **In progress** · Support optional Operator profile image.
 - [ ] `REQ-8.20` **In progress** · Support optional waste images.
 - [ ] `REQ-8.21` **In progress** · Support optional collection proof images.

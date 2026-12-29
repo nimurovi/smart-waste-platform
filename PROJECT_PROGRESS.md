@@ -1,12 +1,12 @@
 # Smart Waste Collection & Recycling Platform
 
-**29 December 2026 · Step 35.4 · Strict collection fee limits**
+**29 December 2026 · Step 35.5 · Customer profile photo**
 
 [Repository](https://github.com/nimurovi/smart-waste-platform) · [Master checklist](./REQUIREMENTS.md) · [Database design](./DATABASE_DESIGN.md) · [EcoBot evidence](./STEP_30.md)
 
 ## Where to resume
 
-The owner confirmed a clean Windows working tree and matching local and GitHub main at [afbaa1c](https://github.com/nimurovi/smart-waste-platform/commit/afbaa1c7455febd4bf3547ae8736f5af25c8b800). Step 35.4 is based on that commit. Complete the [Windows checks](./STEP_35_4.md#windows-verification) before committing this package. Wait for confirmation before Step 35.5.
+The owner supplied matching local and GitHub main hashes at [1640d30](https://github.com/nimurovi/smart-waste-platform/commit/1640d3009ae7bc6c806458784eba183aae371d5d). That is the Step 35.4 baseline. Start the [Step 35.5 Windows checks](./STEP_35_5.md#windows-verification) with a clean working tree. This package has not yet been applied or pushed on Windows.
 
 **462 of 508 verified · 46 open · 90.94% coverage.** Step 35.2 added 25 verified checkpoints to the Step 34 total of 437. The 345 proposed scenarios are separate from this count.
 
@@ -29,7 +29,13 @@ The owner confirmed a clean Windows working tree and matching local and GitHub m
 | 11 · UI design requirements | 6 | 18 | 24 |
 | **Total** | **462** | **46** | **508** |
 
+## Step 35.5 · Customer profile photo
+
+[Implementation and test evidence](./STEP_35_5.md) cover optional uploads, preview, replacement, removal and private thumbnails. The isolated server suite passed 238 of 240 tests with two live checks skipped. The client passed lint and production build. Browser checks used simulated storage. REQ-8.18 remains in progress pending Windows and live Cloudinary verification. REQ-8.05, REQ-8.16 and REQ-10.17 remain open.
+
 ## Step 35.4 · Collection fee limits
+
+Windows push confirmed at `1640d30`. The owner reported completion of the server and client commands and confirmed zero and negative rate rejection, positive rate creation and rejection below the minimum. The final Windows test summaries, exact minimum, maximum and Operator manual checks still need evidence.
 
 The owner selected Option A. New estimates and measured totals must fall between ৳10 and ৳500,000 inclusive. The Operator checks weights before locking the pickup. Older unpaid collections outside that range stay available for Admin review. The [fee verification record](./STEP_35_4.md) covers the isolated browser and server checks, the updated start request and remaining limits. No original checkpoint was closed by this policy change. REQ-1.01 remains open for final reconciliation.
 
@@ -98,8 +104,8 @@ The household used a 390 CSS pixel viewport and the business used 1366 CSS pixel
 
 | Step | Remaining work |
 |---|---|
-| 35.4 | Option A implemented in the package. Windows verification and push pending. |
-| 35.5 | Implement the optional Customer profile image. |
+| 35.4 | Option A pushed at `1640d30`. Remaining manual fee checks are listed above. |
+| 35.5 | Customer photo package prepared. Verify on Windows and record the commit. |
 | 35.6 | Verify Cloudinary uploads, authorized access and cleanup. |
 | 35.7 | Complete remaining authentication checks, including a new Google signup. Reuse the existing ownership evidence. |
 | 35.8 | Verify SSLCommerz failure, cancellation, retry and duplicate handling in the sandbox. |
@@ -173,6 +179,7 @@ The navigation source is in `client/src/lib/public-navigation.ts` and `client/sr
 | 34 | Services, pricing guide and role-aware pickup links. Windows verification reported and push confirmed at `ac8029a`. |
 | 35.1–35.3 | Remaining requirements audit, targeted verification and evidence update. No application changes. |
 | 35.4 | Positive category rates, pickup fee limits, measured-weight checks before collection starts, and historical fee review. |
+| 35.5 | Customer profile photo, private delivery, update and removal, menu avatars and automated access tests. |
 
 ## Remaining verification
 
@@ -184,7 +191,7 @@ Other open verification includes live Cloudinary uploads, Customer profile image
 
 Attach the current progress file, requirements, Step 34 record and design proposal, or the combined handoff. Provide the latest project source separately if needed. Exclude secrets and personal records.
 
-> Continue Smart Waste on Windows from Step 35.4. Confirm the fee policy checks, commit and push before moving to the next approved step. Keep all 508 requirement IDs and leave first-time user checks pending until tested. Do not start Step 36 without approval. Compare local and remote Git history before resuming. Work in simple English, one step at a time, with separate PowerShell commands and full contents of each changed file. Preserve the modular Express and Next.js structure. Never request credentials, environment files or tokens. Do not repeat Admin setup. Wait for my result between steps.
+> Continue Smart Waste on Windows from Step 35.5. Check the photo package status and preserve pending fee evidence. Wait for confirmation before Step 35.6. Keep all 508 requirement IDs and leave first-time user checks pending until tested. Do not start Step 36 without approval. Compare local and remote Git history before resuming. Work in simple English, one step at a time, with separate PowerShell commands and full contents of each changed file. Preserve the modular Express and Next.js structure. Never request credentials, environment files or tokens. Do not repeat Admin setup. Wait for my result between steps.
 
 ## Windows development
 

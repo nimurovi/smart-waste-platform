@@ -13,6 +13,7 @@ export type Viewer = {
   phone: string;
   role: Role;
   mustChangePassword?: boolean;
+  photoVersion?: string;
 };
 export type Pickup = {
   _id: string;

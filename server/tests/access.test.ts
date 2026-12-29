@@ -1,3 +1,4 @@
+import { customerPhotoCases } from "./customer-photo.cases.js";
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { randomBytes } from "node:crypto";
@@ -252,3 +253,5 @@ test("Expired sessions and logout revoke outstanding JWTs immediately", async ()
   assert.equal((await api("/me", customer.token)).status, 401);
   assert.equal((await api("/me", admin.token)).status, 200);
 });
+
+customerPhotoCases(() => base, actor);

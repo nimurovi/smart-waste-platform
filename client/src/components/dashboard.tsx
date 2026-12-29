@@ -27,6 +27,7 @@ import { Brand, Waiting } from "./brand";
 import { Logout } from "./account-actions";
 import { OperatorDirectory } from "./operators/directory";
 import { FirstPassword } from "./operators/first-password";
+import { AccountAvatar } from "./account-avatar";
 import { Profile } from "./profile";
 
 type Options = {
@@ -197,7 +198,7 @@ async function Protected({
             {!viewer.mustChangePassword && <Inbox role={role} key={viewer.id} />}
             <details className="account-menu">
               <summary aria-label="Account menu">
-                {viewer.name.trim()[0]?.toUpperCase() || "U"}
+                <AccountAvatar name={viewer.name} version={viewer.photoVersion} />
               </summary>
               <div>
                 <strong>{viewer.name}</strong>
@@ -244,7 +245,7 @@ async function Protected({
         ) : assistant && role === "CUSTOMER" ? (
           <EcoChat key={viewer.id} />
         ) : profile ? (
-          <Profile viewer={viewer} />
+          <Profile viewer={viewer} key={viewer.id} />
         ) : (
           <Suspense fallback={<ReportLoading />}>
             <Statistics token={token} role={role} />

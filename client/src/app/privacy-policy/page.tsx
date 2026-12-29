@@ -10,7 +10,7 @@ export default function Page() {
       sections={[
         [
           "Your account",
-          "SmartWaste uses your name, email and phone number to identify your account and coordinate pickups. Signing in uses a session cookie. If you choose Google sign-in, Google also handles your sign-in request.",
+          "SmartWaste uses your name, email and phone number to identify your account and coordinate pickups. Signing in uses a session cookie. You can add an optional profile photo hosted by Cloudinary. Only your signed-in account can view it through SmartWaste. You can replace or remove it in Profile. If you choose Google sign-in, Google also handles your sign-in request.",
         ],
         [
           "Pickup and recycling records",

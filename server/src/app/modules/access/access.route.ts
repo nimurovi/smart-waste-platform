@@ -1,3 +1,4 @@
+import { customerPhotoRoutes } from "./customer-photo.route.js";
 import { assistantRoutes } from "../assistant/assistant.route.js";
 import { recyclingRoutes } from "../requests/recycling.route.js";
 import { paymentRoutes } from "../payments/payment.route.js";
@@ -49,6 +50,7 @@ export function registerAccessRoutes(auth: Auth) {
     }
     next();
   });
+  protectedRoutes.use("/me/photo", allowRoles("CUSTOMER"), customerPhotoRoutes);
   protectedRoutes.use("/assistant", allowRoles("CUSTOMER"), assistantRoutes);
   protectedRoutes.use("/payments", paymentRoutes);
   protectedRoutes.use("/operator/requests", assignedRoutes);

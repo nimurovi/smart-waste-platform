@@ -20,6 +20,7 @@ export function navbarAccount(viewer: Viewer | null) {
     name: viewer.name,
     email: viewer.email,
     role: viewer.role,
+    photoVersion: viewer.role === "CUSTOMER" ? viewer.photoVersion : undefined,
     dashboardHref: dashboards[viewer.role],
   };
 }
