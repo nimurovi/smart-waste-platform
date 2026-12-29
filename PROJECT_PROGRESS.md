@@ -1,14 +1,14 @@
 # Smart Waste Collection & Recycling Platform
 
-**Step 35.9 · Loading and error recovery**
+**Step 35.10 · Dashboard report pagination**
 
 [Repository](https://github.com/nimurovi/smart-waste-platform) · [Master checklist](./REQUIREMENTS.md) · [Database design](./DATABASE_DESIGN.md) · [EcoBot evidence](./STEP_30.md)
 
 ## Where to resume
 
-The owner confirmed a clean Windows working tree and matching GitHub main at [38a84b0](https://github.com/nimurovi/smart-waste-platform/commit/38a84b07ff27139c853a9d781a53e89733cab2e5). Step 35.8 is complete. The Step 35.9A Windows browser checks passed. Review the 19 files, commit the implementation with its evidence and confirm GitHub synchronization. Wait for approval before starting Step 35.10.
+The owner confirmed clean Windows main and matching GitHub main at [7ba41a2](https://github.com/nimurovi/smart-waste-platform/commit/7ba41a20194d67e75049b2cf81074775b44c6b7d). Step 35.9 is committed and pushed. Review the Step 35.10 diff, commit and verify GitHub synchronization. Wait for approval before Step 35.11.
 
-**481 of 508 verified · 27 open · 94.69% coverage.** The 345 proposed scenarios are separate from the checkpoint count.
+**482 of 508 verified · 26 open · 94.88% coverage.** The 345 proposed scenarios are separate from the checkpoint count.
 
 ## Progress by section
 
@@ -26,8 +26,12 @@ The owner confirmed a clean Windows working tree and matching GitHub main at [38
 | 8 · Additional submission expectations | 31 | 5 | 36 |
 | 9 · Challenge requirements | 20 | 0 | 20 |
 | 10 · Technology stack | 20 | 0 | 20 |
-| 11 · UI design requirements | 6 | 18 | 24 |
-| **Total** | **481** | **27** | **508** |
+| 11 · UI design requirements | 7 | 17 | 24 |
+| **Total** | **482** | **26** | **508** |
+
+## Step 35.10 · Dashboard report pagination
+
+[Report review](./STEP_35_10.md) covers REQ-11.17 and scenarios 11/T-20 and 11/T-32. Admin and Operator monthly data and the two Admin location tables now have independent controls. The charts still use every month. The paginated lists covered by REQ-9.04 remain separate. The local automated browser run passed at 2026-12-29T23:39:27.456Z with simulated responses. REQ-11.17 is the only newly checked item. **482 verified (94.88%) · 26 open.**
 
 ## Step 35.9 · Loading and error recovery
 
@@ -114,7 +118,7 @@ The household used a 390 CSS pixel viewport and the business used 1366 CSS pixel
 
 - REQ-1.07, REQ-1.08 and REQ-1.09 remain open. The public category examples, reuse and sorting guidance, six checklist items and reset worked. A first-time user still needs to identify an accepted item, select its category and submit a test pickup without coaching. Record where help was needed and what the user understood about recycling and disposal. No environmental impact was measured.
 - Step 35.8 records the separate sandbox and callback replay evidence. This review used simulated provider responses where applicable. File header checks do not fully decode images.
-- Browser viewport checks cover only the tested screens. Site-wide device coverage, table pagination and design consistency remain open. Step 35.9 covers loading and error recovery.
+- Browser viewport checks cover only the tested screens. Site-wide device coverage and design consistency remain open. Step 35.9 covers loading and error recovery. Step 35.10 covers pagination in the three report tables.
 
 ### Step 35 sequence
 
@@ -125,8 +129,8 @@ The household used a 390 CSS pixel viewport and the business used 1366 CSS pixel
 | 35.6 | Cloudinary verification pushed at `423d9e2`. |
 | 35.7 | First Google signup and ownership checks pushed at `a11b7ab`. |
 | 35.8 | Sandbox retries and duplicate checks passed. Windows main and GitHub matched at `38a84b0`. |
-| 35.9 | The isolated Windows build and all 21 browser checks passed. The separate Windows build, type check and lint command was deferred. |
-| 35.10 | Review dashboard and report tables, including pagination. |
+| 35.9 | Pushed at `7ba41a2`. The isolated Windows build and all 21 browser checks passed. The separate Windows build, type check and lint command was deferred. |
+| 35.10 | Pagination added to three reports. Browser checks passed. Verify the evidence commit. |
 | 35.11 | Verify layout and interaction across screen sizes and devices. |
 | 35.12 | Finish outstanding user checks, run end-to-end workflows and reconcile all 508 IDs. |
 
@@ -196,18 +200,20 @@ The navigation source is in `client/src/lib/public-navigation.ts` and `client/sr
 | 35.1–35.3 | Remaining requirements audit, targeted verification and evidence update. No application changes. |
 | 35.4 | Positive category rates, pickup fee limits, measured-weight checks before collection starts, and historical fee review. |
 | 35.5 | Customer profile photo, private delivery, update and removal, menu avatars and automated access tests. |
+| 35.6–35.9 | Cloudinary, authentication, SSLCommerz retries and loading states. |
+| 35.10 | Independent six-row pages for monthly, service area and recycling center reports. |
 
 ## Remaining verification
 
 The owner confirmed the [Windows checks](./STEP_32.md#windows-checks) for the footer. Keep broader site-wide responsive and content checks open until each page has been reviewed.
 
-Other open verification includes responsive layouts, table pagination and design consistency. Review any existing unsupported balances with the Admin team before production. Preserve gateway verification.
+Other open verification includes responsive layouts and design consistency. Review any existing unsupported balances with the Admin team before production. Preserve gateway verification.
 
 ## Continuing from another account
 
 Attach the current progress file, requirements, Step 34 record and design proposal, or the combined handoff. Provide the latest project source separately if needed. Exclude secrets and personal records.
 
-> The Windows browser suite for Step 35.9 passed. Review the working tree and check synchronization of the evidence commit before proceeding. Preserve pending fee checks. Wait for confirmation before Step 35.10. Keep all 508 requirement IDs and leave first-time user checks pending until tested. Do not start Step 36 without approval. Compare local and remote Git history before resuming. Work in simple English, one step at a time, with separate PowerShell commands and full contents of each changed file. Preserve the modular Express and Next.js structure. Never request credentials, environment files or tokens. Do not repeat Admin setup. Wait for my result between steps.
+> Step 35.9 is synchronized. Review the Step 35.10 evidence before staging. Preserve pending fee checks. Wait for confirmation before Step 35.11. Keep all 508 requirement IDs and leave first-time user checks pending until tested. Do not start Step 36 without approval. Compare local and remote Git history before resuming. Work in simple English, one step at a time, with separate PowerShell commands and full contents of each changed file. Preserve the modular Express and Next.js structure. Never request credentials, environment files or tokens. Do not repeat Admin setup. Wait for my result between steps.
 
 ## Windows development
 

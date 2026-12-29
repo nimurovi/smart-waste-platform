@@ -33,6 +33,10 @@ The checklist preserves the original requirement IDs. A repeated workflow check 
 | [11 · UI design requirements](#req-11) | 24 |
 | **Total** | **508** |
 
+## Step 35.10 · Dashboard report pagination
+
+[Report review](./STEP_35_10.md) covers REQ-11.17 and scenarios 11/T-20 and 11/T-32. Admin and Operator monthly data and the two Admin location tables now have independent controls. The charts still use every month. The paginated lists covered by REQ-9.04 remain separate. The local automated browser run passed at 2026-12-29T23:39:27.456Z with simulated responses. REQ-11.17 is the only newly checked item. **482 verified (94.88%) · 26 open.**
+
 ## Step 35.9 · Loading and error recovery
 
 [Windows browser evidence](./STEP_35_9.md) confirms REQ-8.01, REQ-8.03, REQ-8.05, REQ-8.09 and REQ-8.12. All 21 browser checks passed in the isolated client with simulated API responses. **481 of 508 verified (94.69%) · 27 open.**
@@ -871,7 +875,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [ ] `REQ-11.14` **In progress** · Use the full available dashboard content width.
 - [x] `REQ-11.15` Show summary cards.
 - [x] `REQ-11.16` Show charts and graphs.
-- [ ] `REQ-11.17` **In progress** · Include paginated tables.
+- [x] `REQ-11.17` Include paginated tables.
 - [x] `REQ-11.18` Provide search and filter controls.
 - [x] `REQ-11.19` Include a user profile section.
 - [x] `REQ-11.20` Provide the notification interface.

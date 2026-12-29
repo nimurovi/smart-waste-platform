@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { ReportTable } from "./report-table";
 import {
   BarChart,
   Bar,
@@ -206,30 +207,24 @@ export function Monthly({
       </div>
       <details className="report-table">
         <summary>View monthly figures for {year}</summary>
-        <div className="report-scroll" role="region" aria-label="Monthly data" tabIndex={0}>
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Month</th>
-                {admin && <th scope="col">Submitted</th>}
-                <th scope="col">Collected</th>
-                <th scope="col">Weight</th>
-                {admin && <th scope="col">Revenue</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.label}>
-                  <th scope="row">{r.label}</th>
-                  {admin && <td>{count(r.submitted)}</td>}
-                  <td>{count(r.pickups)}</td>
-                  <td>{scale(r.weight, "kg")}</td>
-                  {admin && <td>{scale(r.revenue, "BDT")}</td>}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ReportTable
+          key={year}
+          label="Monthly data"
+          firstColumn="Month"
+          columns={
+            admin ? ["Submitted", "Collected", "Weight", "Revenue"] : ["Collected", "Weight"]
+          }
+          rows={rows.map((row) => ({
+            id: row.label,
+            label: row.label,
+            values: [
+              ...(admin ? [count(row.submitted)] : []),
+              count(row.pickups),
+              scale(row.weight, "kg"),
+              ...(admin ? [scale(row.revenue, "BDT")] : []),
+            ],
+          }))}
+        />
       </details>
     </section>
   );

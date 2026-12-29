@@ -1,3 +1,4 @@
+import { ReportTable } from "./report-table";
 import { count, kg, type Group, type Center } from "./types";
 export function Locations({ areas, centers }: { areas: Group[]; centers: Center[] }) {
   return (
@@ -6,31 +7,16 @@ export function Locations({ areas, centers }: { areas: Group[]; centers: Center[
         <h2>Service areas</h2>
         <p>Collected pickups and actual weight · All time</p>
         {areas.length ? (
-          <div
-            className="report-scroll"
-            role="region"
-            aria-label="Collected waste by area"
-            tabIndex={0}
-          >
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Area</th>
-                  <th scope="col">Pickups</th>
-                  <th scope="col">Weight</th>
-                </tr>
-              </thead>
-              <tbody>
-                {areas.map((a) => (
-                  <tr key={a._id ?? "unassigned"}>
-                    <th scope="row">{a.name || "Unspecified area"}</th>
-                    <td>{count(a.count)}</td>
-                    <td>{kg(a.grams)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ReportTable
+            label="Collected waste by area"
+            firstColumn="Area"
+            columns={["Pickups", "Weight"]}
+            rows={areas.map((area) => ({
+              id: area._id ?? "unassigned",
+              label: area.name || "Unspecified area",
+              values: [count(area.count), kg(area.grams)],
+            }))}
+          />
         ) : (
           <p className="report-empty">No collected pickups yet.</p>
         )}
@@ -39,37 +25,20 @@ export function Locations({ areas, centers }: { areas: Group[]; centers: Center[
         <h2>Recycling centers</h2>
         <p>Each pickup counts once per center · All time</p>
         {centers.length ? (
-          <div className="report-scroll" role="region" aria-label="Center results" tabIndex={0}>
-            <table className="report-centers">
-              <thead>
-                <tr>
-                  <th scope="col">Center</th>
-                  <th scope="col">Pickups</th>
-                  <th scope="col">Recyclable</th>
-                  <th scope="col">Non-recyclable</th>
-                </tr>
-              </thead>
-              <tbody>
-                {centers.map((c) => (
-                  <tr key={c._id ?? "unassigned"}>
-                    <th scope="row">{c._id ? c.name || "Unnamed center" : "No center selected"}</th>
-                    <td>
-                      <span aria-hidden="true">Pickups</span>
-                      {count(c.count)}
-                    </td>
-                    <td>
-                      <span aria-hidden="true">Recyclable</span>
-                      {kg(c.recyclableGrams)}
-                    </td>
-                    <td>
-                      <span aria-hidden="true">Non-recyclable</span>
-                      {kg(c.nonRecyclableGrams)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ReportTable
+            label="Center results"
+            firstColumn="Center"
+            columns={["Pickups", "Recyclable", "Non-recyclable"]}
+            rows={centers.map((center) => ({
+              id: center._id ?? "unassigned",
+              label: center._id ? center.name || "Unnamed center" : "No center selected",
+              values: [
+                count(center.count),
+                kg(center.recyclableGrams),
+                kg(center.nonRecyclableGrams),
+              ],
+            }))}
+          />
         ) : (
           <p className="report-empty">No processed materials yet.</p>
         )}
