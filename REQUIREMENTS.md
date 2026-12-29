@@ -33,9 +33,13 @@ The checklist preserves the original requirement IDs. A repeated workflow check 
 | [11 · UI design requirements](#req-11) | 24 |
 | **Total** | **508** |
 
+## Step 35.6 · Cloudinary integration
+
+[Live terminal evidence](./STEP_35_6.md) at `86c28bf` covers REQ-5.2.32, REQ-6.14, REQ-8.16, REQ-8.18 through REQ-8.21 and REQ-10.17. The 508 original IDs and 345 proposed scenarios remain intact. **470 verified (92.52%) · 38 open.** REQ-8.05 still needs broader upload indicator evidence.
+
 ## Step 35.5 · Customer profile photo · 29 December 2026
 
-[Photo implementation and evidence](./STEP_35_5.md) cover REQ-8.18 and scenario 8/T-26. The isolated tests used simulated storage. Keep REQ-8.18 open until Windows and live Cloudinary checks confirm upload, delivery, replacement and cleanup. The shared upload checks remain open. All 508 IDs and 345 scenarios are preserved. Coverage remains **462 of 508 (90.94%)**.
+[Photo implementation and evidence](./STEP_35_5.md) cover REQ-8.18 and scenario 8/T-26. The isolated tests used simulated storage. Windows confirmation and Step 35.6 live evidence followed these tests. Coverage at Step 35.5 was **462 of 508 (90.94%)**.
 
 ## Step 35.4 · Strict fee limits · 29 December 2026
 
@@ -449,7 +453,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [x] `REQ-5.2.29` Save confirmed schedule separately from Customer preference.
 - [x] `REQ-5.2.30` Set request status to SCHEDULED on confirmation.
 - [x] `REQ-5.2.31` Step 3. After collection record actual kg for every selected category.
-- [ ] `REQ-5.2.32` **In progress** · Allow an optional collection proof image.
+- [x] `REQ-5.2.32` Allow an optional collection proof image.
 - [x] `REQ-5.2.33` Allow optional collection notes.
 - [x] `REQ-5.2.34` Save collection date.
 - [x] `REQ-5.2.35` On successful submission set request status to COLLECTED.
@@ -601,7 +605,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [x] `REQ-6.11` Save confirmed schedule and set SCHEDULED.
 - [x] `REQ-6.12` Notify Customer of pickup schedule.
 - [x] `REQ-6.13` Step 4. Operator collects waste and records actual weights by category.
-- [ ] `REQ-6.14` **In progress** · Save optional collection proof and notes.
+- [x] `REQ-6.14` Save optional collection proof and notes.
 - [x] `REQ-6.15` Save actual quantities and set COLLECTED.
 - [x] `REQ-6.16` Step 5. Backend reads actual quantities and saved prices.
 - [x] `REQ-6.17` Calculate and save final fee using the formula in REQ-5.2.39.
@@ -724,12 +728,12 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### 8.4 Image upload
 
-- [ ] `REQ-8.16` **In progress** · Use Cloudinary for hosting as specified in Section 10.
+- [x] `REQ-8.16` Use Cloudinary for hosting as specified in Section 10.
 - [x] `REQ-8.17` Require a waste category image.
-- [ ] `REQ-8.18` **In progress** · Support optional Customer profile image.
-- [ ] `REQ-8.19` **In progress** · Support optional Operator profile image.
-- [ ] `REQ-8.20` **In progress** · Support optional waste images.
-- [ ] `REQ-8.21` **In progress** · Support optional collection proof images.
+- [x] `REQ-8.18` Support optional Customer profile image.
+- [x] `REQ-8.19` Support optional Operator profile image.
+- [x] `REQ-8.20` Support optional waste images.
+- [x] `REQ-8.21` Support optional collection proof images.
 - [x] `REQ-8.22` Validate image file type.
 - [x] `REQ-8.23` Validate image file size.
 
@@ -821,7 +825,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 - [x] `REQ-10.15` Choose one payment gateway, SSLCommerz or Stripe.
 - [x] `REQ-10.16` Use Google Gemini API or another suitable AI API.
-- [ ] `REQ-10.17` **In progress** · Use Cloudinary for image uploads.
+- [x] `REQ-10.17` Use Cloudinary for image uploads.
 - [x] `REQ-10.18` Use Recharts for charts.
 - [x] `REQ-10.19` Use Git for source control.
 - [x] `REQ-10.20` Use GitHub for repository management.

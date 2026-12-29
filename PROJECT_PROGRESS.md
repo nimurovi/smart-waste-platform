@@ -1,14 +1,14 @@
 # Smart Waste Collection & Recycling Platform
 
-**29 December 2026 · Step 35.5 · Customer profile photo**
+**Step 35.6 · Cloudinary verification**
 
 [Repository](https://github.com/nimurovi/smart-waste-platform) · [Master checklist](./REQUIREMENTS.md) · [Database design](./DATABASE_DESIGN.md) · [EcoBot evidence](./STEP_30.md)
 
 ## Where to resume
 
-The owner supplied matching local and GitHub main hashes at [1640d30](https://github.com/nimurovi/smart-waste-platform/commit/1640d3009ae7bc6c806458784eba183aae371d5d). That is the Step 35.4 baseline. Start the [Step 35.5 Windows checks](./STEP_35_5.md#windows-verification) with a clean working tree. This package has not yet been applied or pushed on Windows.
+The owner confirmed a clean Windows working tree and matching local and remote main at [86c28bf](https://github.com/nimurovi/smart-waste-platform/commit/86c28bf5eefd239825eeee54f40a19f5c0489465). Complete the Step 35.6 evidence commit and push, then wait for confirmation before Step 35.7.
 
-**462 of 508 verified · 46 open · 90.94% coverage.** Step 35.2 added 25 verified checkpoints to the Step 34 total of 437. The 345 proposed scenarios are separate from this count.
+**470 of 508 verified · 38 open · 92.52% coverage.** Eight new image checks follow the 462 recorded through Step 35.5. The 345 proposed scenarios are separate from this count.
 
 ## Progress by section
 
@@ -19,19 +19,23 @@ The owner supplied matching local and GitHub main hashes at [1640d30](https://gi
 | 3 · Authentication system | 31 | 1 | 32 |
 | 4 · Public website | 48 | 0 | 48 |
 | 5.1 · Customer Dashboard | 77 | 0 | 77 |
-| 5.2 · Operator Dashboard | 58 | 1 | 59 |
+| 5.2 · Operator Dashboard | 59 | 0 | 59 |
 | 5.3 · Admin Dashboard | 74 | 0 | 74 |
-| 6 · Collection and payment workflow | 46 | 5 | 51 |
+| 6 · Collection and payment workflow | 47 | 4 | 51 |
 | 7 · Mandatory AI integration | 24 | 0 | 24 |
-| 8 · Additional submission expectations | 21 | 15 | 36 |
+| 8 · Additional submission expectations | 26 | 10 | 36 |
 | 9 · Challenge requirements | 19 | 1 | 20 |
-| 10 · Technology stack | 19 | 1 | 20 |
+| 10 · Technology stack | 20 | 0 | 20 |
 | 11 · UI design requirements | 6 | 18 | 24 |
-| **Total** | **462** | **46** | **508** |
+| **Total** | **470** | **38** | **508** |
+
+## Step 35.6 · Cloudinary verification
+
+[Terminal evidence](./STEP_35_6.md) at `86c28bf` covers REQ-5.2.32, REQ-6.14, REQ-8.16, REQ-8.18, REQ-8.19, REQ-8.20, REQ-8.21 and REQ-10.17. All five image purposes passed in the isolated application with live storage. Nine disposable uploads were removed. Live run completed at 2026-12-29T18:48:34.543Z.
 
 ## Step 35.5 · Customer profile photo
 
-[Implementation and test evidence](./STEP_35_5.md) cover optional uploads, preview, replacement, removal and private thumbnails. The isolated server suite passed 238 of 240 tests with two live checks skipped. The client passed lint and production build. Browser checks used simulated storage. REQ-8.18 remains in progress pending Windows and live Cloudinary verification. REQ-8.05, REQ-8.16 and REQ-10.17 remain open.
+[Implementation and test evidence](./STEP_35_5.md) cover optional uploads, preview, replacement, removal and private thumbnails. The isolated server suite passed 238 of 240 tests with two live checks skipped. The client passed lint and production build. Browser checks used simulated storage. The owner confirmed Windows Customer photo checks and pushed `86c28bf`. The Step 35.6 record adds live storage evidence. REQ-8.05 remains open for broader loading checks.
 
 ## Step 35.4 · Collection fee limits
 
@@ -97,7 +101,7 @@ The household used a 390 CSS pixel viewport and the business used 1366 CSS pixel
 ### Evidence still needed
 
 - REQ-1.07, REQ-1.08 and REQ-1.09 remain open. The public category examples, reuse and sorting guidance, six checklist items and reset worked. A first-time user still needs to identify an accepted item, select its category and submit a test pickup without coaching. Record where help was needed and what the user understood about recycling and disposal. No environmental impact was measured.
-- A live first-time Google registration, live Cloudinary delivery and cleanup, and SSLCommerz failure, cancellation, retry and duplicate settlement still need separate evidence. This review used simulated provider responses where applicable. File header checks do not fully decode images.
+- A live first-time Google registration and SSLCommerz failure, cancellation, retry and duplicate settlement still need separate evidence. This review used simulated provider responses where applicable. File header checks do not fully decode images.
 - Browser viewport checks cover only the tested screens. Site-wide device coverage, dashboard tables, loading states, error handling and design consistency remain open.
 
 ### Step 35 sequence
@@ -105,8 +109,8 @@ The household used a 390 CSS pixel viewport and the business used 1366 CSS pixel
 | Step | Remaining work |
 |---|---|
 | 35.4 | Option A pushed at `1640d30`. Remaining manual fee checks are listed above. |
-| 35.5 | Customer photo package prepared. Verify on Windows and record the commit. |
-| 35.6 | Verify Cloudinary uploads, authorized access and cleanup. |
+| 35.5 | Customer photo UI confirmed on Windows and pushed at `86c28bf`. |
+| 35.6 | Cloudinary terminal verification passed. Commit the evidence and confirm synchronization. |
 | 35.7 | Complete remaining authentication checks, including a new Google signup. Reuse the existing ownership evidence. |
 | 35.8 | Verify SSLCommerz failure, cancellation, retry and duplicate handling in the sandbox. |
 | 35.9 | Finish loading indicators and error handling. |
@@ -185,13 +189,13 @@ The navigation source is in `client/src/lib/public-navigation.ts` and `client/sr
 
 The owner confirmed the [Windows checks](./STEP_32.md#windows-checks) for the footer. Keep broader site-wide responsive and content checks open until each page has been reviewed.
 
-Other open verification includes live Cloudinary uploads, Customer profile images, responsive layouts and SSLCommerz failure, cancellation, retry and duplicate settlement. A sandbox success was previously reported. Review any existing unsupported balances with the Admin team before production. Preserve gateway verification.
+Other open verification includes responsive layouts and SSLCommerz failure, cancellation, retry and duplicate settlement. A sandbox success was previously reported. Review any existing unsupported balances with the Admin team before production. Preserve gateway verification.
 
 ## Continuing from another account
 
 Attach the current progress file, requirements, Step 34 record and design proposal, or the combined handoff. Provide the latest project source separately if needed. Exclude secrets and personal records.
 
-> Continue Smart Waste on Windows from Step 35.5. Check the photo package status and preserve pending fee evidence. Wait for confirmation before Step 35.6. Keep all 508 requirement IDs and leave first-time user checks pending until tested. Do not start Step 36 without approval. Compare local and remote Git history before resuming. Work in simple English, one step at a time, with separate PowerShell commands and full contents of each changed file. Preserve the modular Express and Next.js structure. Never request credentials, environment files or tokens. Do not repeat Admin setup. Wait for my result between steps.
+> Continue Smart Waste on Windows from Step 35.6. Check the evidence commit and preserve pending fee checks. Wait for confirmation before Step 35.7. Keep all 508 requirement IDs and leave first-time user checks pending until tested. Do not start Step 36 without approval. Compare local and remote Git history before resuming. Work in simple English, one step at a time, with separate PowerShell commands and full contents of each changed file. Preserve the modular Express and Next.js structure. Never request credentials, environment files or tokens. Do not repeat Admin setup. Wait for my result between steps.
 
 ## Windows development
 
