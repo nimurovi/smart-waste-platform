@@ -33,6 +33,10 @@ The checklist preserves the original requirement IDs. A repeated workflow check 
 | [11 · UI design requirements](#req-11) | 24 |
 | **Total** | **508** |
 
+## Step 35.7 · Authentication and ownership
+
+[Terminal evidence](./STEP_35_7.md) at `423d9e2` covers public email registration, first-time Google registration and the role assigned to each. REQ-3.14 is the only newly verified checkpoint. The existing ownership checks were repeated and counted once. **471 verified (92.72%) · 37 open.**
+
 ## Step 35.6 · Cloudinary integration
 
 [Live terminal evidence](./STEP_35_6.md) at `86c28bf` covers REQ-5.2.32, REQ-6.14, REQ-8.16, REQ-8.18 through REQ-8.21 and REQ-10.17. The 508 original IDs and 345 proposed scenarios remain intact. **470 verified (92.52%) · 38 open.** REQ-8.05 still needs broader upload indicator evidence.
@@ -227,7 +231,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [x] `REQ-3.11` Support Google login.
 - [x] `REQ-3.12` Show appropriate success messages.
 - [x] `REQ-3.13` Show appropriate error messages.
-- [ ] `REQ-3.14` **In progress** · Create only Customer accounts through public registration, including new public Google sign-ups.
+- [x] `REQ-3.14` Create only Customer accounts through public registration, including new public Google sign-ups.
 - [x] `REQ-3.15` Do not allow public selection of Admin or Operator.
 - [x] `REQ-3.16` Create Admin accounts through a secure initial setup.
 - [x] `REQ-3.17` Only Admin can create Operator accounts.
