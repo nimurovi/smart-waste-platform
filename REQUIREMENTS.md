@@ -33,6 +33,10 @@ The checklist preserves the original requirement IDs. A repeated workflow check 
 | [11 · UI design requirements](#req-11) | 24 |
 | **Total** | **508** |
 
+## Step 35.11 · Responsive layouts
+
+[Browser review](./STEP_35_11.md) covers REQ-8.32–8.36, REQ-11.05, REQ-11.08 and REQ-11.11–11.14. At 2026-12-29T23:59:01.274Z the isolated client passed ESLint, production build, TypeScript, 238 layout cases and the three interaction runs with simulated responses. The 11 IDs above are verified for this scope. **493 of 508 verified · 15 open · 97.05% coverage.** Physical-device and broader design checks remain separate.
+
 ## Step 35.10 · Dashboard report pagination
 
 [Report review](./STEP_35_10.md) covers REQ-11.17 and scenarios 11/T-20 and 11/T-32. Admin and Operator monthly data and the two Admin location tables now have independent controls. The charts still use every month. The paginated lists covered by REQ-9.04 remain separate. The local automated browser run passed at 2026-12-29T23:39:27.456Z with simulated responses. REQ-11.17 is the only newly checked item. **482 verified (94.88%) · 26 open.**
@@ -766,11 +770,11 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### 8.6 Responsive design
 
-- [ ] `REQ-8.32` All pages must work on mobile.
-- [ ] `REQ-8.33` All pages must work on tablets.
-- [ ] `REQ-8.34` All pages must work on desktop.
-- [ ] `REQ-8.35` Avoid horizontal page scrolling.
-- [ ] `REQ-8.36` Avoid broken layouts and overlapping content.
+- [x] `REQ-8.32` All pages must work on mobile.
+- [x] `REQ-8.33` All pages must work on tablets.
+- [x] `REQ-8.34` All pages must work on desktop.
+- [x] `REQ-8.35` Avoid horizontal page scrolling.
+- [x] `REQ-8.36` Avoid broken layouts and overlapping content.
 
 <a id="req-9"></a>
 
@@ -860,19 +864,19 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 - [ ] `REQ-11.02` Keep heading fonts, sizes and colors consistent.
 - [ ] `REQ-11.03` Balance paragraph spacing.
 - [ ] `REQ-11.04` Use readable font sizes.
-- [ ] `REQ-11.05` Use uniform image sizes in similar contexts.
+- [x] `REQ-11.05` Use uniform image sizes in similar contexts.
 - [ ] `REQ-11.06` Keep button styles consistent.
 - [ ] `REQ-11.07` Use appropriate spacing and alignment.
-- [ ] `REQ-11.08` Keep cards equally sized within similar sections.
+- [x] `REQ-11.08` Keep cards equally sized within similar sections.
 - [ ] `REQ-11.09` Use suitable icons and illustrations.
 - [ ] `REQ-11.10` Use subtle animations.
-- [ ] `REQ-11.11` If X is included, use the current X logo, not the old Twitter bird.
+- [x] `REQ-11.11` If X is included, use the current X logo, not the old Twitter bird.
 
 ### Dashboard UI
 
-- [ ] `REQ-11.12` **In progress** · Provide a responsive sidebar.
-- [ ] `REQ-11.13` **In progress** · Maintain a consistent color theme.
-- [ ] `REQ-11.14` **In progress** · Use the full available dashboard content width.
+- [x] `REQ-11.12` Provide a responsive sidebar.
+- [x] `REQ-11.13` Maintain a consistent color theme.
+- [x] `REQ-11.14` Use the full available dashboard content width.
 - [x] `REQ-11.15` Show summary cards.
 - [x] `REQ-11.16` Show charts and graphs.
 - [x] `REQ-11.17` Include paginated tables.

@@ -24,7 +24,8 @@ import Link from "next/link";
 import { Recycle, LayoutGrid, UserRound, UsersRound } from "lucide-react";
 import { dashboards, type Role } from "@/lib/access";
 import { requireUser } from "@/lib/current-user";
-import { Brand, Waiting } from "./brand";
+import { DashboardNavigation } from "./dashboard-navigation";
+import { Waiting } from "./brand";
 import { Logout } from "./account-actions";
 import { OperatorDirectory } from "./operators/directory";
 import { FirstPassword } from "./operators/first-password";
@@ -94,101 +95,97 @@ async function Protected({
                     : "Collection overview";
   return (
     <div className="workspace">
-      <aside>
-        <Brand />
-        <nav aria-label="Account">
-          <Link
-            aria-current={
-              !assistant &&
-              !payments &&
-              !assigned &&
-              !profile &&
-              !operators &&
-              !requests &&
-              !catalog &&
-              !pickup
-                ? "page"
-                : undefined
-            }
-            href={dashboards[role]}
-          >
-            <LayoutGrid size={18} />
-            Overview
-          </Link>
-          {role === "OPERATOR" && (
-            <>
-              <Link
-                href="/operator/requests"
-                aria-current={assigned && !recycling ? "page" : undefined}
-              >
-                <ClipboardList size={18} />
-                Assigned requests
-              </Link>
-              <Link href="/operator/recycling" aria-current={recycling ? "page" : undefined}>
-                <Recycle size={18} /> Recycling
-              </Link>
-            </>
-          )}
-          {role === "ADMIN" && (
-            <Link href="/admin/requests" aria-current={requests ? "page" : undefined}>
+      <DashboardNavigation>
+        <Link
+          aria-current={
+            !assistant &&
+            !payments &&
+            !assigned &&
+            !profile &&
+            !operators &&
+            !requests &&
+            !catalog &&
+            !pickup
+              ? "page"
+              : undefined
+          }
+          href={dashboards[role]}
+        >
+          <LayoutGrid size={18} />
+          Overview
+        </Link>
+        {role === "OPERATOR" && (
+          <>
+            <Link
+              href="/operator/requests"
+              aria-current={assigned && !recycling ? "page" : undefined}
+            >
               <ClipboardList size={18} />
-              Requests
+              Assigned requests
             </Link>
-          )}
-          {role === "ADMIN" && (
-            <Link aria-current={operators ? "page" : undefined} href="/admin/operators">
-              <UsersRound size={18} /> Operators
+            <Link href="/operator/recycling" aria-current={recycling ? "page" : undefined}>
+              <Recycle size={18} /> Recycling
             </Link>
-          )}
-          {role === "ADMIN" &&
-            kinds.map((key) => {
-              const { icon: Icon, title } = catalogs[key];
-              return (
-                <Link
-                  key={key}
-                  href={"/admin/" + key}
-                  aria-current={catalog === key ? "page" : undefined}
-                >
-                  <Icon size={18} />
-                  {key === "categories" ? "Categories" : title}
-                </Link>
-              );
-            })}
-          {role === "CUSTOMER" && (
-            <>
+          </>
+        )}
+        {role === "ADMIN" && (
+          <Link href="/admin/requests" aria-current={requests ? "page" : undefined}>
+            <ClipboardList size={18} />
+            Requests
+          </Link>
+        )}
+        {role === "ADMIN" && (
+          <Link aria-current={operators ? "page" : undefined} href="/admin/operators">
+            <UsersRound size={18} /> Operators
+          </Link>
+        )}
+        {role === "ADMIN" &&
+          kinds.map((key) => {
+            const { icon: Icon, title } = catalogs[key];
+            return (
               <Link
-                href="/dashboard/request-pickup"
-                aria-current={pickup === "new" ? "page" : undefined}
+                key={key}
+                href={"/admin/" + key}
+                aria-current={catalog === key ? "page" : undefined}
               >
-                <CirclePlus size={18} />
-                Request pickup
+                <Icon size={18} />
+                {key === "categories" ? "Categories" : title}
               </Link>
-              <Link
-                href="/dashboard/requests"
-                aria-current={pickup && pickup !== "new" ? "page" : undefined}
-              >
-                <ClipboardList size={18} />
-                My requests
-              </Link>
-              <Link
-                prefetch={false}
-                href="/dashboard/payments"
-                aria-current={payments ? "page" : undefined}
-              >
-                <CreditCard size={18} />
-                Payments
-              </Link>
-              <Link href="/dashboard/assistant" aria-current={assistant ? "page" : undefined}>
-                <MessagesSquare size={18} /> EcoBot
-              </Link>
-              <Link aria-current={profile ? "page" : undefined} href="/dashboard/profile">
-                <UserRound size={18} /> Profile
-              </Link>
-            </>
-          )}
-        </nav>
-        <Logout />
-      </aside>
+            );
+          })}
+        {role === "CUSTOMER" && (
+          <>
+            <Link
+              href="/dashboard/request-pickup"
+              aria-current={pickup === "new" ? "page" : undefined}
+            >
+              <CirclePlus size={18} />
+              Request pickup
+            </Link>
+            <Link
+              href="/dashboard/requests"
+              aria-current={pickup && pickup !== "new" ? "page" : undefined}
+            >
+              <ClipboardList size={18} />
+              My requests
+            </Link>
+            <Link
+              prefetch={false}
+              href="/dashboard/payments"
+              aria-current={payments ? "page" : undefined}
+            >
+              <CreditCard size={18} />
+              Payments
+            </Link>
+            <Link href="/dashboard/assistant" aria-current={assistant ? "page" : undefined}>
+              <MessagesSquare size={18} /> EcoBot
+            </Link>
+            <Link aria-current={profile ? "page" : undefined} href="/dashboard/profile">
+              <UserRound size={18} /> Profile
+            </Link>
+          </>
+        )}
+      </DashboardNavigation>
       <main className="workspace-body">
         <header className="account-heading">
           <div>

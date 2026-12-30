@@ -56,7 +56,16 @@ async function Contact() {
                 rel="noopener noreferrer"
                 aria-label={name + " (opens in a new tab)"}
               >
-                {name}
+                {name === "X" ? (
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                    <path
+                      fillRule="evenodd"
+                      d="M2 2h6.3l5.1 7.4L19.8 2H22l-7.6 8.8L22.2 22h-6.3l-5.5-7.9L3.6 22H1.4l8-9.3L2 2Zm3.1 1.6 11.6 16.8H19L7.4 3.6H5.1Z"
+                    />
+                  </svg>
+                ) : (
+                  name
+                )}
                 <ArrowUpRight size={14} aria-hidden />
               </a>
             </li>

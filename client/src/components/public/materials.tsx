@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { CategoryImage } from "../home/category-image";
 import { price } from "@/components/catalog/types";
 import { publicCategories } from "@/lib/public-categories";
 
@@ -38,16 +38,8 @@ export async function Materials({ query }: Props) {
             key={item.id}
             className={selected === item ? "sw-picked" : undefined}
           >
-            {item.imageUrl && (
-              <Image
-                src={item.imageUrl}
-                alt={item.name}
-                width={490}
-                height={280}
-                unoptimized
-              />
-            )}
-            <div>
+            <CategoryImage src={item.imageUrl} name={item.name} />
+            <div className="material-content">
               <h2>{item.name}</h2>
               {item.pricePerKgMinor !== undefined && (
                 <p className="catalog-rate">

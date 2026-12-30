@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: minmax(260px, 0.85fr) minmax(0, 1.5fr);
   gap: clamp(16px, 2vw, 28px);
-  max-width: 980px;
+  width: 100%;
 }
 .profile-contact {
   align-content: start;

@@ -66,8 +66,11 @@ button.catalog-row:hover {
 .catalog-form label {
   min-width: 0;
 }
-.catalog-item small,
 .catalog-item strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.catalog-item small {
   display: block;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -202,7 +205,7 @@ button.catalog-row:hover {
 .material-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-  align-items: start;
+  align-items: stretch;
   gap: 24px;
 }
 .material-grid article {
@@ -212,14 +215,17 @@ button.catalog-row:hover {
   overflow: hidden;
   overflow-wrap: anywhere;
 }
-.material-grid article > img {
-  width: 100%;
-  aspect-ratio: 1.9;
-  height: auto;
-  object-fit: cover;
+.material-grid article,
+.material-grid .material-content {
+  display: flex;
+  flex-direction: column;
 }
-.material-grid article > div {
+.material-grid .material-content {
+  flex: 1;
   padding: 24px;
+}
+.material-grid .material-content details {
+  margin-top: auto;
 }
 .material-grid h2 {
   font-size: 1.4rem;
@@ -240,15 +246,6 @@ button.catalog-row:hover {
   }
   .catalog-row > span:nth-child(4) {
     display: none;
-  }
-}
-@media (max-width: 850px) {
-  .workspace aside nav {
-    flex-wrap: wrap;
-  }
-  .workspace aside nav a {
-    gap: 8px;
-    padding: 10px;
   }
 }
 @media (max-width: 620px) {
@@ -289,11 +286,6 @@ button.catalog-row:hover {
   }
   .catalog-admin .filters .btn {
     width: 100%;
-  }
-  .workspace aside nav a {
-    font-size: 0.79rem;
-    padding: 9px 7px;
-    gap: 6px;
   }
   .catalog-form select,
   .catalog-form textarea {
