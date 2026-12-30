@@ -1,14 +1,14 @@
 # Smart Waste Collection & Recycling Platform
 
-**Step 35.12.1 · Workflow and checklist review**
+**Step 35.12 · Final verification in progress**
 
 [Repository](https://github.com/nimurovi/smart-waste-platform) · [Master checklist](./REQUIREMENTS.md) · [Database design](./DATABASE_DESIGN.md) · [EcoBot evidence](./STEP_30.md)
 
 ## Where to resume
 
-The owner confirmed a clean Windows working tree and matching local and GitHub main at [6fbdce0](https://github.com/nimurovi/smart-waste-platform/commit/6fbdce0771a204ad9d5707bc7bd7aa3e22c58075). Step 35.11 is synchronized. Step 35.12 is in progress. Review the workflow test results before moving to the remaining visual, real-device and first-use checks.
+Windows main and GitHub matched at [181b650](https://github.com/nimurovi/smart-waste-platform/commit/181b650fedfe1b26941883e5fed21a37cc8aa300). See the combined review below for pending evidence. Keep Step 36 on hold until separately approved.
 
-**493 of 508 verified · 15 open · 97.05% coverage.** The 345 proposed scenarios are separate from the checkpoint count.
+**502 of 508 verified · 6 open · 98.82% coverage.** The 345 proposed scenarios are separate from the checkpoint count.
 
 ## Progress by section
 
@@ -26,8 +26,14 @@ The owner confirmed a clean Windows working tree and matching local and GitHub m
 | 8 · Additional submission expectations | 36 | 0 | 36 |
 | 9 · Challenge requirements | 20 | 0 | 20 |
 | 10 · Technology stack | 20 | 0 | 20 |
-| 11 · UI design requirements | 13 | 11 | 24 |
-| **Total** | **493** | **15** | **508** |
+| 11 · UI design requirements | 22 | 2 | 24 |
+| **Total** | **502** | **6** | **508** |
+
+## Step 35.12.2–35.12.5 · Design, devices, first use and reconciliation
+
+[Combined review](./STEP_35_12_REVIEW.md) tracks the evidence for the last 15 checkpoints. The Step 35.12.1 Windows offline run passed both fee journeys with 251 tests passed, two live cases skipped and zero failures. The owner confirmed matching local and remote main at `181b650`.
+
+New evidence covers REQ-11.01, REQ-11.02, REQ-11.03, REQ-11.04, REQ-11.06, REQ-11.07, REQ-11.09, REQ-11.10, REQ-11.24. See the combined review for the scope of each result.
 
 ## Step 35.12.1 · Workflow and checklist review
 
@@ -63,7 +69,7 @@ The owner confirmed a clean Windows working tree and matching local and GitHub m
 
 ## Step 35.4 · Collection fee limits
 
-Windows push confirmed at `1640d30`. The owner reported completion of the server and client commands and confirmed zero and negative rate rejection, positive rate creation and rejection below the minimum. The final Windows test summaries, exact minimum, maximum and Operator manual checks still need evidence.
+Windows push confirmed at `1640d30`. The owner reported completion of the server and client commands and confirmed zero and negative rate rejection, positive rate creation and rejection below the minimum. Step 35.12.1 supplies the Windows offline server results. The later browser checks cover Customer and Operator fee boundaries using test responses and verify the Admin review filter. No live balances were changed.
 
 The owner selected Option A. New estimates and measured totals must fall between ৳10 and ৳500,000 inclusive. The Operator checks weights before locking the pickup. Older unpaid collections outside that range stay available for Admin review. The [fee verification record](./STEP_35_4.md) covers the isolated browser and server checks, the updated start request and remaining limits. No original checkpoint was closed by this policy change. REQ-1.01 remains open for final reconciliation.
 
@@ -140,7 +146,8 @@ The household used a 390 CSS pixel viewport and the business used 1366 CSS pixel
 | 35.9 | Pushed at `7ba41a2`. The isolated Windows build and all 21 browser checks passed. The separate Windows build, type check and lint command was deferred. |
 | 35.10 | Report pagination and 14 browser checks pushed at `6d93b78`. |
 | 35.11 | Layout and interaction checks passed in Chromium. Pushed at `6fbdce0`. Physical device checks remain open. |
-| 35.12 | Finish outstanding user checks, run end-to-end workflows and reconcile all 508 IDs. |
+| 35.12.1 | The Windows workflow checks passed and were pushed at `181b650`. |
+| 35.12.2–5 | Review the interface, device evidence and first-use results. Reconcile all IDs before sign-off. |
 
 ## Step 34 · Public collection services
 
@@ -216,13 +223,13 @@ The navigation source is in `client/src/lib/public-navigation.ts` and `client/sr
 
 The owner confirmed the [Windows checks](./STEP_32.md#windows-checks) for the footer. See Step 35.11 for the separate layout checks.
 
-Direct device checks and further visual review remain open. Review any existing unsupported balances with the Admin team before production. Preserve gateway verification.
+See the combined review for the current device and design evidence. Review any existing unsupported balances with the Admin team before production. Preserve gateway verification.
 
 ## Continuing from another account
 
 Attach the current progress file, requirements, Step 34 record and design proposal, or the combined handoff. Provide the latest project source separately if needed. Exclude secrets and personal records.
 
-> Step 35.11 is synchronized. Continue Step 35.12 from STEP_35_12.md. Preserve pending fee checks. Keep all 508 requirement IDs and leave first-time user checks pending until tested. Do not start Step 36 without approval. Compare local and remote Git history before resuming. Work in simple English, one step at a time, with separate PowerShell commands and full contents of each changed file. Preserve the modular Express and Next.js structure. Never request credentials, environment files or tokens. Do not repeat Admin setup. Wait for my result between steps.
+> Step 35.12.1 is synchronized. Continue from STEP_35_12_REVIEW.md. Preserve pending fee checks. Keep all 508 requirement IDs and leave first-time user checks pending until tested. Do not start Step 36 without approval. Compare local and remote Git history before resuming. Work in simple English, one step at a time, with separate PowerShell commands and full contents of each changed file. Preserve the modular Express and Next.js structure. Never request credentials, environment files or tokens. Do not repeat Admin setup. Wait for my result between steps.
 
 ## Windows development
 

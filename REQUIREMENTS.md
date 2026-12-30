@@ -33,6 +33,12 @@ The checklist preserves the original requirement IDs. A repeated workflow check 
 | [11 · UI design requirements](#req-11) | 24 |
 | **Total** | **508** |
 
+## Step 35.12.2–35.12.5 · Design, devices, first use and reconciliation
+
+[Combined review](./STEP_35_12_REVIEW.md) tracks the evidence for the last 15 checkpoints. The Step 35.12.1 Windows offline run passed both fee journeys with 251 tests passed, two live cases skipped and zero failures. The owner confirmed matching local and remote main at `181b650`.
+
+New evidence covers REQ-11.01, REQ-11.02, REQ-11.03, REQ-11.04, REQ-11.06, REQ-11.07, REQ-11.09, REQ-11.10, REQ-11.24. See the combined review for the scope of each result.
+
 ## Step 35.12.1 · Workflow and checklist review
 
 [Evidence plan](./STEP_35_12.md) lists the 15 open IDs. All 508 original requirement IDs and descriptions and 345 proposed scenario IDs and descriptions match the source lists after normalizing Markdown formatting. The two API journeys exercise both collection fee limits with simulated payments. No checkpoint changes in this review.
@@ -864,16 +870,16 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 ### General UI
 
-- [ ] `REQ-11.01` Create a unique professional design about environmental protection, waste management and recycling.
-- [ ] `REQ-11.02` Keep heading fonts, sizes and colors consistent.
-- [ ] `REQ-11.03` Balance paragraph spacing.
-- [ ] `REQ-11.04` Use readable font sizes.
+- [x] `REQ-11.01` Create a unique professional design about environmental protection, waste management and recycling.
+- [x] `REQ-11.02` Keep heading fonts, sizes and colors consistent.
+- [x] `REQ-11.03` Balance paragraph spacing.
+- [x] `REQ-11.04` Use readable font sizes.
 - [x] `REQ-11.05` Use uniform image sizes in similar contexts.
-- [ ] `REQ-11.06` Keep button styles consistent.
-- [ ] `REQ-11.07` Use appropriate spacing and alignment.
+- [x] `REQ-11.06` Keep button styles consistent.
+- [x] `REQ-11.07` Use appropriate spacing and alignment.
 - [x] `REQ-11.08` Keep cards equally sized within similar sections.
-- [ ] `REQ-11.09` Use suitable icons and illustrations.
-- [ ] `REQ-11.10` Use subtle animations.
+- [x] `REQ-11.09` Use suitable icons and illustrations.
+- [x] `REQ-11.10` Use subtle animations.
 - [x] `REQ-11.11` If X is included, use the current X logo, not the old Twitter bird.
 
 ### Dashboard UI
@@ -893,7 +899,7 @@ The owner reported completing Step 14 and pushing the progress file. The first s
 
 - [ ] `REQ-11.22` **In progress** · Verify on mobile devices.
 - [ ] `REQ-11.23` Verify on tablets.
-- [ ] `REQ-11.24` **In progress** · Verify on desktop screens.
+- [x] `REQ-11.24` Verify on desktop screens.
 
 ## Verification scenarios
 
