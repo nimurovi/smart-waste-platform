@@ -33,6 +33,10 @@ The checklist preserves the original requirement IDs. A repeated workflow check 
 | [11 · UI design requirements](#req-11) | 24 |
 | **Total** | **508** |
 
+## Step 35.12.1 · Workflow and checklist review
+
+[Evidence plan](./STEP_35_12.md) lists the 15 open IDs. All 508 original requirement IDs and descriptions and 345 proposed scenario IDs and descriptions match the source lists after normalizing Markdown formatting. The two API journeys exercise both collection fee limits with simulated payments. No checkpoint changes in this review.
+
 ## Step 35.11 · Responsive layouts
 
 [Browser review](./STEP_35_11.md) covers REQ-8.32–8.36, REQ-11.05, REQ-11.08 and REQ-11.11–11.14. At 2026-12-29T23:59:01.274Z the isolated client passed ESLint, production build, TypeScript, 238 layout cases and the three interaction runs with simulated responses. The 11 IDs above are verified for this scope. **493 of 508 verified · 15 open · 97.05% coverage.** Physical-device and broader design checks remain separate.

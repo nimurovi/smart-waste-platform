@@ -1,12 +1,12 @@
 # Smart Waste Collection & Recycling Platform
 
-**Step 35.11 · Responsive layouts**
+**Step 35.12.1 · Workflow and checklist review**
 
 [Repository](https://github.com/nimurovi/smart-waste-platform) · [Master checklist](./REQUIREMENTS.md) · [Database design](./DATABASE_DESIGN.md) · [EcoBot evidence](./STEP_30.md)
 
 ## Where to resume
 
-The owner confirmed clean Windows main and matching GitHub main at [6d93b78](https://github.com/nimurovi/smart-waste-platform/commit/6d93b782b9d538e2da663af3a09b70559e4d4f58). Step 35.10 is committed and pushed. Review and commit the Step 35.11 changes, then compare local and remote main. Wait for approval before Step 35.12.
+The owner confirmed a clean Windows working tree and matching local and GitHub main at [6fbdce0](https://github.com/nimurovi/smart-waste-platform/commit/6fbdce0771a204ad9d5707bc7bd7aa3e22c58075). Step 35.11 is synchronized. Step 35.12 is in progress. Review the workflow test results before moving to the remaining visual, real-device and first-use checks.
 
 **493 of 508 verified · 15 open · 97.05% coverage.** The 345 proposed scenarios are separate from the checkpoint count.
 
@@ -28,6 +28,10 @@ The owner confirmed clean Windows main and matching GitHub main at [6d93b78](htt
 | 10 · Technology stack | 20 | 0 | 20 |
 | 11 · UI design requirements | 13 | 11 | 24 |
 | **Total** | **493** | **15** | **508** |
+
+## Step 35.12.1 · Workflow and checklist review
+
+[Evidence plan](./STEP_35_12.md) lists the 15 open IDs. All 508 original requirement IDs and descriptions and 345 proposed scenario IDs and descriptions match the source lists after normalizing Markdown formatting. The two API journeys exercise both collection fee limits with simulated payments. No checkpoint changes in this review.
 
 ## Step 35.11 · Responsive layouts
 
@@ -135,7 +139,7 @@ The household used a 390 CSS pixel viewport and the business used 1366 CSS pixel
 | 35.8 | Sandbox retries and duplicate checks passed. Windows main and GitHub matched at `38a84b0`. |
 | 35.9 | Pushed at `7ba41a2`. The isolated Windows build and all 21 browser checks passed. The separate Windows build, type check and lint command was deferred. |
 | 35.10 | Report pagination and 14 browser checks pushed at `6d93b78`. |
-| 35.11 | Layout and interaction checks passed in Chromium. Physical device checks remain open. |
+| 35.11 | Layout and interaction checks passed in Chromium. Pushed at `6fbdce0`. Physical device checks remain open. |
 | 35.12 | Finish outstanding user checks, run end-to-end workflows and reconcile all 508 IDs. |
 
 ## Step 34 · Public collection services
@@ -218,7 +222,7 @@ Direct device checks and further visual review remain open. Review any existing 
 
 Attach the current progress file, requirements, Step 34 record and design proposal, or the combined handoff. Provide the latest project source separately if needed. Exclude secrets and personal records.
 
-> Step 35.10 is synchronized. Review and commit the Step 35.11 changes, then compare local and remote main. Preserve pending fee checks. Wait for confirmation before Step 35.12. Keep all 508 requirement IDs and leave first-time user checks pending until tested. Do not start Step 36 without approval. Compare local and remote Git history before resuming. Work in simple English, one step at a time, with separate PowerShell commands and full contents of each changed file. Preserve the modular Express and Next.js structure. Never request credentials, environment files or tokens. Do not repeat Admin setup. Wait for my result between steps.
+> Step 35.11 is synchronized. Continue Step 35.12 from STEP_35_12.md. Preserve pending fee checks. Keep all 508 requirement IDs and leave first-time user checks pending until tested. Do not start Step 36 without approval. Compare local and remote Git history before resuming. Work in simple English, one step at a time, with separate PowerShell commands and full contents of each changed file. Preserve the modular Express and Next.js structure. Never request credentials, environment files or tokens. Do not repeat Admin setup. Wait for my result between steps.
 
 ## Windows development
 

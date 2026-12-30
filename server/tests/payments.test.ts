@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { once } from "node:events";
 import type { Server } from "node:http";
 import { MongoMemoryReplSet } from "mongodb-memory-server-core";
@@ -908,3 +908,150 @@ test("An unsupported historic pending amount cannot resume or issue another chec
   assert.equal((await ok(read(a))).status, "PENDING");
   assert.equal((await pickup(id))?.paymentStatus, "PENDING");
 });
+
+// Step 35.12.1 follows both fee limits through the same API and reporting path.
+// Each run owns its catalog fixtures and uses a fresh customer. Staff totals
+// are deltas because the rest of this suite shares the temporary replica set.
+for (const [limit, kg, outside, fee, recycled] of [
+  ["minimum", "1", "0.999", 1000, "0.75"],
+  ["maximum", "50000", "50000.001", 50000000, "49999.75"],
+] as const) {
+  test("Fee boundary journey at the " + limit + " reconciles all three dashboards", async () => {
+    const owner = await actor();
+    const category = new mongoose.Types.ObjectId();
+    const area = new mongoose.Types.ObjectId();
+    const center = new mongoose.Types.ObjectId();
+    const name = "Boundary " + limit;
+    const fixture = { name, nameKey: name.toLowerCase(), active: true, revision: 1 };
+    const categories = db().collection("wasteCategories");
+    await categories.insertOne({
+      ...fixture,
+      _id: category,
+      pricePerKgMinor: 1000,
+      description: "Dry paper",
+      image: { publicId: String(category), url: "https://example.test/paper" },
+      acceptedExamples: ["Newspapers"],
+    });
+    await db()
+      .collection("serviceAreas")
+      .insertOne({ ...fixture, _id: area, cityOrDistrict: "Dhaka" });
+    await centerStore().insertOne({ ...fixture, _id: center });
+    const stats = (who: Actor) => ok(api("/dashboards/" + who.role.toLowerCase(), who.token));
+    const beforeAdmin = await stats(admin);
+    const beforeOperator = await stats(operator);
+    const categoryId = String(category);
+    const date = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
+    const draft = {
+      items: [{ categoryId, estimatedKg: kg }],
+      pickup: {
+        areaId: String(area),
+        preferredDate: date,
+        preferredSlot: "morning",
+        address: "12 Lake Road",
+      },
+    };
+    const { review } = await ok(api("/requests/estimate", owner.token, "POST", draft));
+    const submitted = await api("/requests", owner.token, "POST", {
+      draft,
+      review,
+      submissionId: randomUUID(),
+    });
+    assert.equal(submitted.status, 201);
+    const { data: receipt } = await submitted.json();
+    assert.equal(receipt.estimatedFeeMinor, fee);
+    const id: string = receipt.id;
+    const path = "/requests/" + id;
+    const detail = () => ok(api(path, owner.token));
+    assert.equal((await api(path, other.token)).status, 404);
+    assert.equal((await detail()).requestStatus, "REQUESTED");
+
+    // Mutating today's rate must not reprice an accepted pickup.
+    await categories.updateOne(
+      { _id: category },
+      { $set: { pricePerKgMinor: 2000 }, $inc: { revision: 1 } },
+    );
+    await ok(
+      api("/admin" + path + "/decision", admin.token, "PATCH", {
+        action: "approve",
+        version: 0,
+        operatorId: operator.id,
+      }),
+    );
+    await ok(
+      api("/operator" + path + "/schedule", operator.token, "PATCH", {
+        version: 1,
+        confirmedDate: date,
+        confirmedSlot: "afternoon",
+      }),
+    );
+    const collect = (body: object) =>
+      api("/operator" + path + "/collection", operator.token, "PATCH", body);
+    const measurement = (actualKg: string) => [{ categoryId, actualKg }];
+    assert.equal(
+      (await collect({ action: "start", version: 2, items: measurement(outside) })).status,
+      422,
+    );
+    assert.equal((await detail()).canCancel, true);
+    await ok(collect({ action: "start", version: 2, items: measurement(kg) }));
+    assert.equal((await detail()).canCancel, false);
+    await ok(collect({ action: "record", version: 3, items: measurement(kg) }));
+    await ok(collect({ action: "confirm", version: 4 }));
+    const confirmed = await detail();
+    assert.equal(confirmed.finalFeeMinor, fee);
+    assert.equal(confirmed.requestStatus, "AWAITING_PAYMENT");
+    assert.equal((await assignedDetail(id)).recyclingVersion, undefined);
+    const { attemptId } = await ok(checkout(id, { postcode: "1230" }, owner.token));
+    assert.equal(sessions.get(attemptId)?.get("total_amount"), (fee / 100).toFixed(2));
+    assert.equal((await ok(check(attemptId, owner.token))).status, "PAID");
+    assert.equal((await ipn(attemptId)).status, 200);
+    assert.equal((await read(attemptId, other.token)).status, 404);
+    const split = {
+      action: "process",
+      categoryId,
+      version: (await assignedDetail(id)).recyclingVersion,
+      centerId: String(center),
+      recyclableKg: recycled,
+      nonRecyclableKg: "0.25",
+    };
+    assert.equal((await sorting(id, { ...split, nonRecyclableKg: "0.249" })).status, 422);
+    const sorted = await ok(sorting(id, split));
+    await ok(sorting(id, { action: "complete", version: sorted.version }));
+    assert.equal((await ipn(attemptId)).status, 200);
+    const grams = Number(kg) * 1000;
+    for (const view of [
+      await detail(),
+      await assignedDetail(id),
+      await ok(api("/admin" + path, admin.token)),
+    ]) {
+      assert.equal(view.requestStatus, "COMPLETED");
+      assert.equal(view.paymentStatus, "PAID");
+      assert.equal(view.finalFeeMinor, fee);
+      assert.equal(view.items[0].processing.recyclableGrams, grams - 250);
+      assert.equal(view.items[0].processing.nonRecyclableGrams, 250);
+      assert.equal(view.items[0].processing.centerName, name);
+      assert.deepEqual(
+        [...new Set(view.history.map((h: { to: string }) => h.to))],
+        [
+          "REQUESTED",
+          "APPROVED",
+          "SCHEDULED",
+          "COLLECTED",
+          "AWAITING_PAYMENT",
+          "PAID",
+          "COMPLETED",
+        ],
+      );
+    }
+    const mine = await stats(owner);
+    const staff = await stats(operator);
+    const totals = await stats(admin);
+    assert.equal(mine.totalPaidMinor, fee);
+    assert.equal(mine.collectedGrams, grams);
+    assert.equal(staff.collectedGrams - beforeOperator.collectedGrams, grams);
+    assert.equal(staff.totalRevenueMinor, undefined);
+    assert.equal(totals.totalRevenueMinor - beforeAdmin.totalRevenueMinor, fee);
+    assert.equal(totals.collectedGrams - beforeAdmin.collectedGrams, grams);
+    assert.equal(totals.recyclableGrams - beforeAdmin.recyclableGrams, grams - 250);
+    assert.equal(totals.nonRecyclableGrams - beforeAdmin.nonRecyclableGrams, 250);
+  });
+}
