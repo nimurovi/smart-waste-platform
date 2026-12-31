@@ -1,12 +1,12 @@
 # Smart Waste Collection & Recycling Platform
 
-**Step 36.15 · Vercel deployment preparation**
+**Step 36.18.9A · Backend build fix awaiting hosted verification**
 
 [Repository](https://github.com/nimurovi/smart-waste-platform) · [Master checklist](./REQUIREMENTS.md) · [Database design](./DATABASE_DESIGN.md) · [EcoBot evidence](./STEP_30.md)
 
 ## Where to resume
 
-The last confirmed sync of Windows `main` and GitHub was [c6c85b8](https://github.com/nimurovi/smart-waste-platform/commit/c6c85b8c9b1779e1324331bff86818cbbfbc1bdf). The local frontend checks passed at Step 36.14. The ten deployment files were still unstaged at that point. Step 36.15 updates the two project documents. Review the diff and confirm Git status before committing. Neither live URL has been verified.
+Windows and GitHub main matched at [3e8f3b7](https://github.com/nimurovi/smart-waste-platform/commit/3e8f3b7db68ffb6776875b7dda71a10198dacfde) after Step 36.17. Vercel created the Express project from the server directory. Its first deployment failed with TS2688. Verify the compiler change on Windows, then review the diff and push the fix for a fresh Vercel build. Neither live URL has been verified.
 
 **502 of 508 verified · 6 open · 98.82% coverage.** The 345 proposed scenarios are separate from the checkpoint count.
 
@@ -42,14 +42,20 @@ The Windows checks below cover changes made after `c6c85b8`. The first five rows
 | 36.13 | Two simulated client addresses each received 200, 200 and 429 on guest session lookup. Only the temporary copy used the two-request limit. Cache checks and five index checks passed. | Forwarded addresses and rate limiting across deployed instances. |
 | 36.14 | ESLint and the Next.js 16.5.3 production build passed, including TypeScript and generation of 33 of 33 pages. `git diff --check` passed for tracked changes. Git showed the same six modified and four untracked paths before and after. | Hosted build, routing, page rendering and service connections. |
 
+### Step 36.18.9A · Node type resolution
+
+The build log for commit 3e8f3b7 shows Vercel CLI 69.11.1 reaching the TypeScript 7.1.2 transpilation step after the server build command. The compiler reported TS2688 while resolving Node types. The npm warnings were separate.
+
+A local test using the available server snapshot and the Step 36 handoff files reproduced the error when a temporary configuration outside the server directory extended the server configuration. Adding an explicit typeRoots entry for the server's own node_modules/@types directory fixed that test. The Node types declaration and strict checking remain enabled.
+
+The isolated Linux run passed type checking, production compilation and external configuration compilation. The offline suite passed 259 tests with two live checks skipped and zero failures. A hosted rebuild and health check are still pending. This evidence leaves the six [open checkpoints](#remaining-verification) unchanged.
+
 ### Deployment and submission
 
-1. Review the ten deployment files and both documents. Check the staged diff including new files, commit and push, then compare local HEAD with GitHub `main`.
-2. Check existing Vercel projects before creating any. Use the same repository with separate roots for Express (`server`) and Next.js (`client`). Confirm both production URLs and test the actual redirect and callback routes.
-3. Use an isolated demo database with fictional records. Keep sandbox checkout disabled unless explicitly enabled for the demo. Test the deployed pickup, approval, collection, payment and recycling flow across all three roles. Check notifications, reports and EcoBot.
-4. Prepare both live URLs and the repository URL for submission. Provide separate Admin, Operator and Customer demo logins through the private submission channel. Keep credentials out of Git and chat.
-
-Step 36.15 records local results only. All six original checkpoints listed under [Remaining verification](#remaining-verification) remain open.
+1. Confirm the Vercel backend build and check the deployed health endpoint. Verify that the database login is limited to the intended database. The owner chose to share the existing development data. Check that it is suitable for a public demo before sharing access. Changes to shared records also affect local development.
+2. Deploy the client separately and configure both projects with their verified production origins. Replace the temporary frontend origin on the backend, update the Google redirect and redeploy affected projects.
+3. Test sign-in, uploads, pickup, approval, collection, sandbox payment, recycling, notifications, reports and EcoBot on the hosted services. Keep sandbox checkout disabled until the demo data and callback origin have been reviewed.
+4. Provide both live URLs and the repository URL. Share the three role-specific demo logins through the private submission channel only.
 
 ## Step 35.12.2–35.12.5 · Design, devices, first use and reconciliation
 

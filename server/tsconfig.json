@@ -3,6 +3,7 @@
     "module": "NodeNext",
     "target": "ESNext",
     "types": ["node"],
+    "typeRoots": ["./node_modules/@types"],
 
     "strict": true,
     "noUncheckedIndexedAccess": true,

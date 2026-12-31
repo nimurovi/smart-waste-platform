@@ -33,6 +33,10 @@ The checklist preserves the original requirement IDs. A repeated workflow check 
 | [11 · UI design requirements](#req-11) | 24 |
 | **Total** | **508** |
 
+## Step 36.18.9A · Backend deployment check
+
+The first Vercel build of 3e8f3b7 failed with TS2688. The [local compiler checks](./PROJECT_PROGRESS.md#step-36189a--node-type-resolution) passed after the server TypeScript configuration specified the Node type directory. Hosted verification remains pending. No checklist changes. Coverage remains 502 of 508 with six open.
+
 ## Step 36.15 · Vercel preparation
 
 **502 of 508 verified · 6 open · 98.82% coverage.** The 345 proposed test scenarios remain separate from the requirement count.
