@@ -1,12 +1,12 @@
 # Smart Waste Collection & Recycling Platform
 
-**Step 36.18.9A · Backend build fix awaiting hosted verification**
+**Step 36.19.9 · Both applications deployed and customer sign-in checks completed**
 
 [Repository](https://github.com/nimurovi/smart-waste-platform) · [Master checklist](./REQUIREMENTS.md) · [Database design](./DATABASE_DESIGN.md) · [EcoBot evidence](./STEP_30.md)
 
 ## Where to resume
 
-Windows and GitHub main matched at [3e8f3b7](https://github.com/nimurovi/smart-waste-platform/commit/3e8f3b7db68ffb6776875b7dda71a10198dacfde) after Step 36.17. Vercel created the Express project from the server directory. Its first deployment failed with TS2688. Verify the compiler change on Windows, then review the diff and push the fix for a fresh Vercel build. Neither live URL has been verified.
+The latest confirmed application commit is [6d803b5](https://github.com/nimurovi/smart-waste-platform/commit/6d803b51088a4fb4819318c8bd5618093e23ad3d). The [project guide](./README.md) covers local setup and hosting. Continue with the hosted workflow checks below. Keep the remaining manual checks open until evidence is available.
 
 **502 of 508 verified · 6 open · 98.82% coverage.** The 345 proposed scenarios are separate from the checkpoint count.
 
@@ -48,14 +48,24 @@ The build log for commit 3e8f3b7 shows Vercel CLI 69.11.1 reaching the TypeScrip
 
 A local test using the available server snapshot and the Step 36 handoff files reproduced the error when a temporary configuration outside the server directory extended the server configuration. Adding an explicit typeRoots entry for the server's own node_modules/@types directory fixed that test. The Node types declaration and strict checking remain enabled.
 
-The isolated Linux run passed type checking, production compilation and external configuration compilation. The offline suite passed 259 tests with two live checks skipped and zero failures. A hosted rebuild and health check are still pending. This evidence leaves the six [open checkpoints](#remaining-verification) unchanged.
+The isolated Linux run passed type checking, production compilation and external configuration compilation. The offline suite passed 259 tests with two live checks skipped and zero failures. The hosted rebuild and health check subsequently passed. This evidence leaves the six [open checkpoints](#remaining-verification) unchanged.
+
+### Hosted verification
+
+| Check | Evidence |
+| --- | --- |
+| Backend build | The owner confirmed Windows type checks, production and external configuration builds, then matching local and remote Git hashes. The Vercel production screenshot shows the Express project Ready at `6d803b5`. |
+| Backend reads | The [health endpoint](https://smart-waste-server-sigma.vercel.app/api/v1/health) returned success. The [category endpoint](https://smart-waste-server-sigma.vercel.app/api/v1/catalog/categories) returned two records at the time of the check. |
+| Frontend and configuration | Vercel listed the [Next.js site](https://smart-waste-client-three.vercel.app) as the production domain. The owner updated the two backend origin settings and confirmed a Ready redeployment. |
+| Customer access | The owner reported successful email and Google sign-in checks, session persistence on refresh, logout and guest redirection from the Customer Dashboard. These are user-reported browser results. |
+
+The initial login error was no longer reported after the origin update. These results cover the tested customer access paths only. No new checkpoint was closed.
 
 ### Deployment and submission
 
-1. Confirm the Vercel backend build and check the deployed health endpoint. Verify that the database login is limited to the intended database. The owner chose to share the existing development data. Check that it is suitable for a public demo before sharing access. Changes to shared records also affect local development.
-2. Deploy the client separately and configure both projects with their verified production origins. Replace the temporary frontend origin on the backend, update the Google redirect and redeploy affected projects.
-3. Test sign-in, uploads, pickup, approval, collection, sandbox payment, recycling, notifications, reports and EcoBot on the hosted services. Keep sandbox checkout disabled until the demo data and callback origin have been reviewed.
-4. Provide both live URLs and the repository URL. Share the three role-specific demo logins through the private submission channel only.
+1. Confirm the database user's permissions and review data isolation before sharing access. The current setup shares data with development. Use disposable records for testing.
+2. Verify hosted staff access, uploads, pickup, approval, assignment, collection, sandbox payment, recycling, notifications, reports and EcoBot. Review the callback origin and demo data before enabling sandbox checkout. Check hosted rate limits and forwarded addresses separately.
+3. Finish the six outstanding checks when manual verification resumes. Provide the live URLs and repository link with the submission. Send the three demo logins privately to authorized reviewers.
 
 ## Step 35.12.2–35.12.5 · Design, devices, first use and reconciliation
 

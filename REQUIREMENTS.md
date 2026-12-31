@@ -33,15 +33,19 @@ The checklist preserves the original requirement IDs. A repeated workflow check 
 | [11 · UI design requirements](#req-11) | 24 |
 | **Total** | **508** |
 
+## Step 36.19.9 · Hosted customer access
+
+The [hosted verification record](./PROJECT_PROGRESS.md#hosted-verification) covers the successful rebuild at `6d803b5`, public API reads, the frontend deployment and owner-confirmed login, refresh and logout checks. The full hosted workflow still needs testing. All 508 original checkpoints and 345 proposed scenarios are unchanged, with 502 verified and six open.
+
 ## Step 36.18.9A · Backend deployment check
 
-The first Vercel build of 3e8f3b7 failed with TS2688. The [local compiler checks](./PROJECT_PROGRESS.md#step-36189a--node-type-resolution) passed after the server TypeScript configuration specified the Node type directory. Hosted verification remains pending. No checklist changes. Coverage remains 502 of 508 with six open.
+The first Vercel build of 3e8f3b7 failed with TS2688. The [local compiler checks](./PROJECT_PROGRESS.md#step-36189a--node-type-resolution) passed after the server TypeScript configuration specified the Node type directory. The hosted rebuild later passed. No checklist changes. Coverage remains 502 of 508 with six open.
 
 ## Step 36.15 · Vercel preparation
 
 **502 of 508 verified · 6 open · 98.82% coverage.** The 345 proposed test scenarios remain separate from the requirement count.
 
-The [deployment checks](./PROJECT_PROGRESS.md#local-deployment-checks-for-step-36) cover local Express startup, simulated authentication routing, sandbox policy, uploads and rate limiting. Step 36.14 passed Windows frontend lint, TypeScript and the production build with all 33 pages generated. Hosted verification is pending.
+The [deployment checks](./PROJECT_PROGRESS.md#local-deployment-checks-for-step-36) cover local Express startup, simulated authentication routing, sandbox policy, uploads and rate limiting. Step 36.14 passed Windows frontend lint, TypeScript and the production build with all 33 pages generated. See the later hosted results above.
 
 No checkpoint changed. REQ-1.01 awaits final review. REQ-1.07, REQ-1.08 and REQ-1.09 await first-time user evidence. REQ-11.22 and REQ-11.23 await physical phone and tablet evidence. See [Remaining verification](./PROJECT_PROGRESS.md#remaining-verification).
 
