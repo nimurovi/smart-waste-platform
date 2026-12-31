@@ -1,10 +1,10 @@
 "use client";
 import { useState } from "react";
 import { LogOut } from "lucide-react";
-import { apiOrigin } from "@/lib/access";
+import { authOrigin } from "@/lib/access";
 
 export async function authPost(path: string, body: object) {
-  return fetch(apiOrigin + "/api/auth/" + path, {
+  return fetch(authOrigin + "/api/auth/" + path, {
     method: "POST", credentials: "include", cache: "no-store",
     headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
   });

@@ -1,5 +1,6 @@
 import express, { type Application } from "express";
 import cors from "cors";
+import { ensureReady } from "./app/bootstrap.js";
 
 import config from "./app/config/index.js";
 
@@ -23,6 +24,25 @@ app.use(
     credentials: true,
   })
 );
+
+// A hosted request can enter through the app export without running the CLI.
+// Existing offline suites attach their own isolated routers in test mode.
+if (process.env.VERCEL === "1" || config.nodeEnv === "production") {
+  app.use(async (_req, res, next) => {
+    try {
+      await ensureReady();
+    } catch (error) {
+      console.error("API startup failed", error instanceof Error ? error.name : "Error");
+      res.set("Cache-Control", "no-store");
+      res.status(503).json({
+        success: false,
+        message: "Service temporarily unavailable. Please try again.",
+      });
+      return;
+    }
+    next();
+  });
+}
 
 // Better Auth routes
 // Must be registered before body parsers

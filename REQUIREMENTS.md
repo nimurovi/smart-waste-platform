@@ -33,6 +33,14 @@ The checklist preserves the original requirement IDs. A repeated workflow check 
 | [11 · UI design requirements](#req-11) | 24 |
 | **Total** | **508** |
 
+## Step 36.15 · Vercel preparation
+
+**502 of 508 verified · 6 open · 98.82% coverage.** The 345 proposed test scenarios remain separate from the requirement count.
+
+The [deployment checks](./PROJECT_PROGRESS.md#local-deployment-checks-for-step-36) cover local Express startup, simulated authentication routing, sandbox policy, uploads and rate limiting. Step 36.14 passed Windows frontend lint, TypeScript and the production build with all 33 pages generated. Hosted verification is pending.
+
+No checkpoint changed. REQ-1.01 awaits final review. REQ-1.07, REQ-1.08 and REQ-1.09 await first-time user evidence. REQ-11.22 and REQ-11.23 await physical phone and tablet evidence. See [Remaining verification](./PROJECT_PROGRESS.md#remaining-verification).
+
 ## Step 35.12.2–35.12.5 · Design, devices, first use and reconciliation
 
 [Combined review](./STEP_35_12_REVIEW.md) tracks the evidence for the last 15 checkpoints. The Step 35.12.1 Windows offline run passed both fee journeys with 251 tests passed, two live cases skipped and zero failures. The owner confirmed matching local and remote main at `181b650`.

@@ -1,24 +1,15 @@
 import { z } from "zod";
+import { sandboxCallback } from "./sandbox-policy.js";
 import AppError from "../../errors/AppError.js";
 
 const origin = "https://sandbox.sslcommerz.com";
 const unavailable = () =>
   new AppError(502, "SSLCommerz could not confirm this operation. Check the payment status.");
 export function sandbox() {
-  if (process.env.NODE_ENV === "production")
-    throw new AppError(503, "Sandbox checkout is disabled in production.");
+  const callback = sandboxCallback(process.env);
   const store_id = process.env.SSLCOMMERZ_SANDBOX_STORE_ID?.trim();
   const store_passwd = process.env.SSLCOMMERZ_SANDBOX_STORE_PASSWORD?.trim();
-  const callback = process.env.SSLCOMMERZ_CALLBACK_ORIGIN?.trim().replace(/\/$/, "");
-  if (
-    !store_id ||
-    !store_passwd ||
-    !callback ||
-    !URL.canParse(callback) ||
-    new URL(callback).origin !== callback ||
-    !callback.startsWith("https://") ||
-    callback.length > 165
-  )
+  if (!store_id || !store_passwd)
     throw new AppError(503, "SSLCommerz sandbox is not configured.");
   return { store_id, store_passwd, callback };
 }

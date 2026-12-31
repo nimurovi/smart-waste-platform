@@ -1,5 +1,13 @@
+import { fitUpload, UploadProblem } from "./upload-body";
+
 // Public API origin only. Never put any server secret in NEXT_PUBLIC_*.
 export const apiOrigin = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+// Browser cookies for Better Auth belong to the page host on Vercel.
+// Direct server-side calls continue to use the configured Express origin.
+export const authOrigin =
+  typeof window !== "undefined" && process.env.NEXT_PUBLIC_SW_AUTH_PROXY === "1"
+    ? ""
+    : apiOrigin;
 export const dashboards = {
   ADMIN: "/admin/dashboard",
   OPERATOR: "/operator/dashboard",
@@ -41,7 +49,7 @@ export class AccessError extends Error {
 
 // Only use a relative, local API path. Cookies go to the session endpoint alone.
 export async function accessToken(cookie?: string) {
-  const res = await fetch(apiOrigin + "/api/auth/token", {
+  const res = await fetch(authOrigin + "/api/auth/token", {
     headers: cookie ? { cookie } : {},
     credentials: "include",
     cache: "no-store",
@@ -62,6 +70,15 @@ export async function privateEnvelope<T>(
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE" = changes ? "PATCH" : "GET",
 ): Promise<Envelope<T>> {
   if (!path.startsWith("/") || path.split("?")[0].includes("..")) throw new Error("Invalid API path.");
+  if (process.env.NEXT_PUBLIC_SW_COMPACT_UPLOADS === "1" &&
+      typeof window !== "undefined" && changes instanceof FormData) {
+    try {
+      changes = await fitUpload(changes);
+    } catch (error) {
+      if (error instanceof UploadProblem) throw new AccessError(error.status);
+      throw error;
+    }
+  }
   const res = await fetch(apiOrigin + "/api/v1" + path, {
     method,
     headers: {

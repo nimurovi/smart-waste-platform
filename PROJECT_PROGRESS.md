@@ -1,12 +1,12 @@
 # Smart Waste Collection & Recycling Platform
 
-**Step 35.12 · Final verification in progress**
+**Step 36.15 · Vercel deployment preparation**
 
 [Repository](https://github.com/nimurovi/smart-waste-platform) · [Master checklist](./REQUIREMENTS.md) · [Database design](./DATABASE_DESIGN.md) · [EcoBot evidence](./STEP_30.md)
 
 ## Where to resume
 
-Windows main and GitHub matched at [181b650](https://github.com/nimurovi/smart-waste-platform/commit/181b650fedfe1b26941883e5fed21a37cc8aa300). See the combined review below for pending evidence. Keep Step 36 on hold until separately approved.
+The last confirmed sync of Windows `main` and GitHub was [c6c85b8](https://github.com/nimurovi/smart-waste-platform/commit/c6c85b8c9b1779e1324331bff86818cbbfbc1bdf). The local frontend checks passed at Step 36.14. The ten deployment files were still unstaged at that point. Step 36.15 updates the two project documents. Review the diff and confirm Git status before committing. Neither live URL has been verified.
 
 **502 of 508 verified · 6 open · 98.82% coverage.** The 345 proposed scenarios are separate from the checkpoint count.
 
@@ -28,6 +28,28 @@ Windows main and GitHub matched at [181b650](https://github.com/nimurovi/smart-w
 | 10 · Technology stack | 20 | 0 | 20 |
 | 11 · UI design requirements | 22 | 2 | 24 |
 | **Total** | **502** | **6** | **508** |
+
+## Local deployment checks for Step 36
+
+The Windows checks below cover changes made after `c6c85b8`. The first five rows summarize the Step 36 handoff. The final row records the owner's PowerShell output.
+
+| Step | Local evidence | Still to test on Vercel |
+|---|---|---|
+| 36.4B | Three isolated startup tests passed with disposable MongoDB data. Checks covered health, CORS, public categories, guest restrictions, signup, login, sessions, JWT, Customer profile, Admin denial and five indexes. Server type checking and build passed. | Express startup, database access and protected routes on the deployed backend. |
+| 36.7 | Simulated browser and server checks passed for authentication routing, token requests and cache rules. The temporary client passed TypeScript checks. | Frontend auth rewrite, cookies, Google redirect, session persistence and logout. |
+| 36.9 | All 16 focused tests passed with a simulated payment gateway. Server type checking and build passed. | Hosted sandbox callbacks, failed and cancelled attempts, retry, settlement and duplicate prevention. |
+| 36.12 | The 36.11 package passed browser simulations for compression, invalid images, ten-photo ordering, retry and JSON requests. The temporary client passed TypeScript checks. | Multipart delivery, image quality, protected access and retries. |
+| 36.13 | Two simulated client addresses each received 200, 200 and 429 on guest session lookup. Only the temporary copy used the two-request limit. Cache checks and five index checks passed. | Forwarded addresses and rate limiting across deployed instances. |
+| 36.14 | ESLint and the Next.js 16.5.3 production build passed, including TypeScript and generation of 33 of 33 pages. `git diff --check` passed for tracked changes. Git showed the same six modified and four untracked paths before and after. | Hosted build, routing, page rendering and service connections. |
+
+### Deployment and submission
+
+1. Review the ten deployment files and both documents. Check the staged diff including new files, commit and push, then compare local HEAD with GitHub `main`.
+2. Check existing Vercel projects before creating any. Use the same repository with separate roots for Express (`server`) and Next.js (`client`). Confirm both production URLs and test the actual redirect and callback routes.
+3. Use an isolated demo database with fictional records. Keep sandbox checkout disabled unless explicitly enabled for the demo. Test the deployed pickup, approval, collection, payment and recycling flow across all three roles. Check notifications, reports and EcoBot.
+4. Prepare both live URLs and the repository URL for submission. Provide separate Admin, Operator and Customer demo logins through the private submission channel. Keep credentials out of Git and chat.
+
+Step 36.15 records local results only. All six original checkpoints listed under [Remaining verification](#remaining-verification) remain open.
 
 ## Step 35.12.2–35.12.5 · Design, devices, first use and reconciliation
 
@@ -136,7 +158,7 @@ The household used a 390 CSS pixel viewport and the business used 1366 CSS pixel
 
 ### Step 35 sequence
 
-| Step | Remaining work |
+| Step | Status |
 |---|---|
 | 35.4 | Option A pushed at `1640d30`. Remaining manual fee checks are listed above. |
 | 35.5 | Customer photo UI confirmed on Windows and pushed at `86c28bf`. |
@@ -147,7 +169,7 @@ The household used a 390 CSS pixel viewport and the business used 1366 CSS pixel
 | 35.10 | Report pagination and 14 browser checks pushed at `6d93b78`. |
 | 35.11 | Layout and interaction checks passed in Chromium. Pushed at `6fbdce0`. Physical device checks remain open. |
 | 35.12.1 | The Windows workflow checks passed and were pushed at `181b650`. |
-| 35.12.2–5 | Review the interface, device evidence and first-use results. Reconcile all IDs before sign-off. |
+| 35.12.2–5 | Nine design and desktop checks brought the verified total to 502. Physical device and first-use evidence remains pending. |
 
 ## Step 34 · Public collection services
 
@@ -221,15 +243,20 @@ The navigation source is in `client/src/lib/public-navigation.ts` and `client/sr
 
 ## Remaining verification
 
-The owner confirmed the [Windows checks](./STEP_32.md#windows-checks) for the footer. See Step 35.11 for the separate layout checks.
+The owner deferred the following six checks. See the [combined review](./STEP_35_12_REVIEW.md) for prior design and device evidence.
 
-See the combined review for the current device and design evidence. Review any existing unsupported balances with the Admin team before production. Preserve gateway verification.
+| Original ID | Evidence still needed |
+|---|---|
+| REQ-1.01 | Complete the final review, including unresolved exceptions and any historical fees outside the supported range. Preserve gateway verification. |
+| REQ-1.07 | Observe a first-time Customer completing a test booking independently. |
+| REQ-1.08 | Ask the participant to explain the recycling guidance in their own words. |
+| REQ-1.09 | Ask how the participant would dispose of an unsupported item appropriately. |
+| REQ-11.22 | Confirm and save the results from a physical phone. |
+| REQ-11.23 | Confirm and save the results from a physical tablet. |
 
 ## Continuing from another account
 
-Attach the current progress file, requirements, Step 34 record and design proposal, or the combined handoff. Provide the latest project source separately if needed. Exclude secrets and personal records.
-
-> Step 35.12.1 is synchronized. Continue from STEP_35_12_REVIEW.md. Preserve pending fee checks. Keep all 508 requirement IDs and leave first-time user checks pending until tested. Do not start Step 36 without approval. Compare local and remote Git history before resuming. Work in simple English, one step at a time, with separate PowerShell commands and full contents of each changed file. Preserve the modular Express and Next.js structure. Never request credentials, environment files or tokens. Do not repeat Admin setup. Wait for my result between steps.
+Start with the current progress log, checklist and Git status. Compare the local commit with GitHub before resuming. Preserve pending files and avoid reapplying installers. Use simple English and wait for confirmation between steps. Keep the modular Express and Next.js structure. Supply complete files in ZIP packages with `--check` and `--apply`. Keep secrets, environment files and personal data private. Do not repeat Admin setup.
 
 ## Windows development
 
